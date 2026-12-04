@@ -1,0 +1,12 @@
+# Python
+.venv/
+__pycache__/
+
+# Blender backup files
+*.blend[0-9]
+
+# macOS
+.DS_Store
+
+# PyCharm: personal window and task state. The rest of .idea is shared
+.idea/workspace.xml

@@ -1,0 +1,4 @@
+# Only for the editor (autocomplete and type checking).
+# Blender itself does not need any of this to run the scripts.
+fake-bpy-module-5.2
+numpy
