@@ -32,12 +32,12 @@ likely to change:
 | `DETAIL_BOOST` | Gives some meshes more detail, for example `{"Head": 2}` |
 | `BIT_DEPTH_PER_MAP` | 16 bit for some maps only, for example `{"Normal": 16}` |
 | `NORMAL_FORMAT` | `"OPENGL"` (Blender, Unity, Godot) or `"DIRECTX"` (Unreal) |
-| `KEEP_ORIGINAL_UV` | `False` keeps only the baked UV map, which is better for game engines |
 | `IF_RESULT_EXISTS` | `"REPLACE"` to bake again over an earlier result |
 
 ## Good to know
 
 - You do not need to apply the transforms first. The script does that on the clones.
+- The result has one UV map, `UVMap`, with the repacked UVs. The old UVs stay on the original meshes.
 - Every mesh gets the same texel density for its real size, unless you use `DETAIL_BOOST`.
 - A map is baked if any material has a texture there, or if the materials use different values.
 - With very many small UV islands, the padding is lowered automatically and the report says so.

@@ -64,9 +64,7 @@ UV_PADDING: float = 0.016
 # fill less than this (35 %), the padding is halved until they fit better.
 # 0 = never change UV_PADDING
 MIN_UV_FILL: float = 0.35
-ORIGINAL_UV_NAME: str = "UVMap"         # first UV map: the original UVs
-BAKED_UV_NAME: str = "BakeUv"           # second UV map: the repacked UVs
-KEEP_ORIGINAL_UV: bool = True           # False = only the baked UV map stays (better for game engines)
+UV_NAME: str = "UVMap"                  # the only UV map of the result: the repacked UVs
 # "REPACK" = keep your islands, "SMART" = throw them away and unwrap again
 UV_METHOD: Literal["REPACK", "SMART"] = "REPACK"
 # True = same texel density everywhere: a big body gets a lot of UV space, small
@@ -111,6 +109,10 @@ from numpy.typing import NDArray
 
 TAG_TEMP = "collection_bake_temp"      # working data, deleted at the end
 TAG_RESULT = "collection_bake_result"  # finished data, deleted by "REPLACE"
+# While working there are two UV maps: the textures are read from SOURCE_UV and baked into BAKED_UV.
+# At the end SOURCE_UV is deleted and BAKED_UV is renamed to UV_NAME.
+SOURCE_UV = "cb_uv_source"
+BAKED_UV = "cb_uv_baked"
 ATTR_GENERATED = "cb_generated"
 ATTR_OBJECT = "cb_object"
 ATTR_BOOST = "cb_boost"
@@ -284,8 +286,8 @@ def check_settings() -> None:
         raise BakeError("UV_PADDING is a fraction of the texture: 0.016 means 1.6 %.")
     if any(not 0.05 <= boost <= 20 for boost in DETAIL_BOOST.values()):
         raise BakeError("The numbers in DETAIL_BOOST must be between 0.05 and 20. 1 = normal.")
-    if ORIGINAL_UV_NAME == BAKED_UV_NAME:
-        raise BakeError("ORIGINAL_UV_NAME and BAKED_UV_NAME must be different.")
+    if not UV_NAME:
+        raise BakeError("UV_NAME cannot be empty.")
     if not SUFFIX:
         raise BakeError("SUFFIX cannot be empty.")
     # A dropdown on the Principled BSDF hides some inputs, so look at all of them here.
@@ -696,13 +698,13 @@ def clone_object(context: Context, original: Object, collection: Collection, cac
     others = sorted(l.name for l in layers if l.name != main and l.name in used)
     uv_rename = {name: f"cb_uv_{i}" for i, name in enumerate(others, 2)}
     if main:
-        uv_rename[main] = ORIGINAL_UV_NAME
+        uv_rename[main] = SOURCE_UV
     if len(others) + 2 > 8:
         raise BakeError(f'"{original.name}" uses too many UV maps (Blender allows 8).')
     coordinates = {new: read(layers[old].uv, "vector", 2) for old, new in uv_rename.items()}
     while layers:
         layers.remove(layers[0])
-    for name in [ORIGINAL_UV_NAME] + [uv_rename[o] for o in others]:
+    for name in [SOURCE_UV] + [uv_rename[o] for o in others]:
         layer = must(layers.new(name=name, do_init=False))
         if name in coordinates:
             write(layer.uv, "vector", coordinates[name])
@@ -793,11 +795,11 @@ def smart_unwrap(mesh: Mesh, faces: Bools) -> None:
 
 
 def get_uv(mesh: Mesh) -> Floats:
-    return read(mesh.uv_layers[BAKED_UV_NAME].uv, "vector", 2)
+    return read(mesh.uv_layers[BAKED_UV].uv, "vector", 2)
 
 
 def set_uv(mesh: Mesh, uv: Floats) -> None:
-    write(mesh.uv_layers[BAKED_UV_NAME].uv, "vector", uv)
+    write(mesh.uv_layers[BAKED_UV].uv, "vector", uv)
 
 
 def apply_boost(mesh: Mesh) -> None:
@@ -825,7 +827,7 @@ def pack(mesh: Mesh, everything: Bools, padding: float) -> float:
         with EditMode(mesh, everything):
             bpy.ops.uv.pack_islands(udim_source="CLOSEST_UDIM", rotate=ROTATE_ISLANDS, scale=True,
                                     margin_method="FRACTION", margin=margin, shape_method=PACK_SHAPE)
-        return float(np.abs(uv_areas(mesh, mesh.uv_layers[BAKED_UV_NAME])).sum())
+        return float(np.abs(uv_areas(mesh, mesh.uv_layers[BAKED_UV])).sum())
 
     filled = attempt(padding)
     while filled < MIN_UV_FILL and padding * TEXTURE_SIZE >= 4:
@@ -846,14 +848,14 @@ def find_overlaps(mesh: Mesh, everything: Bools) -> Bools:
 
 def make_baked_uvs(mesh: Mesh) -> float:
     tolerance = 0.001                     # ignore overlaps smaller than 0.1 % of the layout
-    source = mesh.uv_layers[ORIGINAL_UV_NAME]
+    source = mesh.uv_layers[SOURCE_UV]
     original = read(source.uv, "vector", 2)
-    baked = mesh.uv_layers.new(name=BAKED_UV_NAME, do_init=False)
+    baked = mesh.uv_layers.new(name=BAKED_UV, do_init=False)
     if baked is None:
         raise BakeError("The merged mesh has more than 8 UV maps. Remove some from the originals.")
     set_uv(mesh, original)
     mesh.uv_layers.active = baked                        # the bake writes here
-    mesh.uv_layers[ORIGINAL_UV_NAME].active_render = True  # the textures are read from here
+    mesh.uv_layers[SOURCE_UV].active_render = True       # the textures are read from here
 
     everything = np.ones(len(mesh.polygons), dtype=bool)
     surface = read(mesh.polygons, "area").astype(np.float64)
@@ -876,7 +878,7 @@ def make_baked_uvs(mesh: Mesh) -> float:
 
     if FIX_OVERLAPS:
         overlap = find_overlaps(mesh, everything)
-        signed = uv_areas(mesh, mesh.uv_layers[BAKED_UV_NAME])
+        signed = uv_areas(mesh, mesh.uv_layers[BAKED_UV])
         flipped = overlap & (signed < 0)
         if overlap_size(flipped, np.abs(signed)) > tolerance and (overlap & (signed > 0)).any():
             # Mirrored halves share their middle line, which makes them one folded island.
@@ -887,12 +889,12 @@ def make_baked_uvs(mesh: Mesh) -> float:
             padding = pack(mesh, everything, padding)
             report.add(f"UVs: {flipped.sum()} mirrored faces got their own space")
             overlap = find_overlaps(mesh, everything)
-        if overlap_size(overlap, np.abs(uv_areas(mesh, mesh.uv_layers[BAKED_UV_NAME]))) > tolerance:
+        if overlap_size(overlap, np.abs(uv_areas(mesh, mesh.uv_layers[BAKED_UV]))) > tolerance:
             smart_unwrap(mesh, overlap)
             padding = pack(mesh, everything, padding)
             report.add(f"UVs: {overlap.sum()} overlapping faces were unwrapped again")
 
-    areas = np.abs(uv_areas(mesh, mesh.uv_layers[BAKED_UV_NAME]))
+    areas = np.abs(uv_areas(mesh, mesh.uv_layers[BAKED_UV]))
     remaining = overlap_size(find_overlaps(mesh, everything), areas)
     if remaining > tolerance:
         report.warn(f"{remaining:.1%} of the new UVs still overlap, so those areas may show wrong "
@@ -1311,7 +1313,7 @@ def bake_into(image: Image, readers: list[MaterialReader], kind: Literal["EMIT",
     # The normal_ settings only matter when kind is "NORMAL"
     bpy.ops.object.bake(type=kind, margin=margin, margin_type=BAKE_PADDING_TYPE, use_clear=True,
                         use_selected_to_active=False, target="IMAGE_TEXTURES", save_mode="INTERNAL",
-                        uv_layer=BAKED_UV_NAME, normal_space="TANGENT", normal_r="POS_X",
+                        uv_layer=BAKED_UV, normal_space="TANGENT", normal_r="POS_X",
                         normal_g="NEG_Y" if NORMAL_FORMAT == "DIRECTX" else "POS_Y", normal_b="POS_Z")
 
 
@@ -1363,7 +1365,7 @@ def build_material(channels: list[Channel], biggest: Material, modes: dict[str, 
     links.new(output_of(shader, 0), input_of(output, "Surface"))
     baked = [c for c in channels if c.image]
     uv = new_node(tree, bpy.types.ShaderNodeUVMap)
-    uv.uv_map = BAKED_UV_NAME
+    uv.uv_map = UV_NAME
     uv.location = (-1250, 0)
 
     for channel in channels:
@@ -1392,7 +1394,7 @@ def build_material(channels: list[Channel], biggest: Material, modes: dict[str, 
         result = output_of(texture, "Color")
         if channel.is_normal:
             normal = new_node(tree, bpy.types.ShaderNodeNormalMap)
-            normal.uv_map = BAKED_UV_NAME
+            normal.uv_map = UV_NAME
             normal.convention = NORMAL_FORMAT
             normal.location = (-200, y)
             links.new(result, input_of(normal, "Color"))
@@ -1524,11 +1526,11 @@ def bake_collection(context: Context, window: Window) -> str:
         mesh.materials.clear()
         mesh.materials.append(material)
         write(mesh.polygons, "material_index", np.zeros(len(mesh.polygons), dtype=np.int32))
-        keep = {BAKED_UV_NAME, ORIGINAL_UV_NAME} if KEEP_ORIGINAL_UV else {BAKED_UV_NAME}
-        for name in [l.name for l in mesh.uv_layers if l.name not in keep]:
+        for name in [l.name for l in mesh.uv_layers if l.name != BAKED_UV]:
             mesh.uv_layers.remove(mesh.uv_layers[name])
-        mesh.uv_layers[BAKED_UV_NAME].active_render = True
-        mesh.uv_layers.active = mesh.uv_layers[BAKED_UV_NAME]
+        mesh.uv_layers[BAKED_UV].name = UV_NAME
+        mesh.uv_layers[UV_NAME].active_render = True
+        mesh.uv_layers.active = mesh.uv_layers[UV_NAME]
         for name in (ATTR_GENERATED, ATTR_OBJECT, ATTR_BOOST):
             mesh.attributes.remove(mesh.attributes[name])
         mesh.update()
