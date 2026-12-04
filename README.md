@@ -29,7 +29,22 @@ add this line and restart PyCharm:
 idea.max.intellisense.filesize=10000
 ```
 
+## Tests
+
+The tests run inside Blender, without a window. They build small scenes, run the script on them and
+check the result. They do not need any extra package.
+
+```bash
+blender -b --factory-startup --python-exit-code 1 -P run_tests.py
+```
+
+Add `-- uv_map` at the end to run only the tests with `uv_map` in their name.
+
+On a Mac, `blender` is inside the app: `/Applications/Blender.app/Contents/MacOS/Blender`.
+
 ## Adding a script
 
 1. Make a folder named after the script, with the `.py` file and a `README.md` in it.
-2. Add a line to the table above.
+2. Put its tests in a `tests` folder inside it, in files called `test_<script>.py`. `run_tests.py`
+   finds them by itself.
+3. Add a line to the table above.

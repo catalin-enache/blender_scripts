@@ -21,10 +21,11 @@ from typing import Literal
 # ---- What to bake -----------------------------------------------------------
 SOURCE_COLLECTION: str = ""             # "" = the collection you clicked in the Outliner, or type a name
 SUFFIX: str = "_baked"                  # added to the collection name
-INCLUDE_CHILD_COLLECTIONS: bool = True
+INCLUDE_CHILD_COLLECTIONS: bool = True  # unticked child collections are always skipped
 INCLUDE_HIDDEN: bool = True             # False = skip objects that are hidden (eye, monitor or camera off)
-# "STOP" = do nothing, "REPLACE" = delete the previous result and redo it
-IF_RESULT_EXISTS: Literal["STOP", "REPLACE"] = "STOP"
+# If the result or its texture files are already there:
+# "REPLACE" = delete the previous result, overwrite its files and redo it, "STOP" = do nothing
+IF_RESULT_EXISTS: Literal["STOP", "REPLACE"] = "REPLACE"
 
 # ---- Textures ---------------------------------------------------------------
 TEXTURE_SIZE: int = 2048                # 1024, 2048, 4096...
@@ -35,7 +36,7 @@ SAMPLES: int = 16                       # more = smoother edges between colours,
 FILE_FORMAT: Literal["PNG", "TARGA", "TIFF"] = "PNG"
 BIT_DEPTH: Literal[8, 16] = 8           # 16 = smoother gradients, bigger files, PNG and TIFF only
 BIT_DEPTH_PER_MAP: dict[str, Literal[8, 16]] = {}   # exceptions, for example {"Normal": 16}
-OUTPUT_FOLDER: str = "//baked_textures"   # "//" = next to the .blend. Same-named files are overwritten
+OUTPUT_FOLDER: str = "//baked_textures"   # "//" = next to the .blend
 PACK_INTO_BLEND: bool = False           # True = also store the textures inside the .blend
 # "OPENGL" = Blender, Unity, Godot. "DIRECTX" = Unreal
 NORMAL_FORMAT: Literal["OPENGL", "DIRECTX"] = "OPENGL"
@@ -92,8 +93,10 @@ HIDE_ORIGINALS: bool = True             # hide the original collection, it sits 
 # =============================================================================
 
 import os
+import re
 import time
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from math import radians
@@ -108,14 +111,16 @@ from mathutils import Matrix
 from numpy.typing import NDArray
 
 TAG_TEMP = "collection_bake_temp"      # working data, deleted at the end
-TAG_RESULT = "collection_bake_result"  # finished data, deleted by "REPLACE"
+TAG_RESULT = "collection_bake_result"  # marks a finished result, with the name of its collection
 # While working there are two UV maps: the textures are read from SOURCE_UV and baked into BAKED_UV.
 # At the end SOURCE_UV is deleted and BAKED_UV is renamed to UV_NAME.
 SOURCE_UV = "cb_uv_source"
 BAKED_UV = "cb_uv_baked"
 ATTR_GENERATED = "cb_generated"
 ATTR_OBJECT = "cb_object"
+ATTR_NORMAL = "cb_normal"
 ATTR_BOOST = "cb_boost"
+OWN_ATTRIBUTES = (ATTR_GENERATED, ATTR_OBJECT, ATTR_NORMAL, ATTR_BOOST)
 GEOMETRY_NORMAL: Final = "geometry normal"   # value of a Normal input with nothing plugged in
 
 # What a material sends to one map. Flat = the same everywhere, NodeSocket = textured.
@@ -147,6 +152,9 @@ GENERATED_BY_DEFAULT = {"TEX_NOISE", "TEX_VORONOI", "TEX_WAVE", "TEX_MAGIC", "TE
                         "TEX_CHECKER", "TEX_BRICK", "TEX_GABOR", "TEX_MUSGRAVE"}
 USES_UV_MAP = (bpy.types.ShaderNodeUVMap, bpy.types.ShaderNodeNormalMap, bpy.types.ShaderNodeTangent)
 DISPLACEMENTS = (bpy.types.ShaderNodeDisplacement, bpy.types.ShaderNodeVectorDisplacement)
+# These change with the point of view, and a texture has no point of view.
+VIEW_NODES = (bpy.types.ShaderNodeFresnel, bpy.types.ShaderNodeLayerWeight, bpy.types.ShaderNodeCameraData)
+VIEW_OUTPUTS = {"TEX_COORD": ("Camera", "Window", "Reflection"), "NEW_GEOMETRY": ("Incoming",)}
 SHADERS = {"BSDF_DIFFUSE", "BSDF_GLOSSY", "BSDF_ANISOTROPIC", "BSDF_GLASS", "BSDF_REFRACTION"}
 
 
@@ -158,6 +166,10 @@ class BakeError(Exception):
 class Report:
     lines: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+
+    def clear(self) -> None:
+        self.lines.clear()
+        self.warnings.clear()
 
     def add(self, text: str = "") -> None:
         print("[Collection Bake]", text)
@@ -223,11 +235,11 @@ def temp[T: bpy.types.ID](id_block: T) -> T:
     return id_block
 
 
-def delete_tagged(tag: str, value: bool | str = True) -> None:
+def delete_temporary() -> None:
     for list_name in DATA_LISTS:
         data = getattr(bpy.data, list_name)
         if hasattr(data, "remove"):
-            for item in [i for i in data if i.library is None and i.get(tag) == value]:
+            for item in [i for i in data if i.library is None and i.get(TAG_TEMP)]:
                 data.remove(item)
 
 
@@ -256,14 +268,25 @@ def get_pixels(image: Image) -> NDArray[np.float32]:
     return values
 
 
-def layer_collection_of(collection: Collection, root: LayerCollection) -> LayerCollection | None:
+def layer_path(collection: Collection, root: LayerCollection) -> list[LayerCollection]:
+    """From the top of the Outliner down to a collection. Empty when it is not there."""
     if root.collection == collection:
-        return root
+        return [root]
     for child in root.children:
-        found = layer_collection_of(collection, child)
-        if found:
-            return found
-    return None
+        path = layer_path(collection, child)
+        if path:
+            return [root, *path]
+    return []
+
+
+def input_names() -> list[str]:
+    """Every name that can be used in the settings. Some inputs are hidden by a dropdown of the node."""
+    mat = temp(bpy.data.materials.new("cb_check"))
+    shader = next(n for n in tree_of(mat).nodes if n.type == "BSDF_PRINCIPLED")
+    names = [s.name for s in shader.inputs if s.name not in
+             {"Weight", "Tangent", "Emission Color", "Emission Strength"}] + ["Emission"]
+    bpy.data.materials.remove(mat)
+    return names
 
 
 def check_settings() -> None:
@@ -290,12 +313,9 @@ def check_settings() -> None:
         raise BakeError("UV_NAME cannot be empty.")
     if not SUFFIX:
         raise BakeError("SUFFIX cannot be empty.")
-    # A dropdown on the Principled BSDF hides some inputs, so look at all of them here.
-    mat = temp(bpy.data.materials.new("cb_check"))
-    shader = next(n for n in tree_of(mat).nodes if n.type == "BSDF_PRINCIPLED")
-    names = [s.name for s in shader.inputs if s.name not in
-             {"Weight", "Tangent", "Emission Color", "Emission Strength"}] + ["Emission"]
-    bpy.data.materials.remove(mat)
+    if TEXTURE_SIZE < 16 or SAMPLES < 1:
+        raise BakeError("TEXTURE_SIZE must be at least 16 and SAMPLES at least 1.")
+    names = input_names()
     unknown = [n for n in [*ALWAYS_BAKE, *NEVER_BAKE, *TEXTURE_NAMES, *BIT_DEPTH_PER_MAP]
                if n not in names]
     if unknown:
@@ -306,6 +326,45 @@ def check_settings() -> None:
 
 def padding_px(uv_padding: float) -> int:
     return int(uv_padding * TEXTURE_SIZE) if BAKE_PADDING_PX == "AUTO" else int(BAKE_PADDING_PX)
+
+
+# ------------------------------------------------------------------ texture files
+
+def saves_to_disk() -> bool:
+    return bool(bpy.data.filepath) or not OUTPUT_FOLDER.startswith("//")
+
+
+def texture_folder() -> str:
+    return bpy.path.abspath(os.path.expanduser(OUTPUT_FOLDER))
+
+
+def texture_path(result_name: str, ending: str) -> str:
+    safe_name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", result_name)
+    return os.path.join(texture_folder(), f"{safe_name}_{ending}{EXTENSIONS[FILE_FORMAT]}")
+
+
+def texture_ending(channel_name: str) -> str:
+    return TEXTURE_NAMES.get(channel_name, channel_name.replace(" ", ""))
+
+
+def check_files(result_name: str) -> None:
+    """Find out now that the textures cannot be saved, not after a long bake."""
+    if not saves_to_disk():
+        return
+    folder = texture_folder()
+    try:
+        os.makedirs(folder, exist_ok=True)
+    except OSError as problem:
+        raise BakeError(f"The folder for the textures cannot be made:\n{folder}\n{problem.strerror}")
+    if not os.access(folder, os.W_OK):
+        raise BakeError(f"Blender is not allowed to save files in this folder:\n{folder}")
+    if IF_RESULT_EXISTS == "STOP":
+        paths = [texture_path(result_name, texture_ending(name)) for name in input_names()]
+        there = [os.path.basename(path) for path in paths if os.path.exists(path)]
+        if there:
+            raise BakeError(f"These textures already exist: {', '.join(there)}\nThey are in {folder}\n"
+                            "They can belong to another .blend. Use another OUTPUT_FOLDER, or set\n"
+                            'IF_RESULT_EXISTS = "REPLACE" to overwrite them.')
 
 
 # -------------------------------------------------------------- 1. find the meshes
@@ -327,32 +386,89 @@ def find_source(context: Context) -> Collection:
             raise BakeError(f'"{source.name}" is already a baked result, and its original collection '
                             f'"{source[TAG_RESULT]}" is gone.')
         source = original
-    if layer_collection_of(source, must(view_layer.layer_collection)) is None:
+    path = layer_path(source, must(view_layer.layer_collection))
+    if not path:
         raise BakeError(f'"{source.name}" is not in the current scene.')
+    if path[-1].exclude:
+        raise BakeError(f'"{source.name}" is unticked in the Outliner. Tick it first.')
     return source
 
 
-def find_meshes(source: Collection) -> list[Object]:
-    objects = source.all_objects if INCLUDE_CHILD_COLLECTIONS else source.objects
-    meshes: list[Object] = []
-    skipped: list[str] = []
+def ticked_layers(layer: LayerCollection) -> list[LayerCollection]:
+    """A collection and its child collections, without the ones that are unticked in the Outliner."""
+    layers = [layer]
+    if INCLUDE_CHILD_COLLECTIONS:
+        for child in layer.children:
+            if not child.exclude:
+                layers += ticked_layers(child)
+    return layers
+
+
+@contextmanager
+def open_eyes(view_layer: bpy.types.ViewLayer, source: Collection) -> Iterator[None]:
+    """Show a hidden collection for a moment. Blender does not keep hidden objects up to date."""
+    root = must(view_layer.layer_collection)
+    path = layer_path(source, root)
+    before = [(must(layer.collection), layer.hide_viewport, must(layer.collection).hide_viewport)
+              for layer in dict.fromkeys([*path, *ticked_layers(path[-1])])]
+    try:
+        for collection, _, _ in before:
+            layer_path(collection, root)[-1].hide_viewport = False
+            if collection.hide_viewport:
+                collection.hide_viewport = False
+        view_layer.update()
+        yield
+    finally:
+        for collection, eye, monitor in before:
+            layer_path(collection, root)[-1].hide_viewport = eye
+            if monitor:
+                collection.hide_viewport = True
+
+
+def is_hidden(ob: Object) -> bool:
+    return ob.hide_render or ob.hide_viewport or ob.hide_get()
+
+
+def hidden_cutters(objects: list[Object]) -> set[Object]:
+    """Objects that are only there to cut holes into others with a Boolean modifier."""
+    cutters: set[Object] = set()
     for ob in objects:
-        hidden = ob.hide_render or ob.hide_viewport or ob.hide_get()
-        if ob.type != "MESH":
-            if ob.type in {"CURVE", "SURFACE", "FONT", "META", "CURVES"}:
-                report.warn(f'"{ob.name}" is not a mesh and was left out. '
-                            "Convert it to a mesh first if you want it included.")
-        elif hidden and not INCLUDE_HIDDEN:
-            skipped.append(ob.name)
-        else:
-            meshes.append(ob)
-            if hidden:
-                report.warn(f'"{ob.name}" is hidden, but it was included (INCLUDE_HIDDEN is True).')
+        for modifier in ob.modifiers:
+            if isinstance(modifier, bpy.types.BooleanModifier):
+                if modifier.operand_type == "OBJECT" and modifier.object:
+                    cutters.add(modifier.object)
+                elif modifier.operand_type == "COLLECTION" and modifier.collection:
+                    cutters.update(modifier.collection.all_objects)
+    return {ob for ob in cutters if is_hidden(ob) or ob.display_type in {"WIRE", "BOUNDS"}}
+
+
+def find_objects(view_layer: bpy.types.ViewLayer, source: Collection) -> list[Object]:
+    """All objects of the collection that take part, also the ones that are not meshes."""
+    layer = layer_path(source, must(view_layer.layer_collection))[-1]
+    ticked = ticked_layers(layer)
+    if INCLUDE_CHILD_COLLECTIONS:
+        unticked = {child.name for parent in ticked for child in parent.children if child.exclude}
+        if unticked:
+            report.add("Skipped because unticked in the Outliner: " + ", ".join(sorted(unticked)))
+    objects = list(dict.fromkeys(ob for one in ticked for ob in must(one.collection).objects))
+
+    cutters = hidden_cutters(objects)
+    skipped = [ob.name for ob in objects if ob in cutters]
     if skipped:
-        report.add("Skipped because hidden: " + ", ".join(skipped))
-    if not meshes:
-        raise BakeError(f'There are no meshes to bake in "{source.name}".')
-    return meshes
+        report.add("Skipped because they only cut holes in other meshes: " + ", ".join(skipped))
+    objects = [ob for ob in objects if ob not in cutters]
+
+    hidden = [ob.name for ob in objects if ob.type == "MESH" and is_hidden(ob)]
+    if hidden and INCLUDE_HIDDEN:
+        report.warn(f"Hidden, but included because INCLUDE_HIDDEN is True: {', '.join(hidden)}")
+    elif hidden:
+        report.add("Skipped because hidden: " + ", ".join(hidden))
+        objects = [ob for ob in objects if not is_hidden(ob)]
+    for ob in objects:
+        if ob.type in {"CURVE", "SURFACE", "FONT", "META", "CURVES"}:
+            report.warn(f'"{ob.name}" is not a mesh and was left out. '
+                        "Convert it to a mesh first if you want it included.")
+    return objects
 
 
 def detail_boost(name: str) -> float:
@@ -362,8 +478,7 @@ def detail_boost(name: str) -> float:
     return next((boost for pattern, boost in DETAIL_BOOST.items() if fnmatchcase(name, pattern)), 1.0)
 
 
-def check_boost_names(meshes: list[Object]) -> None:
-    names = [ob.name for ob in meshes]
+def check_boost_names(names: list[str]) -> None:
     for pattern in DETAIL_BOOST:
         if pattern not in names and not any(fnmatchcase(name, pattern) for name in names):
             shown = ", ".join(names[:12]) + ("..." if len(names) > 12 else "")
@@ -431,7 +546,58 @@ def uv_names_used(mat: Material | None) -> set[str]:
     return names
 
 
-def adapt_material(mat: Material, ob: Object, uv_rename: dict[str, str], color_name: str) -> None:
+def is_turned(matrix: Matrix) -> bool:
+    """Rotated, mirrored or scaled unevenly. Moved or scaled evenly does not count."""
+    turn = np.array(matrix.to_3x3())
+    return not np.allclose(turn, np.eye(3) * abs(turn[0, 0]), atol=1e-4 * max(abs(turn[0, 0]), 1e-9))
+
+
+@dataclass
+class Part:
+    """One piece to merge: a mesh object of the collection, or one copy made by an instance."""
+    name: str
+    matrix: Matrix
+    color: list[float]
+    pass_index: int
+    boost: float
+    texture_center: NDArray[np.float32]   # where procedural textures are measured from
+    texture_size: NDArray[np.float32]
+
+
+def make_part(ob: Object, matrix: Matrix, mesh: Mesh, boost: float) -> Part:
+    size = np.array(mesh.texspace_size, dtype=np.float32)
+    size[np.abs(size) < 1e-9] = 1.0
+    return Part(ob.name, matrix.copy(), list(cast(Any, ob.color)), ob.pass_index, boost,
+                np.array(mesh.texspace_location, dtype=np.float32), size)
+
+
+def check_look(mat: Material, part: Part) -> None:
+    """Warn about nodes that cannot give the same result on the baked mesh."""
+    turned = is_turned(part.matrix)
+    for tree in all_trees(mat.node_tree):
+        for node in tree.nodes:
+            linked = {s.name for s in must(node.outputs) if s.is_linked}
+            if linked and (isinstance(node, VIEW_NODES)
+                           or linked & set(VIEW_OUTPUTS.get(node.type, ()))):
+                report.warn(f'Material "{mat.name}" changes with the point of view ({node.bl_label} node). '
+                            "That cannot be stored in a texture, so it was baked as seen from straight ahead.")
+            elif not linked or not turned:
+                continue
+            elif isinstance(node, bpy.types.ShaderNodeTexImage) and node.projection == "BOX":
+                report.warn(f'Material "{mat.name}" uses box projection, and "{part.name}" is rotated or '
+                            "scaled unevenly. Its texture can look different. Apply the rotation and scale "
+                            "of that object first.")
+            elif isinstance(node, bpy.types.ShaderNodeNormalMap) \
+                    and node.space in {"OBJECT", "BLENDER_OBJECT"}:
+                report.warn(f'Material "{mat.name}" uses an object-space normal map, and "{part.name}" is '
+                            "rotated or scaled unevenly. Its normals can be wrong.")
+            elif isinstance(node, bpy.types.ShaderNodeVectorTransform) \
+                    and "OBJECT" in {node.convert_from, node.convert_to}:
+                report.warn(f'Material "{mat.name}" uses a Vector Transform node in object space, and '
+                            f'"{part.name}" is rotated or scaled unevenly. It can look different.')
+
+
+def adapt_material(mat: Material, part: Part, uv_rename: dict[str, str], color_name: str) -> None:
     """Make a cloned material look the same after its object is merged into another one.
 
     Merging changes what some nodes return: UV maps get one common name, and
@@ -453,12 +619,8 @@ def adapt_material(mat: Material, ob: Object, uv_rename: dict[str, str], color_n
             if isinstance(node, USES_UV_MAP) and node.uv_map:
                 if node.uv_map not in uv_rename:
                     report.warn(f'Material "{mat.name}" uses a UV map called "{node.uv_map}", '
-                                f'but "{ob.name}" does not have it.')
+                                f'but "{part.name}" does not have it.')
                 node.uv_map = uv_rename.get(node.uv_map, "cb_missing")
-                if isinstance(node, bpy.types.ShaderNodeNormalMap) \
-                        and node.space in {"OBJECT", "BLENDER_OBJECT"}:
-                    report.warn(f'Material "{mat.name}" uses an object-space normal map. It is only '
-                                "right if the object was not rotated.")
             elif isinstance(node, bpy.types.ShaderNodeAttribute):
                 node.attribute_name = uv_rename.get(node.attribute_name, node.attribute_name)
                 if node.attribute_type != "GEOMETRY":
@@ -471,13 +633,15 @@ def adapt_material(mat: Material, ob: Object, uv_rename: dict[str, str], color_n
                     replace(output_of(node, "Generated"), attribute(ATTR_GENERATED))
                 if output_of(node, "Object").is_linked and node.object is None:
                     replace(output_of(node, "Object"), attribute(ATTR_OBJECT))
+                if output_of(node, "Normal").is_linked:
+                    replace(output_of(node, "Normal"), attribute(ATTR_NORMAL))
             elif node.type in GENERATED_BY_DEFAULT:
                 vector = must(node.inputs).get("Vector")   # missing when the texture is 1D
                 if vector and vector.enabled and not vector.is_linked:
                     links.new(attribute(ATTR_GENERATED), vector)
             elif isinstance(node, DISPLACEMENTS) and node.space == "OBJECT":
                 # The height follows the object's scale, and merging resets that scale to 1.
-                factor = abs(ob.matrix_world.determinant()) ** (1 / 3)
+                factor = abs(part.matrix.determinant()) ** (1 / 3)
                 scale = input_of(node, "Scale")
                 if scale.is_linked:
                     multiply = new_node(tree, bpy.types.ShaderNodeMath)
@@ -488,18 +652,17 @@ def adapt_material(mat: Material, ob: Object, uv_rename: dict[str, str], color_n
                 else:
                     set_default(scale, get_default(scale) * factor)
             elif isinstance(node, bpy.types.ShaderNodeObjectInfo):
-                color = list(cast(Any, ob.color))
                 for output in must(node.outputs):
                     if not output.is_linked:
                         continue
                     if output.name == "Location":
-                        value = list(cast(Any, ob.matrix_world.translation))
+                        value = list(cast(Any, part.matrix.translation))
                     elif output.name == "Color":
-                        value = color[:3]
+                        value = part.color[:3]
                     elif output.name == "Alpha":
-                        value = [color[3]] * 3
+                        value = [part.color[3]] * 3
                     elif output.name == "Object Index":
-                        value = [ob.pass_index] * 3
+                        value = [part.pass_index] * 3
                     elif output.name == "Material Index":
                         value = [mat.pass_index] * 3
                     else:
@@ -522,20 +685,23 @@ class Caches:
     images: dict[Image, Image] = field(default_factory=dict)
 
 
-def clone_material(mat: Material | None, ob: Object, uv_rename: dict[str, str], color_name: str,
+def clone_material(mat: Material | None, part: Part, uv_rename: dict[str, str], color_name: str,
                    caches: Caches) -> Material:
     # These nodes give a different result on every object, so the clone cannot be shared.
     per_object = any(isinstance(n, (bpy.types.ShaderNodeObjectInfo, *DISPLACEMENTS))
                      for t in all_trees(mat.node_tree if mat else None) for n in t.nodes)
-    key = (mat, tuple(sorted(uv_rename.items())), color_name, ob.name if per_object else "")
+    key = (mat, tuple(sorted(uv_rename.items())), color_name,
+           f"{part.name} {part.matrix}" if per_object else "")
+    if mat:
+        check_look(mat, part)
     if key not in caches.materials:
         if mat is None:
-            report.warn(f'"{ob.name}" has faces without a material. They were baked plain grey.')
+            report.warn(f'"{part.name}" has faces without a material. They were baked plain grey.')
             copy = temp(bpy.data.materials.new("No material"))
         else:
             copy = temp(mat.copy())
             clone_tree_contents(tree_of(copy), caches.images, {})
-            adapt_material(copy, ob, uv_rename, color_name)
+            adapt_material(copy, part, uv_rename, color_name)
         copy["source_name"] = mat.name if mat else "No material"
         caches.materials[key] = copy
     return caches.materials[key]
@@ -636,8 +802,16 @@ def apply_transform(ob: Object, matrix: Matrix) -> None:
     ob.matrix_basis.identity()
 
 
+@dataclass
+class Rig:
+    """What the originals were attached to, so the result can be attached to it as well."""
+    armatures: list[Object] = field(default_factory=list)
+    not_rigged: list[str] = field(default_factory=list)
+    parent: Object | None = None
+
+
 def clone_object(context: Context, original: Object, collection: Collection, caches: Caches,
-                 armatures: list[Object]) -> Object | None:
+                 rig: Rig, makes_instances: bool) -> Object | None:
     matrix = original.matrix_world.copy()
     ob = temp(original.copy())
     ob.data = temp(mesh_of(original).copy())
@@ -658,38 +832,98 @@ def clone_object(context: Context, original: Object, collection: Collection, cac
         ob.material_slots[index].link = "DATA"
         mesh_of(ob).materials[index] = mat
 
+    is_rigged = False
     for modifier in list(ob.modifiers):
         if isinstance(modifier, bpy.types.ArmatureModifier):
             # Keep the rest pose. The armature is added back at the end.
-            if modifier.object and modifier.show_viewport and modifier.object not in armatures:
-                armatures.append(modifier.object)
+            if modifier.object and modifier.show_viewport:
+                is_rigged = True
+                if modifier.object not in rig.armatures:
+                    rig.armatures.append(modifier.object)
             ob.modifiers.remove(modifier)
         elif not APPLY_MODIFIERS:
             ob.modifiers.remove(modifier)
 
-    texture_center = np.array(mesh_of(ob).texspace_location, dtype=np.float32)
-    texture_size = np.array(mesh_of(ob).texspace_size, dtype=np.float32)
+    part = make_part(original, matrix, mesh_of(ob), detail_boost(original.name))
     apply_modifiers(context, ob)
-    mesh = mesh_of(ob)
-    if not len(mesh.polygons):
-        report.warn(f'"{original.name}" has no faces and was left out.')
+    if not len(mesh_of(ob).polygons):
+        if not makes_instances:
+            report.warn(f'"{original.name}" has no faces and was left out.')
         bpy.data.objects.remove(ob)
         return None
+    if not is_rigged:
+        rig.not_rigged.append(original.name)
+    prepare_clone(ob, part, caches)
+    return ob
+
+
+@dataclass
+class Instance:
+    """One copy of a mesh that only exists while Blender draws it."""
+    maker: Object                         # the Empty or mesh that makes the copies
+    source: Object                        # the object that is copied
+    mesh: Mesh
+    matrix: Matrix
+
+
+def find_instances(context: Context, makers: list[Object]) -> list[Instance]:
+    """Copies made by collection instances, Geometry Nodes, particles or instancing on faces."""
+    found: list[Instance] = []
+    allowed = set(makers)
+    for item in context.evaluated_depsgraph_get().object_instances:
+        if not item.is_instance or not item.show_self:
+            continue
+        ob, maker = must(item.object), cast(Object, must(item.parent).original)
+        source = cast(Object, ob.original)
+        if maker not in allowed or ob.type != "MESH" or source.hide_render:
+            continue
+        if maker.type != "EMPTY" and not APPLY_MODIFIERS:
+            continue
+        mesh = temp(cast(Mesh, must(ob.data).copy()))
+        if source != maker:
+            # A material can sit on the object instead of the mesh.
+            for index, slot in enumerate(ob.material_slots):
+                if slot.link == "OBJECT" and index < len(mesh.materials):
+                    mesh.materials[index] = slot.material
+        found.append(Instance(maker, source, mesh, item.matrix_world.copy()))
+    return found
+
+
+def clone_instance(instance: Instance, collection: Collection, caches: Caches, rig: Rig) -> Object | None:
+    if not len(instance.mesh.polygons):
+        return None
+    ob = temp(bpy.data.objects.new(instance.source.name, instance.mesh))
+    collection.objects.link(ob)
+    # Procedural textures are measured on the mesh before its modifiers, if there is one.
+    before = instance.source.data if instance.source != instance.maker else None
+    measured = before if isinstance(before, Mesh) else instance.mesh
+    boost = detail_boost(instance.source.name)
+    part = make_part(instance.source, instance.matrix, measured,
+                     boost if boost != 1 else detail_boost(instance.maker.name))
+    rig.not_rigged.append(instance.source.name)
+    prepare_clone(ob, part, caches)
+    return ob
+
+
+def prepare_clone(ob: Object, part: Part, caches: Caches) -> None:
+    """Make a cloned mesh ready to be merged with others."""
+    mesh = mesh_of(ob)
 
     # Remember the coordinates procedural textures are using right now.
     position = read(mesh.vertices, "co", 3)
     if mesh.shape_keys:
         position = read(must(mesh.shape_keys.reference_key).data, "co", 3)
-    texture_size[np.abs(texture_size) < 1e-9] = 1.0
-    generated = (position - texture_center) / (2 * texture_size) + 0.5
-    for name in (ATTR_OBJECT, ATTR_GENERATED, ATTR_BOOST):
+    generated = (position - part.texture_center) / (2 * part.texture_size) + 0.5
+    normal = read(mesh.corner_normals, "vector", 3)
+    for name in OWN_ATTRIBUTES:
         old = mesh.attributes.get(name)
         if old:
             mesh.attributes.remove(old)
     for name, values in ((ATTR_OBJECT, position), (ATTR_GENERATED, generated)):
         write(cast(Any, mesh.attributes.new(name, "FLOAT_VECTOR", "POINT")).data, "vector", values)
+    write(cast(Any, mesh.attributes.new(ATTR_NORMAL, "FLOAT_VECTOR", "CORNER")).data, "vector", normal)
     write(cast(Any, mesh.attributes.new(ATTR_BOOST, "FLOAT", "FACE")).data, "value",
-          np.full(len(mesh.polygons), detail_boost(original.name), dtype=np.float32))
+          np.full(len(mesh.polygons), part.boost, dtype=np.float32))
 
     # Give the UV maps the same names on every object, so each face finds its own UVs after merging.
     layers = mesh.uv_layers
@@ -700,8 +934,11 @@ def clone_object(context: Context, original: Object, collection: Collection, cac
     if main:
         uv_rename[main] = SOURCE_UV
     if len(others) + 2 > 8:
-        raise BakeError(f'"{original.name}" uses too many UV maps (Blender allows 8).')
+        raise BakeError(f'"{part.name}" uses too many UV maps (Blender allows 8).')
     coordinates = {new: read(layers[old].uv, "vector", 2) for old, new in uv_rename.items()}
+    if any(not np.isfinite(uv).all() for uv in coordinates.values()):
+        report.warn(f'"{part.name}" has broken UV coordinates. Those faces can have the wrong texture.')
+        coordinates = {name: np.nan_to_num(uv, nan=0, posinf=0, neginf=0) for name, uv in coordinates.items()}
     while layers:
         layers.remove(layers[0])
     for name in [SOURCE_UV] + [uv_rename[o] for o in others]:
@@ -713,16 +950,70 @@ def clone_object(context: Context, original: Object, collection: Collection, cac
     if not mesh.materials:
         cast(Any, mesh.materials).append(None)
     all_slots: list[Material | None] = list(mesh.materials)
+    used_index = np.minimum(read(mesh.polygons, "material_index", dtype=np.int32), len(all_slots) - 1)
+    write(mesh.polygons, "material_index", used_index)
     for index, mat in enumerate(all_slots):
-        used_index = read(mesh.polygons, "material_index", dtype=np.int32)
-        if mat is None and not (used_index == index).any():
+        if not (used_index == index).any():
             continue
         if mat and mat.is_evaluated:
             mat = cast(Material, mat.original)
-        mesh.materials[index] = clone_material(mat, original, uv_rename, color_name, caches)
+        mesh.materials[index] = clone_material(mat, part, uv_rename, color_name, caches)
 
-    apply_transform(ob, matrix)
-    return ob
+    apply_transform(ob, part.matrix)
+
+
+def shared_parent(objects: list[Object]) -> Object | None:
+    """The closest parent that all the originals have in common, if there is one."""
+    chains: list[list[Object]] = []
+    for ob in objects:
+        chain: list[Object] = []
+        parent = ob.parent
+        while parent:
+            if parent not in objects:
+                chain.append(parent)
+            parent = parent.parent
+        chains.append(chain)
+    shared = next((p for p in chains[0] if all(p in chain for chain in chains)), None)
+    if shared is None and any(chains):
+        names = [ob.name for ob, chain in zip(objects, chains) if chain]
+        report.warn(f"These had a parent, but not all the same one, so the result has none: {', '.join(names)}")
+    return shared
+
+
+def clone_everything(context: Context, source: Collection, work: Collection) -> tuple[list[Object], Rig]:
+    view_layer = must(context.view_layer)
+    caches, rig = Caches(), Rig()
+    clones: list[Object | None] = []
+    with open_eyes(view_layer, source):
+        objects = find_objects(view_layer, source)
+        meshes = [ob for ob in objects if ob.type == "MESH"]
+        instances = find_instances(context, objects)
+        if not meshes and not instances:
+            raise BakeError(f'There are no meshes to bake in "{source.name}".')
+        check_boost_names([ob.name for ob in [*meshes, *(i.source for i in instances)]])
+        makers = {instance.maker for instance in instances}
+        for ob in meshes:
+            clones.append(clone_object(context, ob, work, caches, rig, ob in makers))
+        for instance in instances:
+            clones.append(clone_instance(instance, work, caches, rig))
+        attached = list(dict.fromkeys([*meshes, *(i.maker for i in instances)]))
+        rig.parent = shared_parent(attached)
+        moving = [ob.name for ob in attached
+                  if ob.constraints or (ob.animation_data and ob.animation_data.action)]
+    if instances:
+        report.add(f"Included {len(instances)} instances made by: "
+                   + ", ".join(sorted(maker.name for maker in makers)))
+    if moving:
+        report.warn("These are animated or have constraints, but the result does not move: "
+                    + ", ".join(moving))
+    if rig.armatures and rig.not_rigged and KEEP_ARMATURE:
+        names = list(dict.fromkeys(rig.not_rigged))
+        report.warn("These are not rigged, so they stay behind when the armature moves the rest: "
+                    + ", ".join(names[:10]) + ("..." if len(names) > 10 else ""))
+    done = [clone for clone in clones if clone]
+    if not done:
+        raise BakeError("None of the meshes has any faces.")
+    return done, rig
 
 
 # --------------------------------------------------------------------- 3. merge
@@ -915,6 +1206,63 @@ def make_baked_uvs(mesh: Mesh) -> float:
     elif filled < 0.3:
         report.warn(f"The islands fill only {filled:.0%} of the texture. Their shapes do not pack well.")
     return padding
+
+
+def tiling(tree: NodeTree, texture: bpy.types.ShaderNodeTexImage) -> tuple[str, float] | None:
+    """The UV map an image is placed with and how often it repeats. None = not placed with UVs."""
+    repeat = 1.0
+    socket = next((l.from_socket for l in links_of(input_of(texture, "Vector")) if not l.is_muted), None)
+    while socket:
+        node = must(socket.node)
+        if isinstance(node, bpy.types.ShaderNodeMapping) and not input_of(node, "Scale").is_linked:
+            scale = list(get_default(input_of(node, "Scale")))
+            repeat *= abs(scale[0] * scale[1])
+            socket = next((l.from_socket for l in links_of(input_of(node, "Vector"))), None)
+            if socket is None:
+                return None
+        elif isinstance(node, bpy.types.ShaderNodeUVMap):
+            return node.uv_map or SOURCE_UV, repeat
+        elif node.type == "TEX_COORD" and socket.name == "UV":
+            break
+        elif node.type == "REROUTE":
+            socket = next((l.from_socket for l in links_of(input_of(node, 0))), None)
+        else:
+            return None
+    return SOURCE_UV, repeat
+
+
+def report_lost_detail(mesh: Mesh) -> None:
+    """Compare the sharpness of the original textures with the new one."""
+    slot = read(mesh.polygons, "material_index", dtype=np.int32)
+    surface = read(mesh.polygons, "area").astype(np.float64)
+    new_areas = np.abs(uv_areas(mesh, mesh.uv_layers[BAKED_UV]))
+    totals: dict[str, NDArray[np.float64]] = {}
+    for index, mat in enumerate(mesh.materials):
+        faces = slot == index
+        pixels = 0.0
+        for tree in all_trees(must(mat).node_tree):
+            for node in tree.nodes:
+                if not isinstance(node, bpy.types.ShaderNodeTexImage) or not node.image \
+                        or not any(s.is_linked for s in must(node.outputs)):
+                    continue
+                placed = tiling(tree, node)
+                if placed and placed[0] in mesh.uv_layers:
+                    width, height = cast(Any, node.image.size)
+                    area = np.abs(uv_areas(mesh, mesh.uv_layers[placed[0]]))[faces].sum()
+                    pixels = max(pixels, float(area) * placed[1] * width * height)
+        if pixels:
+            name = must(mat)["source_name"]
+            totals[name] = totals.get(name, np.zeros(3)) + (pixels, new_areas[faces].sum() * TEXTURE_SIZE ** 2,
+                                                            surface[faces].sum())
+    lost: list[str] = []
+    for name, (old_pixels, new_pixels, area) in totals.items():
+        old, new = (old_pixels / max(area, 1e-12)) ** 0.5, (new_pixels / max(area, 1e-12)) ** 0.5
+        report.add(f"  {name}: its texture had {old:.0f} pixels per metre, now {new:.0f}")
+        if new < old * 0.5:
+            lost.append(f"{name} ({old:.0f} to {new:.0f} pixels per metre)")
+    if lost:
+        report.warn(f"These lose more than half of their sharpness: {', '.join(lost)}. Raise TEXTURE_SIZE, or "
+                    "use DETAIL_BOOST for the meshes that matter most.")
 
 
 # ------------------------------------------------------- 5. read the materials
@@ -1275,6 +1623,9 @@ def list_channels(modes: dict[str, str]) -> list[Channel]:
 def plan_channels(channels: list[Channel], readers: list[MaterialReader]) -> list[Channel]:
     """Decide which maps to bake. `readers` is sorted, the biggest material first."""
     to_bake: list[Channel] = []
+    shiny = [r.name for r in readers if r.get("Anisotropic") is not None and not is_zero(r.get("Anisotropic"))]
+    if shiny:
+        report.warn(f"Anisotropic reflections follow the UVs, so they can look different: {', '.join(shiny)}")
     for channel in channels:
         values: dict[MaterialReader, Value | None] = {r: r.get(channel.name) for r in readers}
         textured = [r.name for r, v in values.items()
@@ -1311,10 +1662,13 @@ def bake_into(image: Image, readers: list[MaterialReader], kind: Literal["EMIT",
     for reader in readers:
         reader.aim_at(image)
     # The normal_ settings only matter when kind is "NORMAL"
-    bpy.ops.object.bake(type=kind, margin=margin, margin_type=BAKE_PADDING_TYPE, use_clear=True,
-                        use_selected_to_active=False, target="IMAGE_TEXTURES", save_mode="INTERNAL",
-                        uv_layer=BAKED_UV, normal_space="TANGENT", normal_r="POS_X",
-                        normal_g="NEG_Y" if NORMAL_FORMAT == "DIRECTX" else "POS_Y", normal_b="POS_Z")
+    done = bpy.ops.object.bake(type=kind, margin=margin, margin_type=BAKE_PADDING_TYPE, use_clear=True,
+                               use_selected_to_active=False, target="IMAGE_TEXTURES",
+                               save_mode="INTERNAL", uv_layer=BAKED_UV, normal_space="TANGENT",
+                               normal_r="POS_X",
+                               normal_g="NEG_Y" if NORMAL_FORMAT == "DIRECTX" else "POS_Y", normal_b="POS_Z")
+    if "FINISHED" not in done:
+        raise BakeError("Blender stopped the bake before it was finished. Nothing was changed.")
 
 
 def highest_value(readers: list[MaterialReader]) -> float:
@@ -1339,7 +1693,7 @@ def bake_channel(channel: Channel, readers: list[MaterialReader], result_name: s
             channel.scale = max(1.0, highest_value(readers))
         for reader in readers:
             reader.show_value(channel.name, channel.scale)
-    ending = TEXTURE_NAMES.get(channel.name, channel.name.replace(" ", ""))
+    ending = texture_ending(channel.name)
     deep = BIT_DEPTH_PER_MAP.get(channel.name, BIT_DEPTH) == 16
     image = temp(new_image(f"{result_name}_{ending}", TEXTURE_SIZE, deep, channel.kind != "color"))
     if channel.kind == "color" and deep:
@@ -1412,32 +1766,163 @@ def build_material(channels: list[Channel], biggest: Material, modes: dict[str, 
     return mat
 
 
-def save_images(channels: list[Channel], result_name: str) -> None:
-    folder = bpy.path.abspath(OUTPUT_FOLDER)
-    to_disk = bool(bpy.data.filepath) or not OUTPUT_FOLDER.startswith("//")
-    if to_disk:
-        os.makedirs(folder, exist_ok=True)
+def save_images(images: list[Image], result_name: str) -> None:
+    """Save the textures. The final files are only touched once every texture is safely on disk."""
+    unsaved = ""
+    if not saves_to_disk():
+        unsaved = "The .blend was never saved, so there is no folder for the textures."
     else:
-        report.warn("The .blend was never saved, so there is no folder for the textures. They were "
-                    "stored inside the .blend: save it, or use File > External Data > Unpack.")
-    for channel in channels:
-        image = channel.image
-        if image is None:
-            continue
-        if to_disk:
-            file_name = bpy.path.clean_name(result_name) + "_" + image["cb_ending"]
-            path = os.path.join(folder, file_name + EXTENSIONS[FILE_FORMAT])
-            image.filepath_raw = path
-            image.file_format = FILE_FORMAT
-            image.save()
-            if bpy.data.filepath and OUTPUT_FOLDER.startswith("//"):
-                image.filepath_raw = bpy.path.relpath(path)
-            report.add(f"Saved {path}")
-        if PACK_INTO_BLEND or not to_disk:
-            image.pack()
+        parts: list[tuple[Image, str, str]] = []
+        try:
+            for image in images:
+                path = texture_path(result_name, image["cb_ending"])
+                parts.append((image, path + ".part", path))
+                image.filepath_raw = path + ".part"
+                image.file_format = FILE_FORMAT
+                image.save()
+            keep_other_textures(images, {path for _, _, path in parts})
+            for image, part, path in parts:
+                os.replace(part, path)
+                relative = bpy.data.filepath and OUTPUT_FOLDER.startswith("//")
+                image.filepath_raw = bpy.path.relpath(path) if relative else path
+                report.add(f"Saved {path}")
+        except (RuntimeError, OSError) as problem:
+            for image in images:
+                image.pack()              # while the .part files are still there: it can read from them
+                image.filepath_raw = ""
+            for _, part, _ in parts:
+                if os.path.exists(part):
+                    os.remove(part)
+            unsaved = f"The textures could not be saved ({str(problem).strip()})."
+    if unsaved:
+        report.warn(unsaved + " They were stored inside the .blend: save it, or use "
+                    "File > External Data > Unpack.")
+    if unsaved or PACK_INTO_BLEND:
+        for image in images:
+            if not image.packed_file:
+                image.pack()
+
+
+def keep_other_textures(ours: list[Image], paths: set[str]) -> None:
+    """If something else in this .blend uses a file we are about to overwrite, store its version inside."""
+    for image in bpy.data.images:
+        if image not in ours and image.source == "FILE" and not image.packed_file and image.filepath \
+                and os.path.normpath(bpy.path.abspath(image.filepath)) in {os.path.normpath(p) for p in paths}:
+            if os.path.exists(bpy.path.abspath(image.filepath)):
+                image.pack()
+
+
+def delete_result(collection: Collection, result_name: str, new_images: list[Image]) -> None:
+    """Delete the previous result, but not copies of it that the user kept."""
+    old = next((ob for ob in collection.objects if ob.name == result_name and ob.get(TAG_RESULT)), None)
+    if old is None:
+        return
+    mesh = mesh_of(old)
+    materials = [mat for mat in mesh.materials if mat and mat.get(TAG_RESULT)]
+    images = {node.image for mat in materials for node in tree_of(mat).nodes
+              if isinstance(node, bpy.types.ShaderNodeTexImage) and node.image and node.image.get(TAG_RESULT)}
+    bpy.data.objects.remove(old)
+    if not mesh.users:
+        bpy.data.meshes.remove(mesh)
+    for mat in materials:
+        if not mat.users:
+            bpy.data.materials.remove(mat)
+    for image in images:
+        used_by = bpy.data.user_map(subset=[image])[image]
+        if any(isinstance(user, (Material, NodeTree)) for user in used_by):
+            continue                      # a copy the user kept still needs it
+        new = next((n for n in new_images if image.name == f"{result_name}_{n['cb_ending']}"), None)
+        if new:
+            image.user_remap(new)         # an open Image Editor now shows the new texture
+        bpy.data.images.remove(image)
 
 
 # -------------------------------------------------------------------- put it together
+
+def make_studio(scene: bpy.types.Scene) -> bpy.types.Scene:
+    """An empty scene to work in. The user's render settings stay untouched, and nothing else (like the
+    originals, in the same place) can get in the way."""
+    studio = bpy.data.scenes.new("cb_studio")
+    try:
+        cast(Any, studio.render).engine = "CYCLES"
+    except TypeError:
+        bpy.data.scenes.remove(studio)
+        raise BakeError("Baking needs Cycles. Turn on the Cycles add-on in Preferences > Add-ons.")
+    cycles = cast(Any, studio).cycles
+    cycles.device = cast(Any, scene).cycles.device
+    cycles.samples = SAMPLES
+    cycles.use_adaptive_sampling = False
+    cycles.use_denoising = False
+    studio.frame_set(scene.frame_current)
+    tools = cast(Any, studio.tool_settings)
+    tools.use_uv_select_sync = True
+    tools.mesh_select_mode = (False, False, True)
+    return studio
+
+
+def bake_everything(context: Context, mesh: Mesh, result_name: str) -> tuple[list[Channel], Material]:
+    """Make the UVs, bake every map that is needed and build the new material."""
+    material_names = {must(mat)["source_name"] for mat in mesh.materials}
+    report.add(f"{len(mesh.polygons)} faces, {len(material_names)} materials")
+    margin = padding_px(make_baked_uvs(mesh))
+    report_lost_detail(mesh)
+
+    size = np.bincount(read(mesh.polygons, "material_index", dtype=np.int32),
+                       weights=read(mesh.polygons, "area"), minlength=len(mesh.materials))
+    readers = [MaterialReader(must(mesh.materials[i])) for i in np.argsort(-size, kind="stable").tolist()]
+    modes = shader_modes(readers)
+    channels = list_channels(modes)
+    to_bake = plan_channels(channels, readers)
+    report.add()
+    report.add(f"BAKED at {TEXTURE_SIZE} px, {margin} px padding")
+    window_manager = must(context.window_manager)
+    window_manager.progress_begin(0, len(to_bake))
+    try:
+        for index, channel in enumerate(to_bake):
+            window_manager.progress_update(index)
+            bake_channel(channel, readers, result_name, margin)
+            report.add(f"  {channel.name}: {channel.why}"
+                       + (f" (stored divided by {channel.scale:.3g})" if channel.scale != 1 else ""))
+    finally:
+        window_manager.progress_end()
+    for channel in channels:
+        if channel.name in {"Metallic", "Roughness", "Alpha"} and not channel.image \
+                and channel.constant is not None:
+            number = as_number(channel.constant)
+            report.add(f"  {channel.name}: not baked, it is {number:.3g} everywhere")
+    report.add()
+    return channels, build_material(channels, readers[0].mat, modes)
+
+
+def clean_mesh(mesh: Mesh, material: Material) -> None:
+    """Leave only the new material and the new UVs on the merged mesh."""
+    mesh.materials.clear()
+    mesh.materials.append(material)
+    write(mesh.polygons, "material_index", np.zeros(len(mesh.polygons), dtype=np.int32))
+    for name in [l.name for l in mesh.uv_layers if l.name != BAKED_UV]:
+        mesh.uv_layers.remove(mesh.uv_layers[name])
+    mesh.uv_layers[BAKED_UV].name = UV_NAME
+    mesh.uv_layers[UV_NAME].active_render = True
+    mesh.uv_layers.active = mesh.uv_layers[UV_NAME]
+    for name in OWN_ATTRIBUTES:
+        mesh.attributes.remove(mesh.attributes[name])
+    mesh.update()
+
+
+def attach(result: Object, rig: Rig) -> None:
+    """Connect the result to the armature, or to the parent that the originals had."""
+    if KEEP_ARMATURE and rig.armatures:
+        if len(rig.armatures) > 1:
+            report.warn("The meshes use more than one armature: " +
+                        ", ".join(a.name for a in rig.armatures) + ". The result is connected to all.")
+        for armature in rig.armatures:
+            modifier = result.modifiers.new(armature.name, "ARMATURE")
+            cast(bpy.types.ArmatureModifier, modifier).object = armature
+    parent = rig.armatures[0] if KEEP_ARMATURE and rig.armatures else rig.parent
+    if parent:
+        result.parent = parent
+        result.matrix_parent_inverse = parent.matrix_world.inverted_safe()
+
 
 def bake_collection(context: Context, window: Window) -> str:
     started = time.time()
@@ -1451,140 +1936,72 @@ def bake_collection(context: Context, window: Window) -> str:
     if existing and IF_RESULT_EXISTS == "STOP":
         raise BakeError(f'"{result_name}" already exists. Delete or rename it, or set '
                         'IF_RESULT_EXISTS = "REPLACE" at the top of the script.')
-    view_layer.update()                   # make sure recently moved or scaled objects are up to date
-    originals = find_meshes(source)
-    check_boost_names(originals)
+    check_files(result_name)
     report.add(f'"{source.name}" > "{result_name}"')
 
     work = bpy.data.collections.new("cb_work")
     studio = None
+    scene_collection = must(scene.collection)
     try:
         # 1 + 2: clones, linked to the user's scene so modifiers give the same result
-        scene_collection = must(scene.collection)
         scene_collection.children.link(work)
-        caches = Caches()
-        armatures: list[Object] = []
-        clones: list[Object] = []
-        for original in originals:
-            clone = clone_object(context, original, work, caches, armatures)
-            if clone:
-                clones.append(clone)
-        if not clones:
-            raise BakeError("None of the meshes has any faces.")
+        clones, rig = clone_everything(context, source, work)
 
-        # 3 - 6 happen in an empty temporary scene. The user's render settings stay untouched,
-        # and nothing else (like the originals, in the same place) can get in the way.
-        studio = bpy.data.scenes.new("cb_studio")
-        try:
-            cast(Any, studio.render).engine = "CYCLES"
-        except TypeError:
-            raise BakeError("Baking needs Cycles. Turn on the Cycles add-on in Preferences > Add-ons.")
-        cycles = cast(Any, studio).cycles
-        cycles.device = cast(Any, scene).cycles.device
-        cycles.samples = SAMPLES
-        cycles.use_adaptive_sampling = False
-        cycles.use_denoising = False
-        studio.frame_set(scene.frame_current)
-        tools = cast(Any, studio.tool_settings)
-        tools.use_uv_select_sync = True
-        tools.mesh_select_mode = (False, False, True)
+        # 3 - 7 happen in an empty temporary scene
+        studio = make_studio(scene)
         must(studio.collection).children.link(work)
         window.scene = studio
-
-        merged = merge(context, clones)
-        mesh = mesh_of(merged)
-        material_names = {must(mat)["source_name"] for mat in mesh.materials}
-        report.add(f"Merged {len(clones)} objects, {len(mesh.polygons)} faces, "
-                   f"{len(material_names)} materials")
-        margin = padding_px(make_baked_uvs(mesh))
-
-        size = np.bincount(read(mesh.polygons, "material_index", dtype=np.int32),
-                           weights=read(mesh.polygons, "area"), minlength=len(mesh.materials))
-        readers = [MaterialReader(must(mesh.materials[i])) for i in np.argsort(-size, kind="stable").tolist()]
-        modes = shader_modes(readers)
-        channels = list_channels(modes)
-        to_bake = plan_channels(channels, readers)
-        report.add()
-        report.add(f"BAKED at {TEXTURE_SIZE} px, {margin} px padding")
-        window_manager = must(context.window_manager)
-        window_manager.progress_begin(0, len(to_bake))
-        for index, channel in enumerate(to_bake):
-            window_manager.progress_update(index)
-            bake_channel(channel, readers, result_name, margin)
-            report.add(f"  {channel.name}: {channel.why}"
-                       + (f" (stored divided by {channel.scale:.3g})" if channel.scale != 1 else ""))
-        window_manager.progress_end()
-        for channel in channels:
-            if channel.name in {"Metallic", "Roughness", "Alpha"} and not channel.image \
-                    and channel.constant is not None:
-                number = as_number(channel.constant)
-                report.add(f"  {channel.name}: not baked, it is {number:.3g} everywhere")
-        report.add()
-
-        # 7: the new material, then clean up the mesh
-        material = build_material(channels, readers[0].mat, modes)
-        mesh.materials.clear()
-        mesh.materials.append(material)
-        write(mesh.polygons, "material_index", np.zeros(len(mesh.polygons), dtype=np.int32))
-        for name in [l.name for l in mesh.uv_layers if l.name != BAKED_UV]:
-            mesh.uv_layers.remove(mesh.uv_layers[name])
-        mesh.uv_layers[BAKED_UV].name = UV_NAME
-        mesh.uv_layers[UV_NAME].active_render = True
-        mesh.uv_layers.active = mesh.uv_layers[UV_NAME]
-        for name in (ATTR_GENERATED, ATTR_OBJECT, ATTR_BOOST):
-            mesh.attributes.remove(mesh.attributes[name])
-        mesh.update()
-
-        # Everything worked. Only now replace the old result.
+        report.add(f"Merged {len(clones)} meshes")
+        mesh = mesh_of(merge(context, clones))
+        channels, material = bake_everything(context, mesh, result_name)
+        clean_mesh(mesh, material)
         window.scene = scene
+
+        # A new object, so it does not inherit settings like "show as wire" from one of the originals
+        merged = temp(bpy.data.objects.new("cb_result", mesh))
+        attach(merged, rig)
+
+        # Everything worked. Only now touch the files and the previous result.
+        images = [c.image for c in channels if c.image]
+        save_images(images, result_name)
         if existing:
-            delete_tagged(TAG_RESULT, source.name)
+            delete_result(existing, result_name, images)
         result = existing or bpy.data.collections.new(result_name)
         result[TAG_RESULT] = source.name
         result.objects.link(merged)
-        images = [c.image for c in channels if c.image]
         finished: list[bpy.types.ID] = [merged, mesh, material, *images]
         for item in finished:
             del item[TAG_TEMP]
             item[TAG_RESULT] = source.name
-        merged.name = mesh.name = material.name = result_name
+        # "ALWAYS" takes the name, even if a copy that the user kept still has it
+        for item in (merged, mesh, material):
+            item.rename(result_name, mode="ALWAYS")
         for image in images:
-            image.name = f"{result_name}_{image['cb_ending']}"
-        save_images(channels, result_name)
-        for image in images:
+            image.rename(f"{result_name}_{image['cb_ending']}", mode="ALWAYS")
             del image["cb_ending"]
         if not existing:
             parents = [c for c in [scene_collection, *scene_collection.children_recursive]
                        if source.name in c.children]
             (parents[0] if parents else scene_collection).children.link(result)
-
-        if KEEP_ARMATURE and armatures:
-            if len(armatures) > 1:
-                report.warn("The meshes use more than one armature: " +
-                            ", ".join(a.name for a in armatures) + ". The result is connected to all.")
-            for armature in armatures:
-                modifier = merged.modifiers.new(armature.name, "ARMATURE")
-                cast(bpy.types.ArmatureModifier, modifier).object = armature
-            merged.parent = armatures[0]
-            merged.matrix_parent_inverse = armatures[0].matrix_world.inverted()
     finally:
         window.scene = scene
         if studio:
             bpy.data.scenes.remove(studio)
         bpy.data.collections.remove(work)
-        delete_tagged(TAG_TEMP)
+        delete_temporary()
 
+    view_layer.update()                   # or the list below still has the deleted clones, as None
+    for ob in view_layer.objects:         # before hiding: hidden objects would stay selected
+        ob.select_set(False)
     root = must(view_layer.layer_collection)
-    layer = layer_collection_of(result, root)
-    if layer:
-        layer.exclude = layer.hide_viewport = False
-        view_layer.active_layer_collection = layer
+    path = layer_path(result, root)
+    if path:
+        path[-1].exclude = path[-1].hide_viewport = False
+        view_layer.active_layer_collection = path[-1]
     if HIDE_ORIGINALS:
-        must(layer_collection_of(source, root)).hide_viewport = True
+        layer_path(source, root)[-1].hide_viewport = True
         source.hide_render = True
         report.add(f'"{source.name}" is now hidden. Click its eye and camera icons to see it again.')
-    for ob in must(context.selected_objects):
-        ob.select_set(False)
     if merged.visible_get():
         merged.select_set(True)
         view_layer.objects.active = merged
@@ -1603,6 +2020,7 @@ def show_message(title: str, lines: list[str], icon: Literal["INFO", "ERROR"]) -
 
 
 def main() -> str | None:
+    report.clear()
     context = bpy.context
     window = context.window or must(context.window_manager).windows[0]
     try:

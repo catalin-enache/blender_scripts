@@ -32,7 +32,18 @@ likely to change:
 | `DETAIL_BOOST` | Gives some meshes more detail, for example `{"Head": 2}` |
 | `BIT_DEPTH_PER_MAP` | 16 bit for some maps only, for example `{"Normal": 16}` |
 | `NORMAL_FORMAT` | `"OPENGL"` (Blender, Unity, Godot) or `"DIRECTX"` (Unreal) |
-| `IF_RESULT_EXISTS` | `"REPLACE"` to bake again over an earlier result |
+| `IF_RESULT_EXISTS` | `"REPLACE"` bakes again over an earlier result and its texture files. `"STOP"` leaves them alone |
+
+## What is included
+
+- All the meshes in the collection and its child collections, with their modifiers applied.
+- Instances: collection instances, and what Geometry Nodes or particles scatter.
+- Hidden objects too, with a note in the report. Set `INCLUDE_HIDDEN` to `False` to skip them.
+- **Not** included: child collections that are unticked in the Outliner, hidden objects that only cut
+  holes with a Boolean modifier, and curves or text (convert them to meshes first).
+
+Shape keys, vertex groups and the armature are kept. If all the meshes have the same parent, the
+result gets that parent too.
 
 ## Good to know
 
@@ -40,9 +51,24 @@ likely to change:
 - The result has one UV map, `UVMap`, with the repacked UVs. The old UVs stay on the original meshes.
 - Every mesh gets the same texel density for its real size, unless you use `DETAIL_BOOST`.
 - A map is baked if any material has a texture there, or if the materials use different values.
+- The report shows how sharp each texture was before and after, and warns if more than half is lost.
 - With very many small UV islands, the padding is lowered automatically and the report says so.
-- Curves and text are skipped. Convert them to meshes first.
-- Real displacement on an unevenly scaled object comes out slightly different. Apply the scale first.
+- Running the script again replaces the object called `<Collection>_baked` in the `<Collection>_baked`
+  collection. Copies that you made under another name stay, and keep their own textures.
+- It also overwrites the texture files with the same names. If two `.blend` files in the same folder
+  have a collection with the same name, give one of them another `OUTPUT_FOLDER`, or use `"STOP"`.
+
+## What cannot be baked exactly
+
+The report warns about these:
+
+- Colours that change with the point of view (Fresnel, Layer Weight).
+- Anisotropic reflections.
+- Box projection and object-space normal maps on a mesh that is rotated or scaled unevenly. Apply the
+  rotation and scale of that mesh first.
+
+Real displacement is baked into the normal map. On an unevenly scaled mesh it comes out slightly
+different, so apply the scale there too.
 
 ## Without opening Blender
 
