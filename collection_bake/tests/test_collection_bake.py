@@ -1,15 +1,47 @@
 """Tests for collection_bake.py. Run them with run_tests.py, in the top folder of the repo."""
 
+import ast
 import math
 import os
-from typing import Any, cast
-from unittest import mock
+from collections.abc import Sequence
+from typing import Literal, cast
+from unittest import TestCase, mock
 
 import bpy
 import numpy as np
-from bake_test_case import (BLUE, GREEN, RED, BakeTestCase, Rgb, add_modifier, get_value, material_of,
-                            mesh_of, must, numbers, scene, set_value, tree_of, view_layer)
-from bpy.types import Object, ShaderNodeTexImage
+from bpy.types import (
+    ByteColorAttribute,
+    FloatColorAttribute,
+    NodeSocketColor,
+    Object,
+    ShaderNodeTexImage,
+)
+
+from bake_test_case import (
+    BLUE,
+    GREEN,
+    RED,
+    SCRIPT,
+    SETTINGS,
+    BakeTestCase,
+    Rgb,
+    ValueAndRange,
+    add_group_socket,
+    add_modifier,
+    add_shape_keys,
+    cycles,
+    get_number,
+    material_of,
+    mesh_of,
+    must,
+    numbers,
+    points,
+    scene,
+    set_value,
+    shape_keys,
+    tree_of,
+    view_layer,
+)
 
 
 class Result(BakeTestCase):
@@ -31,12 +63,19 @@ class Result(BakeTestCase):
         self.assertNoWarnings()
 
     def test_originals_do_not_change(self) -> None:
-        def fingerprint(ob: Object) -> list[Any]:
+        def fingerprint(ob: Object) -> list[Sequence[str | list[float] | tuple[str, str]]]:
             mesh, materials = mesh_of(ob), [must(slot.material) for slot in ob.material_slots]
-            return [ob.name, [numbers(row) for row in numbers(ob.matrix_world)], [m.type for m in ob.modifiers],
-                    [m.name for m in materials], [layer.name for layer in mesh.uv_layers],
-                    [a.name for a in mesh.attributes], [numbers(v.co) for v in mesh.vertices],
-                    [(node.type, node.name) for m in materials for node in tree_of(m).nodes]]
+            return [
+                ob.name,
+                [numbers(ob.matrix_world[row]) for row in range(4)],
+                [m.type for m in ob.modifiers],
+                [m.name for m in materials],
+                [layer.name for layer in mesh.uv_layers],
+                [a.name for a in mesh.attributes],
+                [numbers(v.co) for v in mesh.vertices],
+                [(node.type, node.name) for m in materials for node in tree_of(m).nodes],
+            ]
+
         self.two_parts()
         add_modifier(bpy.data.objects["Ball"], "SUBSURF")
         view_layer().update()
@@ -50,9 +89,18 @@ class Result(BakeTestCase):
         before = {name: {i.name for i in getattr(bpy.data, name)} for name in lists}
         self.bake()
         new = {name: {i.name for i in getattr(bpy.data, name)} - before[name] for name in lists}
-        self.assertEqual(new, {"objects": {"Hero_baked"}, "meshes": {"Hero_baked"}, "materials": {"Hero_baked"},
-                               "images": {"Hero_baked_BaseColor"}, "node_groups": set(), "scenes": set(),
-                               "collections": {"Hero_baked"}})
+        self.assertEqual(
+            new,
+            {
+                "objects": {"Hero_baked"},
+                "meshes": {"Hero_baked"},
+                "materials": {"Hero_baked"},
+                "images": {"Hero_baked_BaseColor"},
+                "node_groups": set(),
+                "scenes": set(),
+                "collections": {"Hero_baked"},
+            },
+        )
         self.assertEqual([a.name for a in bpy.data.meshes["Hero_baked"].attributes if a.name.startswith("cb_")], [])
 
     def test_result_is_in_the_same_place_with_clean_transforms(self) -> None:
@@ -66,10 +114,10 @@ class Result(BakeTestCase):
 
     def test_render_settings_of_the_user_stay(self) -> None:
         self.two_parts()
-        before, settings = scene(), cast(Any, scene())
-        settings.cycles.samples, engine = 77, settings.render.engine
+        before, engine = scene(), scene().render.engine
+        cycles().samples = 77
         self.bake()
-        self.assertEqual((scene(), settings.cycles.samples, settings.render.engine), (before, 77, engine))
+        self.assertEqual((scene(), cycles().samples, scene().render.engine), (before, 77, engine))
 
     def test_only_the_result_is_selected(self) -> None:
         # A hidden original that stays selected ends up in "export selected objects".
@@ -111,7 +159,7 @@ class Maps(BakeTestCase):
             self.add_mesh("cube", f"Box{index}", index * 4, self.add_material(f"M{index}", color, Roughness=0.35))
         result = self.bake()
         self.assertEqual(set(self.baked_maps(result)), {"BaseColor"})
-        self.assertAlmostEqual(get_value(self.shader(material_of(result)).inputs["Roughness"]), 0.35)
+        self.assertAlmostEqual(get_number(self.shader(material_of(result)).inputs["Roughness"]), 0.35)
 
     def test_different_values_are_baked(self) -> None:
         self.add_mesh("cube", "A", 0, self.add_material("A", RED, Metallic=0.0))
@@ -135,30 +183,32 @@ class Maps(BakeTestCase):
         self.add_mesh("cube", "Dark", 4, self.add_material("Dark"))
         result = self.bake()
         self.assertIn(GREEN, self.colors_in(self.baked_maps(result)["Emission"]))
-        self.assertAlmostEqual(get_value(self.shader(material_of(result)).inputs["Emission Strength"]), 5)
+        self.assertAlmostEqual(get_number(self.shader(material_of(result)).inputs["Emission Strength"]), 5)
 
     def test_numbers_in_colour_inputs_and_colours_in_number_inputs(self) -> None:
         mat = self.add_material("Mixed up", Emission_Strength=1.0)
         value, color = self.add_node(mat, "Value"), self.add_node(mat, "RGB")
-        value.outputs[0].default_value, color.outputs[0].default_value = 0.5, (0.25, 0.25, 0.25, 1)
+        set_value(value.outputs[0], 0.5)
+        set_value(color.outputs[0], (0.25, 0.25, 0.25, 1))
         self.link(mat, value.outputs[0], self.shader(mat).inputs["Emission Color"])
         self.link(mat, color.outputs[0], self.shader(mat).inputs["Roughness"])
         self.add_mesh("cube", "Box", 0, mat)
         shader = self.shader(material_of(self.bake()))
-        self.assertAlmostEqual(get_value(shader.inputs["Roughness"]), 0.25, 3)
-        self.assertAlmostEqual(get_value(shader.inputs["Emission Color"])[0], 0.5, 3)
+        self.assertAlmostEqual(get_number(shader.inputs["Roughness"]), 0.25, 3)
+        emission = cast(NodeSocketColor, shader.inputs["Emission Color"]).default_value
+        self.assertAlmostEqual(numbers(emission)[0], 0.5, 3)
 
     def test_shader_inside_a_node_group(self) -> None:
         group = bpy.data.node_groups.new("Skin", "ShaderNodeTree")
-        cast(Any, group.interface).new_socket("Tint", in_out="INPUT", socket_type="NodeSocketColor")
-        cast(Any, group.interface).new_socket("Shader", in_out="OUTPUT", socket_type="NodeSocketShader")
+        add_group_socket(group, "Tint", "INPUT", "Color")
+        add_group_socket(group, "Shader", "OUTPUT", "Shader")
         start, end = group.nodes.new("NodeGroupInput"), group.nodes.new("NodeGroupOutput")
         inside = group.nodes.new("ShaderNodeBsdfPrincipled")
         group.links.new(start.outputs[0], inside.inputs["Base Color"])
         group.links.new(inside.outputs[0], end.inputs[0])
         mat = self.add_material("Grouped")
         node = self.add_node(mat, "Group", node_tree=group)
-        node.inputs[0].default_value = (*GREEN, 1)
+        set_value(node.inputs[0], (*GREEN, 1))
         self.link(mat, node.outputs[0], self.material_output(mat).inputs["Surface"])
         self.add_mesh("cube", "Box", 0, mat)
         self.assertIn(GREEN, self.colors_in(self.baked_maps(self.bake())["BaseColor"]))
@@ -174,12 +224,17 @@ class Maps(BakeTestCase):
         self.assertAlmostEqual(self.pixels(image)[0, 0, 1], 1.0)
 
     def test_vertex_colours_with_the_same_name_but_stored_differently(self) -> None:
-        kinds = (("POINT", "FLOAT_COLOR", RED), ("CORNER", "BYTE_COLOR", BLUE))
+        kinds: tuple[tuple[Literal["POINT", "CORNER"], Literal["FLOAT_COLOR", "BYTE_COLOR"], Rgb], ...] = (
+            ("POINT", "FLOAT_COLOR", RED),
+            ("CORNER", "BYTE_COLOR", BLUE),
+        )
         for index, (domain, kind, color) in enumerate(kinds):
             mat = self.add_material(f"M{index}")
             self.link(mat, self.add_node(mat, "VertexColor").outputs[0], self.shader(mat).inputs["Base Color"])
             ob = self.add_mesh("cube", f"Box{index}", index * 4, mat)
-            layer = cast(Any, mesh_of(ob).color_attributes).new("Col", kind, domain)
+            layer = cast(
+                FloatColorAttribute | ByteColorAttribute, mesh_of(ob).color_attributes.new("Col", kind, domain)
+            )
             layer.data.foreach_set("color", np.tile(np.array((*color, 1), dtype=np.float32), len(layer.data)))
         self.assertLessEqual({RED, BLUE}, self.colors_in(self.baked_maps(self.bake())["BaseColor"]))
 
@@ -223,7 +278,7 @@ class Look(BakeTestCase):
         for index in range(2):
             mat = self.add_material(f"Noise{index}")
             noise = self.add_node(mat, "TexNoise")
-            noise.inputs["Scale"].default_value = 4
+            set_value(noise.inputs["Scale"], 4)
             if index:
                 self.link(mat, self.add_node(mat, "TexCoord").outputs["Object"], noise.inputs["Vector"])
             self.link(mat, noise.outputs["Color"], self.shader(mat).inputs["Base Color"])
@@ -234,7 +289,7 @@ class Look(BakeTestCase):
     def test_noise_on_a_mesh_with_a_mirror_modifier(self) -> None:
         mat = self.add_material("Noise")
         noise = self.add_node(mat, "TexNoise")
-        noise.inputs["Scale"].default_value = 3
+        set_value(noise.inputs["Scale"], 3)
         self.link(mat, noise.outputs["Color"], self.shader(mat).inputs["Base Color"])
         ob = self.add_mesh("uv_sphere", "Ball", 1.5, mat)
         for vertex in mesh_of(ob).vertices:
@@ -266,8 +321,11 @@ class Look(BakeTestCase):
     def test_cut_out_leaf_with_a_transparent_shader(self) -> None:
         mat = self.add_material("Leaf", GREEN)
         ball = np.fromfunction(lambda y, x: ((x - 64) ** 2 + (y - 64) ** 2 < 2500) * 1.0, (128, 128))
-        mask = self.add_node(mat, "TexImage", image=self.make_image(
-            "Mask", np.repeat(ball[..., None], 3, axis=2).astype(np.float32), is_data=True))
+        mask = self.add_node(
+            mat,
+            "TexImage",
+            image=self.make_image("Mask", np.repeat(ball[..., None], 3, axis=2).astype(np.float32), is_data=True),
+        )
         mix, clear = self.add_node(mat, "MixShader"), self.add_node(mat, "BsdfTransparent")
         self.link(mat, mask.outputs["Color"], mix.inputs[0])
         self.link(mat, clear.outputs[0], mix.inputs[1])
@@ -279,7 +337,8 @@ class Look(BakeTestCase):
     def test_bumps_made_with_a_displacement_node(self) -> None:
         mat = self.add_material("Bumpy", Roughness=0.6)
         wave, height = self.add_node(mat, "TexWave"), self.add_node(mat, "Displacement")
-        wave.inputs["Scale"].default_value, height.inputs["Scale"].default_value = 1.0, 0.1
+        set_value(wave.inputs["Scale"], 1.0)
+        set_value(height.inputs["Scale"], 0.1)
         self.link(mat, wave.outputs[1], height.inputs["Height"])
         self.link(mat, height.outputs[0], self.material_output(mat).inputs["Displacement"])
         ob = self.add_mesh("uv_sphere", "Ball", 1.5, mat, smooth=True, segments=64, ring_count=32)
@@ -322,13 +381,24 @@ class Uvs(BakeTestCase):
         uv, vertex = self.uvs(mesh), self.values(mesh.loops, "vertex_index", dtype=np.int32)
         first, second = uv[vertex < 8], uv[vertex >= 8]
         steps = np.linspace(0, 1, 30)[:, None]
-        edges = [np.concatenate([a + (b - a) * steps for p in mesh.polygons if (numbers(p.vertices)[0] < 8) == part
-                                 for a, b in zip(uv[p.loop_start:p.loop_start + 4],
-                                                 np.roll(uv[p.loop_start:p.loop_start + 4], -1, axis=0))])
-                 for part in (True, False)]
+        edges = [
+            np.concatenate(
+                [
+                    a + (b - a) * steps
+                    for p in mesh.polygons
+                    if (numbers(p.vertices)[0] < 8) == part
+                    for a, b in zip(
+                        uv[p.loop_start : p.loop_start + 4],
+                        np.roll(uv[p.loop_start : p.loop_start + 4], -1, axis=0),
+                        strict=True,
+                    )
+                ]
+            )
+            for part in (True, False)
+        ]
         gap = min(np.linalg.norm(edges[1] - point, axis=1).min() for point in edges[0])
         self.assertTrue(len(first) and len(second))
-        self.assertGreater(gap, 0.058)      # 0.03 around each of the two islands
+        self.assertGreater(gap, 0.058)  # 0.03 around each of the two islands
         self.assertGreater(min(uv.min(), 1 - uv.max()), 0.029)
 
     def test_every_mesh_gets_the_same_detail_for_its_size(self) -> None:
@@ -343,6 +413,44 @@ class Uvs(BakeTestCase):
         body = self.density(result, -3, 3)
         self.assertAlmostEqual(self.density(result, 3, 5) / body, 2, delta=0.04)
         self.assertAlmostEqual(self.density(result, 5, 7) / body, 0.5, delta=0.02)
+
+    def test_padding_is_the_islands_own_colour_or_the_one_across_the_seam(self) -> None:
+        red, blue = self.add_material("Red", RED), self.add_material("Blue", BLUE)
+        for mat, lean in ((red, 0.8), (blue, 0.2)):  # normals that lean to opposite sides
+            normal = np.full((8, 8, 3), (lean, 0.5, 0.9), dtype=np.float32)
+            self.add_normal_map(mat, self.make_image(mat.name, normal, is_data=True))
+        ob = self.add_mesh("grid", "Two faces", 0, red, x_subdivisions=2, y_subdivisions=1)
+        mesh_of(ob).materials.append(blue)
+        mesh_of(ob).polygons[1].material_index = 1
+        uv = self.uvs(mesh_of(ob))
+        uv[4:] += 2  # a seam between the two faces
+        self.set_uvs(mesh_of(ob), uv)
+        for kind, color in (("EXTEND", RED), ("ADJACENT_FACES", BLUE)):
+            result = self.bake(BAKE_PADDING_TYPE=kind, SUFFIX=kind, ROTATE_ISLANDS=False)
+            mesh = mesh_of(result)
+            face = mesh.polygons[int(self.values(mesh.polygons, "center", 3)[:, 0].argmin())]  # the red one
+            corners = slice(face.loop_start, face.loop_start + 4)
+            x = self.values(mesh.vertices, "co", 3)[self.values(mesh.loops, "vertex_index", dtype=np.int32)[corners], 0]
+            island = self.uvs(mesh)[corners] * 256
+            seam = island[x > x.mean()].mean(axis=0)
+            outwards = (seam - island.mean(axis=0)) / np.linalg.norm(seam - island.mean(axis=0))
+            (inside, row), (outside, _) = (seam - 4 * outwards).astype(int), (seam + 2 * outwards).astype(int)
+            maps = {name: self.pixels(image)[row, :, :3] for name, image in self.baked_maps(result).items()}
+            self.assertEqual(tuple(maps["BaseColor"][outside].round(1).tolist()), color, kind)
+            # the normal map gets the island's own with both
+            self.assertGreater(maps["Normal"][inside, 0], 0.7)
+            np.testing.assert_allclose(maps["Normal"][outside], maps["Normal"][inside], atol=0.02)
+
+    def test_islands_keep_their_angle_when_they_may_not_be_rotated(self) -> None:
+        for index, size in enumerate(((1, 0.15), (1, 0.15), (0.15, 1))):
+            ob = self.add_mesh("plane", f"Strip{index}", index * 4, self.add_material(f"M{index}"))
+            uv = self.uvs(mesh_of(ob)) * np.array(size, dtype=np.float32)
+            self.set_uvs(mesh_of(ob), uv)
+        for rotate in (False, True):
+            uv = self.uvs(mesh_of(self.bake(ROTATE_ISLANDS=rotate, SUFFIX=f"_{rotate}")))
+            first_edges = uv[1::4] - uv[0::4]  # all three point to the right before the bake
+            turned = np.abs(first_edges[:, 1]) > 1e-3
+            self.assertEqual(bool(turned.any()), rotate)
 
     def test_mesh_without_uvs(self) -> None:
         ob = self.add_mesh("cube", "Box", 0, self.add_material("Red", RED))
@@ -369,7 +477,7 @@ class Uvs(BakeTestCase):
         faces = np.repeat(np.arange(len(mesh_of(ob).polygons)), 4)
         corners = np.tile(np.array([(0, 0), (1, 0), (1, 1), (0, 1)]), (len(mesh_of(ob).polygons), 1))
         uv = (corners * 0.8 + np.stack([faces % 50, faces // 50], axis=1)) / 50
-        mesh_of(ob).uv_layers[0].uv.foreach_set("vector", uv.astype(np.float32).ravel())
+        self.set_uvs(mesh_of(ob), uv.astype(np.float32))
         result = self.bake(TEXTURE_SIZE=1024)
         self.assertNoOverlap(mesh_of(result))
         self.assertGreater((self.uv_coverage(mesh_of(result)) > 0).mean(), 0.3)
@@ -377,9 +485,9 @@ class Uvs(BakeTestCase):
 
     def test_a_few_broken_uvs_do_not_ruin_the_rest(self) -> None:
         ob = self.add_mesh("uv_sphere", "Ball", 0, self.add_material("Red", RED))
-        uv = self.values(mesh_of(ob).uv_layers[0].uv, "vector", 2)
+        uv = self.uvs(mesh_of(ob))
         uv[:4] = np.nan
-        mesh_of(ob).uv_layers[0].uv.foreach_set("vector", uv.ravel())
+        self.set_uvs(mesh_of(ob), uv)
         mesh = mesh_of(self.bake())
         self.assertTrue(np.isfinite(self.uvs(mesh)).all())
         self.assertGreater((self.uv_coverage(mesh) > 0).mean(), 0.3)
@@ -398,19 +506,139 @@ class Meshes(BakeTestCase):
         ob = self.add_mesh("grid", "Face", 0, self.add_material("Red"), x_subdivisions=4, y_subdivisions=4)
         ob.shape_key_add(name="Basis", from_mix=False)
         broken, smile, wide = (ob.shape_key_add(name=name, from_mix=False) for name in ("Broken", "Smile", "Wide"))
-
-        def points(key: bpy.types.ShapeKey) -> Any:
-            return key.data
-        points(broken)[0].co = points(broken)[1].co    # so the Weld modifier removes a vertex in this one
+        points(broken)[0].co = points(broken)[1].co  # so the Weld modifier removes a vertex in this one
         points(smile)[12].co.z, points(wide)[12].co.z = 1, 2
         smile.value, wide.value, wide.relative_key = 0.25, 0, smile
         add_modifier(ob, "WELD", merge_threshold=0.001)
         keys = must(mesh_of(self.bake()).shape_keys).key_blocks
-        self.assertEqual([(key.name, must(key.relative_key).name) for key in keys],
-                         [("Basis", "Basis"), ("Smile", "Basis"), ("Wide", "Smile")])
+        self.assertEqual(
+            [(key.name, must(key.relative_key).name) for key in keys],
+            [("Basis", "Basis"), ("Smile", "Basis"), ("Wide", "Smile")],
+        )
         self.assertAlmostEqual(keys["Smile"].value, 0.25)
         self.assertAlmostEqual(max(point.co.z for point in points(keys["Smile"])), 1, 4)
-        self.assertWarned("Broken", "was lost")
+        self.assertWarned('"Broken" of "Face"', "was lost")
+
+    def test_shape_keys_keep_their_value_and_range(self) -> None:
+        face, hat = self.add_mesh("grid", "Face", 0, self.add_material("Red")), self.add_mesh("cube", "Hat", 4)
+        with_modifier: dict[str, ValueAndRange] = {
+            "Above 1": (1.5, 0, 2),
+            "Below 0": (-0.5, -1, 1),
+            "Within": (0.25, 0, 0.5),
+            "Range above 1": (2.5, 2, 3),
+            "Range below 0": (-2.5, -3, -2),
+        }
+        without: dict[str, ValueAndRange] = {"On the hat": (1.5, 0, 2)}
+        for ob, wanted in ((face, with_modifier), (hat, without)):
+            add_shape_keys(ob, wanted)
+            self.assertEqual(shape_keys(ob), wanted)
+        add_modifier(face, "SUBSURF")
+        self.assertEqual(shape_keys(self.bake()), {**with_modifier, **without})
+        self.assertEqual((shape_keys(face), shape_keys(hat)), (with_modifier, without))
+
+    def bake_smiles(self, case: str, *smiles: ValueAndRange | None) -> ValueAndRange:
+        """The key "Smile" of the result of a few meshes that have one, or None. They are called A, B... after the case."""
+        collection = self.add_collection(case)
+        self.select_collection(case)
+        for index, smile in enumerate(smiles):
+            name = case + "ABC"[index]
+            ob = self.add_mesh("cube", name, index * 4, self.add_material(name), collection)
+            if smile:
+                add_shape_keys(ob, {"Smile": smile})
+        return shape_keys(self.bake())["Smile"]
+
+    def test_shape_keys_with_the_same_name_are_set_as_on_the_first_mesh(self) -> None:
+        self.assertEqual(self.bake_smiles("Wider", (0.5, 0, 1), (1.5, 0, 2)), (0.5, 0, 1))
+        self.assertWarned("Smile", '"WiderA"', "the same settings")
+        self.assertEqual(self.bake_smiles("Narrower", (1.5, 0, 2), (0.5, 0, 1)), (1.5, 0, 2))
+        self.assertWarned("Smile", '"NarrowerA"')
+        self.assertEqual(self.bake_smiles("Apart", (-0.5, -1, 0), (0.5, 0, 1)), (-0.5, -1, 0))
+        self.assertWarned("Smile", '"ApartA"')
+        self.assertEqual(self.bake_smiles("Range", (0.5, 0, 1), (0.5, 0, 2)), (0.5, 0, 1))
+        self.assertWarned("Smile", '"RangeA"')
+        self.assertEqual(self.bake_smiles("Three", (0.2, 0, 1), (0.2, 0, 1), (0.4, 0, 1)), (0.2, 0, 1))
+        self.assertWarned("Smile", '"ThreeA"')
+        self.assertEqual(self.bake_smiles("Later", None, (0.2, 0, 1), (0.4, 0, 1)), (0.2, 0, 1))
+        self.assertWarned("Smile", '"LaterB"')
+
+    def test_shape_keys_with_the_same_name_and_settings_give_no_warning(self) -> None:
+        # Blender shows both values as 0.300
+        self.assertEqual(self.bake_smiles("Same", (0.3, 0, 2), (0.3001, 0, 2)), (0.3, 0, 2))
+        self.assertNotIn("Smile", " ".join(self.warnings))
+
+    def add_expression(self, case: str, modifier: bool = False, second: bool = False) -> Object:
+        """A cube with two shape keys in a collection of its own, alone or after another cube."""
+        collection = self.add_collection(case)
+        self.select_collection(case)
+        if second:
+            self.add_mesh("cube", case + " before", 0, self.add_material(case), collection)
+        ob = self.add_mesh("cube", case, 4, self.add_material(case), collection)
+        add_shape_keys(ob, {"Smile": (0.5, 0, 1), "Wide": (0.6, 0, 1)})
+        smile, wide = must(mesh_of(ob).shape_keys).key_blocks[1:]
+        points(smile)[0].co.z += 1
+        points(wide)[0].co.z += 2
+        points(wide)[1].co.z += 1
+        ob.vertex_groups.new(name="Half").add(range(8), 0.5, "REPLACE")
+        if modifier:
+            add_modifier(ob, "WELD")
+        return ob
+
+    def test_shape_keys_that_are_muted_weighted_locked_or_on_top_of_another(self) -> None:
+        def settings(ob: Object) -> list[tuple[str, bool, bool, str, str]]:
+            keys = must(mesh_of(ob).shape_keys).key_blocks
+            return [(k.name, k.mute, k.lock_shape, k.vertex_group, must(k.relative_key).name) for k in keys]
+
+        for modifier, second in ((False, False), (True, False), (False, True), (True, True)):
+            for muted in (False, True):
+                ob = self.add_expression(f"{modifier} {second} {muted}", modifier, second)
+                smile, wide = must(mesh_of(ob).shape_keys).key_blocks[1:]
+                smile.mute, smile.vertex_group, smile.lock_shape = muted, "Half", True
+                wide.relative_key, wide.vertex_group = smile, "Half"
+                before = settings(ob), self.corners(ob)
+                result = self.bake()
+                for case, wanted in (("the result", result), ("the original", ob)):
+                    with self.subTest(case, modifier=modifier, second=second, muted=muted):
+                        self.assertEqual(settings(wanted), before[0])
+                        np.testing.assert_allclose(self.corners(wanted)[-8:], before[1], atol=1e-4)
+
+    def test_shape_keys_that_play_as_a_sequence(self) -> None:
+        for case, modifier, second in (("Alone", False, False), ("Modifier", True, False), ("Second", False, True)):
+            with self.subTest(case):
+                ob = self.add_expression(case, modifier, second)
+                keys = must(mesh_of(ob).shape_keys)
+                keys.use_relative = False
+                view_layer().objects.active = ob
+                bpy.ops.object.shape_key_retime()
+                keys.eval_time = keys.key_blocks["Smile"].frame + 4
+                before = self.corners(ob)
+                result = self.bake()
+                np.testing.assert_allclose(self.corners(result)[-8:], before, atol=1e-4)
+                if case == "Alone":
+                    self.assertFalse(must(mesh_of(result).shape_keys).use_relative)
+                    self.assertNotIn("sequence", " ".join(self.warnings))
+                else:
+                    self.assertWarned(f'"{case}"', "sequence")
+
+    def test_warns_about_a_mesh_that_only_shows_one_shape_key(self) -> None:
+        ob = self.add_expression("Face")
+        ob.active_shape_key_index, ob.show_only_shape_key = 1, True
+        self.bake()
+        self.assertWarned('"Face"', '"Smile"', "Solo Active Shape Key")
+
+    def test_shape_keys_with_the_same_name_that_work_differently(self) -> None:
+        for setting in ("mute", "vertex_group", "relative_key"):
+            with self.subTest(setting):
+                first = self.add_expression(setting)
+                collection = bpy.data.collections[setting]
+                second = self.add_mesh("cube", setting + " after", 8, self.add_material(setting), collection)
+                add_shape_keys(second, shape_keys(first))
+                smile, wide = must(mesh_of(second).shape_keys).key_blocks[1:]
+                smile.mute = setting == "mute"
+                smile.vertex_group = "Half" if setting == "vertex_group" else ""
+                if setting == "relative_key":
+                    wide.relative_key = smile
+                self.bake()
+                self.assertWarned("Wide" if setting == "relative_key" else "Smile", f'"{setting}"', "the same settings")
 
     def test_rigged_mesh_still_follows_the_armature(self) -> None:
         ob, rig = self.add_mesh("cube", "Body", 0, self.add_material("Red")), self.add_rig()
@@ -449,8 +677,9 @@ class Meshes(BakeTestCase):
 
     def test_warns_when_the_parents_are_different(self) -> None:
         for index in range(2):
-            self.add_mesh("cube", f"Box{index}", index * 4, self.add_material(f"M{index}")).parent = \
-                self.add_empty(f"Parent{index}")
+            self.add_mesh("cube", f"Box{index}", index * 4, self.add_material(f"M{index}")).parent = self.add_empty(
+                f"Parent{index}"
+            )
         self.assertIsNone(self.bake().parent)
         self.assertWarned("parent", "Box0", "Box1")
 
@@ -512,7 +741,7 @@ class Meshes(BakeTestCase):
     def test_visible_mesh_used_by_a_boolean_stays(self) -> None:
         plug = self.add_mesh("cube", "Plug", 0.8, self.add_material("Blue"), size=1)
         add_modifier(self.add_mesh("cube", "Wall", 0, self.add_material("Red")), "BOOLEAN", object=plug)
-        self.assertAlmostEqual(self.values(mesh_of(self.bake()).vertices, "co", 3)[:, 0].max(), 1.3, 4)
+        self.assertAlmostEqual(float(self.values(mesh_of(self.bake()).vertices, "co", 3)[:, 0].max()), 1.3, 4)
 
     def test_result_does_not_inherit_the_way_an_original_is_shown(self) -> None:
         ob = self.add_mesh("cube", "Box", 0, self.add_material("Red"))
@@ -652,21 +881,17 @@ class Stops(BakeTestCase):
     """When it cannot work, it says why and leaves nothing behind."""
 
     def everything(self) -> dict[str, set[str]]:
-        return {name: {item.name for item in getattr(bpy.data, name)} for name in
-                ("objects", "meshes", "materials", "images", "node_groups", "scenes", "collections")}
+        return {
+            name: {item.name for item in getattr(bpy.data, name)}
+            for name in ("objects", "meshes", "materials", "images", "node_groups", "scenes", "collections")
+        }
 
     def test_crash_in_the_middle_leaves_nothing_behind(self) -> None:
         self.add_mesh("cube", "A", 0, self.add_material("A", RED, Roughness=0.1))
         self.add_mesh("cube", "B", 4, self.add_material("B", BLUE, Roughness=0.9))
         before, module = self.everything(), self.load()
-        real: Any = module.bake_channel
-        calls: list[int] = []
-
-        def crash(*arguments: Any) -> None:
-            calls.append(1)
-            if len(calls) == 2:
-                raise ValueError("simulated crash")
-            real(*arguments)
+        # the first map is baked, the second one crashes
+        crash = mock.Mock(wraps=module.bake_channel, side_effect=[mock.DEFAULT, ValueError("simulated crash")])
         with mock.patch.object(module, "bake_channel", crash), self.assertRaisesRegex(ValueError, "simulated crash"):
             self.run_script(module)
         self.assertEqual(self.everything(), before)
@@ -678,7 +903,12 @@ class Stops(BakeTestCase):
         with mock.patch.object(module, "bpy", wraps=bpy) as fake:
             fake.ops.object.bake = lambda **_: {"CANCELLED"}
             fake.context, fake.data, fake.types, fake.path, fake.app = (
-                bpy.context, bpy.data, bpy.types, bpy.path, bpy.app)
+                bpy.context,
+                bpy.data,
+                bpy.types,
+                bpy.path,
+                bpy.app,
+            )
             self.assertIsNone(self.run_script(module))
         self.assertIn("stopped the bake", self.output.getvalue())
         self.assertEqual(self.everything(), before)
@@ -725,7 +955,7 @@ class Warnings(BakeTestCase):
         mat = self.add_material("Bricks")
         texture = self.add_texture(mat, self.checker(size=64))
         mapping = self.add_node(mat, "Mapping")
-        mapping.inputs["Scale"].default_value = (10, 10, 1)
+        set_value(mapping.inputs["Scale"], (10, 10, 1))
         self.link(mat, self.add_node(mat, "TexCoord").outputs["UV"], mapping.inputs["Vector"])
         self.link(mat, mapping.outputs[0], texture.inputs["Vector"])
         self.add_mesh("plane", "Wall", 0, mat, size=1)
@@ -757,6 +987,21 @@ class Warnings(BakeTestCase):
         self.bake(SUFFIX="_turned")
         self.assertWarned("box projection", "Crate")
 
+    def test_warnings_name_the_material_as_the_user_does(self) -> None:
+        mat = self.add_material("Mine")
+        mood = self.add_node(mat, "Attribute", attribute_type="OBJECT", attribute_name="mood")
+        reads = {
+            "UV map called": (self.add_node(mat, "UVMap", uv_map="Gone").outputs[0], "Base Color"),
+            "object property": (mood.outputs[0], "Roughness"),
+            "Object Info > Random": (self.add_node(mat, "ObjectInfo").outputs["Random"], "Metallic"),
+        }
+        for output, target in reads.values():
+            self.link(mat, output, self.shader(mat).inputs[target])
+        self.add_mesh("cube", "Box", 0, mat)
+        self.bake()
+        for said in reads:
+            self.assertWarned('"Mine"', said)
+
     def test_anisotropic_metal(self) -> None:
         self.add_mesh("cube", "Pan", 0, self.add_material("Brushed", Metallic=1.0, Anisotropic=0.8))
         self.bake()
@@ -781,4 +1026,15 @@ class Warnings(BakeTestCase):
         self.assertWarned("Door", "does not move")
 
 
-del BakeTestCase    # so it is not run as a test itself
+class Settings(TestCase):
+    """The tests run with their own settings, not with what is typed at the top of the script."""
+
+    def test_the_tests_set_every_setting_of_the_script(self) -> None:
+        above = SCRIPT.read_text(encoding="utf-8").split("Nothing to change below this line")[0]
+        tree = ast.parse(above)
+        typed = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store)}
+        # BakeTestCase.load sets OUTPUT_FOLDER to a temporary folder of each test's own
+        self.assertEqual(typed, {*SETTINGS, "OUTPUT_FOLDER"})
+
+
+del BakeTestCase  # so it is not run as a test itself

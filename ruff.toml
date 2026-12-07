@@ -1,0 +1,35 @@
+# Linting and formatting for every Python file (tests/test_lint.py runs both).
+target-version = "py313"  # (.claude/rules/python.md, One Python)
+line-length = 120
+extend-exclude = [".claude/worktrees"]  # Claude Code's worktrees, copies of every file
+force-exclude = true  # they stay left out when a command names one of their files
+
+[lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes: unused imports and names, undefined names
+    "I",        # import order
+    "B",        # bugbear: likely bugs
+    "UP",       # newer syntax for the target Python
+    "SIM",      # simplifications
+    "C4",       # comprehensions
+    "PIE",      # misc. lints
+    "RUF",      # ruff's own
+]
+ignore = [
+    "UP031",    # %-formatting is the style of the agents' tooling
+    "E501",     # line length: long strings stay as written
+    "E741",     # `l` as a name (links, loops) is used throughout
+]
+
+[lint.per-file-ignores]
+# a script for Blender starts with its settings, and its imports come after them
+"collection_bake/collection_bake.py" = [
+    "E402",
+    "B905",     # zip() over Blender's and numpy's sequences, whose lengths go together by construction
+    "RUF005",   # `array + (a, b, c)` is numpy's addition, which the suggested unpacking would break
+]
+
+[lint.isort]
+combine-as-imports = true
+known-first-party = ["bake_test_case", "conftest"]

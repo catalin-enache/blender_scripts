@@ -19,25 +19,29 @@
 from typing import Literal
 
 # ---- What to bake -----------------------------------------------------------
-SOURCE_COLLECTION: str = ""             # "" = the collection you clicked in the Outliner, or type a name
-SUFFIX: str = "_baked"                  # added to the collection name
+SOURCE_COLLECTION: str = ""  # "" = the collection you clicked in the Outliner, or type a name
+SUFFIX: str = "_baked"  # added to the collection name
 INCLUDE_CHILD_COLLECTIONS: bool = True  # unticked child collections are always skipped
-INCLUDE_HIDDEN: bool = True             # False = skip objects that are hidden (eye, monitor or camera off)
+INCLUDE_HIDDEN: bool = True  # False = skip objects that are hidden (eye, monitor or camera off)
 # If the result or its texture files are already there:
 # "REPLACE" = delete the previous result, overwrite its files and redo it, "STOP" = do nothing
 IF_RESULT_EXISTS: Literal["STOP", "REPLACE"] = "REPLACE"
 
 # ---- Textures ---------------------------------------------------------------
-TEXTURE_SIZE: int = 2048                # 1024, 2048, 4096...
+TEXTURE_SIZE: int = 2048  # 1024, 2048, 4096...
 # Colour bled around each island, in pixels. "AUTO" = match the UV padding (32 px at 2048)
 BAKE_PADDING_PX: int | Literal["AUTO"] = "AUTO"
+# "EXTEND" = bleed the island's own colours outwards. "ADJACENT_FACES" = across a UV seam, use the
+# colours of the faces on the other side instead. Try it when you can see the seams. The normal map
+# gets the island's own with both
 BAKE_PADDING_TYPE: Literal["EXTEND", "ADJACENT_FACES"] = "EXTEND"
-SAMPLES: int = 16                       # more = smoother edges between colours, slower
+SAMPLES: int = 16  # more = smoother edges between colours, slower
+# .png, .tga or .tif files. All three are lossless, so the choice is what your other programs open
 FILE_FORMAT: Literal["PNG", "TARGA", "TIFF"] = "PNG"
-BIT_DEPTH: Literal[8, 16] = 8           # 16 = smoother gradients, bigger files, PNG and TIFF only
-BIT_DEPTH_PER_MAP: dict[str, Literal[8, 16]] = {}   # exceptions, for example {"Normal": 16}
-OUTPUT_FOLDER: str = "//baked_textures"   # "//" = next to the .blend
-PACK_INTO_BLEND: bool = False           # True = also store the textures inside the .blend
+BIT_DEPTH: Literal[8, 16] = 8  # 16 = smoother gradients, bigger files, PNG and TIFF only
+BIT_DEPTH_PER_MAP: dict[str, Literal[8, 16]] = {}  # exceptions, for example {"Normal": 16}
+OUTPUT_FOLDER: str = "//baked_textures"  # "//" = next to the .blend
+PACK_INTO_BLEND: bool = False  # True = also store the textures inside the .blend
 # "OPENGL" = Blender, Unity, Godot. "DIRECTX" = Unreal
 NORMAL_FORMAT: Literal["OPENGL", "DIRECTX"] = "OPENGL"
 
@@ -47,7 +51,7 @@ NORMAL_FORMAT: Literal["OPENGL", "DIRECTX"] = "OPENGL"
 # value is simply typed into the new material.
 # Names are the Principled BSDF inputs: "Base Color", "Metallic", "Roughness",
 # "Normal", "Alpha", "Specular IOR Level"... plus "Emission" (colour x strength).
-ALWAYS_BAKE: list[str] = ["Base Color"]   # bake these even if they are one flat value
+ALWAYS_BAKE: list[str] = ["Base Color"]  # bake these even if they are one flat value
 # Never bake these. The value of the biggest material is used.
 # For a game engine you may want ["IOR", "Specular IOR Level"]
 NEVER_BAKE: list[str] = []
@@ -65,7 +69,7 @@ UV_PADDING: float = 0.016
 # fill less than this (35 %), the padding is halved until they fit better.
 # 0 = never change UV_PADDING
 MIN_UV_FILL: float = 0.35
-UV_NAME: str = "UVMap"                  # the only UV map of the result: the repacked UVs
+UV_NAME: str = "UVMap"  # the only UV map of the result: the repacked UVs
 # "REPACK" = keep your islands, "SMART" = throw them away and unwrap again
 UV_METHOD: Literal["REPACK", "SMART"] = "REPACK"
 # True = same texel density everywhere: a big body gets a lot of UV space, small
@@ -76,17 +80,17 @@ EVEN_DETAIL: bool = True
 # 2 = twice as sharp, which costs 4x the UV space, so the rest gets less.
 # Use the object names; * stands for any text
 DETAIL_BOOST: dict[str, float] = {}
-ROTATE_ISLANDS: bool = True
+ROTATE_ISLANDS: bool = True  # turn islands when that packs them tighter. False = they keep their angle
 # "CONCAVE" = tightest, "CONVEX" = faster, "AABB" = fastest
 PACK_SHAPE: Literal["CONCAVE", "CONVEX", "AABB"] = "CONCAVE"
-SMART_UV_ANGLE: float = 66.0            # degrees. For "SMART" and for parts that have no usable UVs
-FIX_OVERLAPS: bool = True               # separate mirrored / stacked UVs, which cannot be baked
+SMART_UV_ANGLE: float = 66.0  # degrees. For "SMART" and for parts that have no usable UVs
+FIX_OVERLAPS: bool = True  # separate mirrored / stacked UVs, which cannot be baked
 
 # ---- Meshes -----------------------------------------------------------------
-APPLY_MODIFIERS: bool = True            # as seen in the viewport. False = modifiers are dropped
-KEEP_SHAPE_KEYS: bool = True            # False = the current shape is frozen in
-KEEP_ARMATURE: bool = True              # connect the result to the same armature
-HIDE_ORIGINALS: bool = True             # hide the original collection, it sits in the same place
+APPLY_MODIFIERS: bool = True  # as seen in the viewport. False = modifiers are dropped
+KEEP_SHAPE_KEYS: bool = True  # False = the current shape is frozen in
+KEEP_ARMATURE: bool = True  # connect the result to the same armature
+HIDE_ORIGINALS: bool = True  # hide the original collection, it sits in the same place
 
 # =============================================================================
 #  Nothing to change below this line
@@ -100,17 +104,36 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from math import radians
-from typing import Any, Final, TypeIs, cast, overload
+from types import TracebackType
+from typing import Final, Protocol, Self, TypeIs, cast, overload
 
 import bpy
 import numpy as np
-from bpy.types import (Collection, Context, Image, LayerCollection, Material, Mesh,
-                       MeshUVLoopLayer, Node, NodeLink, NodeSocket, NodeTree, Object, ShaderNodeGroup,
-                       ShaderNodeTree, Window)
+from bpy.types import (
+    Collection,
+    Context,
+    FloatAttribute,
+    FloatVectorAttribute,
+    Image,
+    LayerCollection,
+    Material,
+    Mesh,
+    MeshUVLoopLayer,
+    Node,
+    NodeLink,
+    NodeSocket,
+    NodeTree,
+    NodeTreeInterfaceSocket,
+    Object,
+    ShaderNodeGroup,
+    ShaderNodeTree,
+    UIPopupMenu,
+    Window,
+)
 from mathutils import Matrix
 from numpy.typing import NDArray
 
-TAG_TEMP = "collection_bake_temp"      # working data, deleted at the end
+TAG_TEMP = "collection_bake_temp"  # working data, deleted at the end
 TAG_RESULT = "collection_bake_result"  # marks a finished result, with the name of its collection
 # While working there are two UV maps: the textures are read from SOURCE_UV and baked into BAKED_UV.
 # At the end SOURCE_UV is deleted and BAKED_UV is renamed to UV_NAME.
@@ -121,35 +144,56 @@ ATTR_OBJECT = "cb_object"
 ATTR_NORMAL = "cb_normal"
 ATTR_BOOST = "cb_boost"
 OWN_ATTRIBUTES = (ATTR_GENERATED, ATTR_OBJECT, ATTR_NORMAL, ATTR_BOOST)
-GEOMETRY_NORMAL: Final = "geometry normal"   # value of a Normal input with nothing plugged in
+GEOMETRY_NORMAL: Final = "geometry normal"  # value of a Normal input with nothing plugged in
 
 # What a material sends to one map. Flat = the same everywhere, NodeSocket = textured.
-type Color = tuple[float, ...]         # red, green, blue
+type Color = tuple[float, ...]  # red, green, blue
 type Flat = float | Color | Literal["geometry normal"]
 type Value = Flat | NodeSocket
-type Groups = tuple[ShaderNodeGroup, ...]   # the node groups we are currently inside of
+type Groups = tuple[ShaderNodeGroup, ...]  # the node groups we are currently inside of
 type Kind = Literal["color", "number", "vector", "normal", "switch"]
 
-type Floats = NDArray[np.floating]
+type Floats = NDArray[np.float32 | np.float64]
 type Bools = NDArray[np.bool_]
+type Scalar = np.float32 | np.float64 | np.int32 | np.bool_  # what the arrays hold. To mypy, np.generic is an Any
+type Items[T] = bpy.types.bpy_prop_collection[T]  # only as a `type`: Blender's own class takes no [T]
 
 EXTENSIONS = {"PNG": ".png", "TARGA": ".tga", "TIFF": ".tif"}
 DATA_LISTS = ("objects", "meshes", "materials", "node_groups", "images", "shape_keys")
 
 # An input only matters when the input it belongs to is in use.
 DEPENDS_ON = {
-    "Coat Roughness": "Coat Weight", "Coat IOR": "Coat Weight", "Coat Tint": "Coat Weight",
+    "Coat Roughness": "Coat Weight",
+    "Coat IOR": "Coat Weight",
+    "Coat Tint": "Coat Weight",
     "Coat Normal": "Coat Weight",
-    "Sheen Roughness": "Sheen Weight", "Sheen Tint": "Sheen Weight",
-    "Subsurface Radius": "Subsurface Weight", "Subsurface Scale": "Subsurface Weight",
-    "Subsurface IOR": "Subsurface Weight", "Subsurface Anisotropy": "Subsurface Weight",
-    "Anisotropic Rotation": "Anisotropic", "Thin Film IOR": "Thin Film Thickness",
+    "Sheen Roughness": "Sheen Weight",
+    "Sheen Tint": "Sheen Weight",
+    "Subsurface Radius": "Subsurface Weight",
+    "Subsurface Scale": "Subsurface Weight",
+    "Subsurface IOR": "Subsurface Weight",
+    "Subsurface Anisotropy": "Subsurface Weight",
+    "Anisotropic Rotation": "Anisotropic",
+    "Thin Film IOR": "Thin Film Thickness",
 }
 # What an unlit material (only an Emission shader) needs to look the same on a Principled BSDF.
-UNLIT = {"Base Color": (0.0, 0.0, 0.0), "Specular IOR Level": 0.0,
-         "Emission": (0.0, 0.0, 0.0), "Alpha": 1.0}
-GENERATED_BY_DEFAULT = {"TEX_NOISE", "TEX_VORONOI", "TEX_WAVE", "TEX_MAGIC", "TEX_GRADIENT",
-                        "TEX_CHECKER", "TEX_BRICK", "TEX_GABOR", "TEX_MUSGRAVE"}
+UNLIT: dict[str, Flat] = {
+    "Base Color": (0.0, 0.0, 0.0),
+    "Specular IOR Level": 0.0,
+    "Emission": (0.0, 0.0, 0.0),
+    "Alpha": 1.0,
+}
+GENERATED_BY_DEFAULT = {
+    "TEX_NOISE",
+    "TEX_VORONOI",
+    "TEX_WAVE",
+    "TEX_MAGIC",
+    "TEX_GRADIENT",
+    "TEX_CHECKER",
+    "TEX_BRICK",
+    "TEX_GABOR",
+    "TEX_MUSGRAVE",
+}
 USES_UV_MAP = (bpy.types.ShaderNodeUVMap, bpy.types.ShaderNodeNormalMap, bpy.types.ShaderNodeTangent)
 DISPLACEMENTS = (bpy.types.ShaderNodeDisplacement, bpy.types.ShaderNodeVectorDisplacement)
 # These change with the point of view, and a texture has no point of view.
@@ -191,6 +235,64 @@ report = Report()
 
 # ---------------------------------------------------------------- small helpers
 
+
+class Table(Protocol):
+    """Vertices, faces, UVs: a list that gives one property of all its items at once."""
+
+    def __len__(self) -> int: ...
+    def foreach_get(self, attr: str, seq: NDArray[Scalar]) -> None: ...
+    def foreach_set(self, attr: str, seq: NDArray[Scalar]) -> None: ...
+
+
+# The type stubs (fake-bpy-module) leave the next ones out, or have them without all the values that Blender takes.
+
+
+class Numbers(Protocol):
+    """The value of a colour or vector socket."""
+
+    def __len__(self) -> int: ...
+    def __iter__(self) -> Iterator[float]: ...
+
+
+class ImagePixels(Protocol):
+    def __len__(self) -> int: ...
+    def foreach_get(self, values: NDArray[np.float32]) -> None: ...
+    def foreach_set(self, values: NDArray[np.float32]) -> None: ...
+
+
+class ValueSocket(Protocol):
+    """A socket whose value is a number, a colour or a vector."""
+
+    default_value: float | Numbers
+
+
+class Interface(Protocol):
+    """The inputs and outputs of a node group."""
+
+    def new_socket(
+        self, name: str, *, in_out: Literal["INPUT", "OUTPUT"], socket_type: str
+    ) -> NodeTreeInterfaceSocket: ...
+
+
+class ColorSpace(Protocol):
+    name: str
+
+
+class RenderEngine(Protocol):
+    engine: str
+
+
+class CyclesSettings(Protocol):
+    device: str
+    samples: int
+    use_adaptive_sampling: bool
+    use_denoising: bool
+
+
+class SelectMode(Protocol):
+    mesh_select_mode: tuple[bool, bool, bool]  # vertices, edges, faces
+
+
 def must[T](value: T | None) -> T:
     """For things Blender could leave empty, but that are always there at this point."""
     assert value is not None
@@ -207,7 +309,7 @@ def tree_of(mat: Material) -> NodeTree:
 
 
 def new_node[N: Node](tree: NodeTree, kind: type[N]) -> N:
-    return cast(Any, tree.nodes.new(kind.__name__))
+    return cast(N, tree.nodes.new(kind.__name__))
 
 
 def input_of(node: Node, key: str | int) -> NodeSocket:
@@ -222,12 +324,17 @@ def links_of(socket: NodeSocket) -> list[NodeLink]:
     return list(must(socket.links))
 
 
-def get_default(socket: NodeSocket) -> Any:
-    return cast(Any, socket).default_value
+def by_name[T](items: Items[T], name: str) -> T | None:
+    """items.get(name), for which the stubs give the type of something that is never found."""
+    return items.get(name)
 
 
-def set_default(socket: NodeSocket, value: Any) -> None:
-    cast(Any, socket).default_value = value
+def get_default(socket: NodeSocket) -> float | Numbers:
+    return cast(ValueSocket, socket).default_value
+
+
+def set_default(socket: NodeSocket, value: float | Color) -> None:
+    cast(ValueSocket, socket).default_value = value
 
 
 def temp[T: bpy.types.ID](id_block: T) -> T:
@@ -244,25 +351,27 @@ def delete_temporary() -> None:
 
 
 @overload
-def read(collection: Any, prop: str, width: int = 1) -> NDArray[np.float32]: ...
+def read(collection: Table, prop: str, width: int = 1) -> NDArray[np.float32]: ...
 @overload
-def read[T: np.generic](collection: Any, prop: str, width: int = 1, *, dtype: type[T]) -> NDArray[T]: ...
+def read[S: Scalar](collection: Table, prop: str, width: int = 1, *, dtype: type[S]) -> NDArray[S]: ...
 
 
-def read(collection: Any, prop: str, width: int = 1, dtype: type[np.generic] = np.float32) -> NDArray[Any]:
+def read[S: Scalar](
+    collection: Table, prop: str, width: int = 1, dtype: type[S] | type[np.float32] = np.float32
+) -> NDArray[S | np.float32]:
     """Copy one property of every item (vertices, faces, UVs...) into a numpy array."""
     values = np.empty(len(collection) * width, dtype=dtype)
     collection.foreach_get(prop, values)
     return values.reshape(-1, width) if width > 1 else values
 
 
-def write(collection: Any, prop: str, values: NDArray[Any]) -> None:
+def write(collection: Table, prop: str, values: NDArray[Scalar]) -> None:
     """The opposite of read()."""
     collection.foreach_set(prop, values.ravel())
 
 
 def get_pixels(image: Image) -> NDArray[np.float32]:
-    pixels: Any = image.pixels
+    pixels = cast(ImagePixels, image.pixels)
     values = np.empty(len(pixels), dtype=np.float32)
     pixels.foreach_get(values)
     return values
@@ -283,8 +392,9 @@ def input_names() -> list[str]:
     """Every name that can be used in the settings. Some inputs are hidden by a dropdown of the node."""
     mat = temp(bpy.data.materials.new("cb_check"))
     shader = next(n for n in tree_of(mat).nodes if n.type == "BSDF_PRINCIPLED")
-    names = [s.name for s in shader.inputs if s.name not in
-             {"Weight", "Tangent", "Emission Color", "Emission Strength"}] + ["Emission"]
+    names = [
+        s.name for s in shader.inputs if s.name not in {"Weight", "Tangent", "Emission Color", "Emission Strength"}
+    ] + ["Emission"]
     bpy.data.materials.remove(mat)
     return names
 
@@ -293,6 +403,7 @@ def check_settings() -> None:
     def one_of(name: str, allowed: Sequence[str]) -> None:
         if globals()[name] not in allowed:
             raise BakeError(f"{name} must be one of: {', '.join(map(str, allowed))}")
+
     if bpy.app.version < (5, 2, 0):
         raise BakeError("This script needs Blender 5.2 or newer.")
     one_of("IF_RESULT_EXISTS", ("STOP", "REPLACE"))
@@ -316,12 +427,12 @@ def check_settings() -> None:
     if TEXTURE_SIZE < 16 or SAMPLES < 1:
         raise BakeError("TEXTURE_SIZE must be at least 16 and SAMPLES at least 1.")
     names = input_names()
-    unknown = [n for n in [*ALWAYS_BAKE, *NEVER_BAKE, *TEXTURE_NAMES, *BIT_DEPTH_PER_MAP]
-               if n not in names]
+    unknown = [n for n in [*ALWAYS_BAKE, *NEVER_BAKE, *TEXTURE_NAMES, *BIT_DEPTH_PER_MAP] if n not in names]
     if unknown:
         half = len(names) // 2
-        raise BakeError(f"Unknown map: {', '.join(unknown)}. The names are:\n"
-                        f"{', '.join(names[:half])},\n{', '.join(names[half:])}")
+        raise BakeError(
+            f"Unknown map: {', '.join(unknown)}. The names are:\n{', '.join(names[:half])},\n{', '.join(names[half:])}"
+        )
 
 
 def padding_px(uv_padding: float) -> int:
@@ -329,6 +440,7 @@ def padding_px(uv_padding: float) -> int:
 
 
 # ------------------------------------------------------------------ texture files
+
 
 def saves_to_disk() -> bool:
     return bool(bpy.data.filepath) or not OUTPUT_FOLDER.startswith("//")
@@ -355,36 +467,43 @@ def check_files(result_name: str) -> None:
     try:
         os.makedirs(folder, exist_ok=True)
     except OSError as problem:
-        raise BakeError(f"The folder for the textures cannot be made:\n{folder}\n{problem.strerror}")
+        raise BakeError(f"The folder for the textures cannot be made:\n{folder}\n{problem.strerror}") from problem
     if not os.access(folder, os.W_OK):
         raise BakeError(f"Blender is not allowed to save files in this folder:\n{folder}")
     if IF_RESULT_EXISTS == "STOP":
         paths = [texture_path(result_name, texture_ending(name)) for name in input_names()]
         there = [os.path.basename(path) for path in paths if os.path.exists(path)]
         if there:
-            raise BakeError(f"These textures already exist: {', '.join(there)}\nThey are in {folder}\n"
-                            "They can belong to another .blend. Use another OUTPUT_FOLDER, or set\n"
-                            'IF_RESULT_EXISTS = "REPLACE" to overwrite them.')
+            raise BakeError(
+                f"These textures already exist: {', '.join(there)}\nThey are in {folder}\n"
+                "They can belong to another .blend. Use another OUTPUT_FOLDER, or set\n"
+                'IF_RESULT_EXISTS = "REPLACE" to overwrite them.'
+            )
 
 
 # -------------------------------------------------------------- 1. find the meshes
 
+
 def find_source(context: Context) -> Collection:
     view_layer = must(context.view_layer)
     if SOURCE_COLLECTION:
-        source = bpy.data.collections.get(SOURCE_COLLECTION)
+        source = by_name(bpy.data.collections, SOURCE_COLLECTION)
         if source is None:
             raise BakeError(f'There is no collection called "{SOURCE_COLLECTION}".')
     else:
         source = must(must(view_layer.active_layer_collection).collection)
         if source == must(context.scene).collection:
-            raise BakeError("Click a collection in the Outliner first, then run the script again.\n"
-                            "If that collection is hidden, click its eye icon first.")
-    if source.get(TAG_RESULT):            # a baked result is selected: use the collection it came from
-        original = bpy.data.collections.get(source[TAG_RESULT])
+            raise BakeError(
+                "Click a collection in the Outliner first, then run the script again.\n"
+                "If that collection is hidden, click its eye icon first."
+            )
+    if source.get(TAG_RESULT):  # a baked result is selected: use the collection it came from
+        original = by_name(bpy.data.collections, source[TAG_RESULT])
         if original is None:
-            raise BakeError(f'"{source.name}" is already a baked result, and its original collection '
-                            f'"{source[TAG_RESULT]}" is gone.')
+            raise BakeError(
+                f'"{source.name}" is already a baked result, and its original collection '
+                f'"{source[TAG_RESULT]}" is gone.'
+            )
         source = original
     path = layer_path(source, must(view_layer.layer_collection))
     if not path:
@@ -409,8 +528,10 @@ def open_eyes(view_layer: bpy.types.ViewLayer, source: Collection) -> Iterator[N
     """Show a hidden collection for a moment. Blender does not keep hidden objects up to date."""
     root = must(view_layer.layer_collection)
     path = layer_path(source, root)
-    before = [(must(layer.collection), layer.hide_viewport, must(layer.collection).hide_viewport)
-              for layer in dict.fromkeys([*path, *ticked_layers(path[-1])])]
+    before = [
+        (must(layer.collection), layer.hide_viewport, must(layer.collection).hide_viewport)
+        for layer in dict.fromkeys([*path, *ticked_layers(path[-1])])
+    ]
     try:
         for collection, _, _ in before:
             layer_path(collection, root)[-1].hide_viewport = False
@@ -466,8 +587,9 @@ def find_objects(view_layer: bpy.types.ViewLayer, source: Collection) -> list[Ob
         objects = [ob for ob in objects if not is_hidden(ob)]
     for ob in objects:
         if ob.type in {"CURVE", "SURFACE", "FONT", "META", "CURVES"}:
-            report.warn(f'"{ob.name}" is not a mesh and was left out. '
-                        "Convert it to a mesh first if you want it included.")
+            report.warn(
+                f'"{ob.name}" is not a mesh and was left out. Convert it to a mesh first if you want it included.'
+            )
     return objects
 
 
@@ -487,32 +609,34 @@ def check_boost_names(names: list[str]) -> None:
 
 # ------------------------------------------------------- 2. clone meshes and materials
 
+
 def clone_image(image: Image | None, cache: dict[Image, Image]) -> Image | None:
     if image is None:
         return None
     if image not in cache:
         if image.is_dirty and image.source not in {"FILE", "GENERATED"}:
-            cache[image] = image          # only ever read, so sharing it is safe
+            cache[image] = image  # only ever read, so sharing it is safe
         else:
             copy = temp(image.copy())
             if image.is_dirty:
                 # Image.copy() loses pixels that were painted or baked but never saved.
                 pixels = get_pixels(image)
                 if len(get_pixels(copy)) == len(pixels):
-                    cast(Any, copy.pixels).foreach_set(pixels)
+                    cast(ImagePixels, copy.pixels).foreach_set(pixels)
                     copy.update()
                 else:
                     copy = image
             cache[image] = copy
         if image.source in {"FILE", "TILED"} and not image.packed_file and not image.has_data:
-            get_pixels(image)             # makes Blender try to load it
+            get_pixels(image)  # makes Blender try to load it
             if not image.has_data and image.source == "FILE":
                 report.warn(f'The file of texture "{image.name}" is missing, so it will bake pink.')
     return cache[image]
 
 
-def clone_tree_contents(tree: NodeTree, images: dict[Image, Image],
-                        groups: dict[ShaderNodeTree, ShaderNodeTree]) -> None:
+def clone_tree_contents(
+    tree: NodeTree, images: dict[Image, Image], groups: dict[ShaderNodeTree, ShaderNodeTree]
+) -> None:
     """Give a cloned node tree its own copies of every image and node group inside it."""
     for node in tree.nodes:
         if isinstance(node, (bpy.types.ShaderNodeTexImage, bpy.types.ShaderNodeTexEnvironment)):
@@ -555,20 +679,28 @@ def is_turned(matrix: Matrix) -> bool:
 @dataclass
 class Part:
     """One piece to merge: a mesh object of the collection, or one copy made by an instance."""
+
     name: str
     matrix: Matrix
     color: list[float]
     pass_index: int
     boost: float
-    texture_center: NDArray[np.float32]   # where procedural textures are measured from
+    texture_center: NDArray[np.float32]  # where procedural textures are measured from
     texture_size: NDArray[np.float32]
 
 
 def make_part(ob: Object, matrix: Matrix, mesh: Mesh, boost: float) -> Part:
     size = np.array(mesh.texspace_size, dtype=np.float32)
     size[np.abs(size) < 1e-9] = 1.0
-    return Part(ob.name, matrix.copy(), list(cast(Any, ob.color)), ob.pass_index, boost,
-                np.array(mesh.texspace_location, dtype=np.float32), size)
+    return Part(
+        ob.name,
+        matrix.copy(),
+        list(cast(Iterable[float], ob.color)),
+        ob.pass_index,
+        boost,
+        np.array(mesh.texspace_location, dtype=np.float32),
+        size,
+    )
 
 
 def check_look(mat: Material, part: Part) -> None:
@@ -577,28 +709,36 @@ def check_look(mat: Material, part: Part) -> None:
     for tree in all_trees(mat.node_tree):
         for node in tree.nodes:
             linked = {s.name for s in must(node.outputs) if s.is_linked}
-            if linked and (isinstance(node, VIEW_NODES)
-                           or linked & set(VIEW_OUTPUTS.get(node.type, ()))):
-                report.warn(f'Material "{mat.name}" changes with the point of view ({node.bl_label} node). '
-                            "That cannot be stored in a texture, so it was baked as seen from straight ahead.")
+            if linked and (isinstance(node, VIEW_NODES) or linked & set(VIEW_OUTPUTS.get(node.type, ()))):
+                report.warn(
+                    f'Material "{mat.name}" changes with the point of view ({node.bl_label} node). '
+                    "That cannot be stored in a texture, so it was baked as seen from straight ahead."
+                )
             elif not linked or not turned:
                 continue
             elif isinstance(node, bpy.types.ShaderNodeTexImage) and node.projection == "BOX":
-                report.warn(f'Material "{mat.name}" uses box projection, and "{part.name}" is rotated or '
-                            "scaled unevenly. Its texture can look different. Apply the rotation and scale "
-                            "of that object first.")
-            elif isinstance(node, bpy.types.ShaderNodeNormalMap) \
-                    and node.space in {"OBJECT", "BLENDER_OBJECT"}:
-                report.warn(f'Material "{mat.name}" uses an object-space normal map, and "{part.name}" is '
-                            "rotated or scaled unevenly. Its normals can be wrong.")
-            elif isinstance(node, bpy.types.ShaderNodeVectorTransform) \
-                    and "OBJECT" in {node.convert_from, node.convert_to}:
-                report.warn(f'Material "{mat.name}" uses a Vector Transform node in object space, and '
-                            f'"{part.name}" is rotated or scaled unevenly. It can look different.')
+                report.warn(
+                    f'Material "{mat.name}" uses box projection, and "{part.name}" is rotated or '
+                    "scaled unevenly. Its texture can look different. Apply the rotation and scale "
+                    "of that object first."
+                )
+            elif isinstance(node, bpy.types.ShaderNodeNormalMap) and node.space in {"OBJECT", "BLENDER_OBJECT"}:
+                report.warn(
+                    f'Material "{mat.name}" uses an object-space normal map, and "{part.name}" is '
+                    "rotated or scaled unevenly. Its normals can be wrong."
+                )
+            elif isinstance(node, bpy.types.ShaderNodeVectorTransform) and "OBJECT" in {
+                node.convert_from,
+                node.convert_to,
+            }:
+                report.warn(
+                    f'Material "{mat.name}" uses a Vector Transform node in object space, and '
+                    f'"{part.name}" is rotated or scaled unevenly. It can look different.'
+                )
 
 
-def adapt_material(mat: Material, part: Part, uv_rename: dict[str, str], color_name: str) -> None:
-    """Make a cloned material look the same after its object is merged into another one.
+def adapt_material(mat: Material, name: str, part: Part, uv_rename: dict[str, str], color_name: str) -> None:
+    """Make a cloned material look the same after its object is merged into another one. name = the original's.
 
     Merging changes what some nodes return: UV maps get one common name, and
     Generated / Object coordinates would be measured on the merged object.
@@ -618,14 +758,17 @@ def adapt_material(mat: Material, part: Part, uv_rename: dict[str, str], color_n
         for node in list(tree.nodes):
             if isinstance(node, USES_UV_MAP) and node.uv_map:
                 if node.uv_map not in uv_rename:
-                    report.warn(f'Material "{mat.name}" uses a UV map called "{node.uv_map}", '
-                                f'but "{part.name}" does not have it.')
+                    report.warn(
+                        f'Material "{name}" uses a UV map called "{node.uv_map}", but "{part.name}" does not have it.'
+                    )
                 node.uv_map = uv_rename.get(node.uv_map, "cb_missing")
             elif isinstance(node, bpy.types.ShaderNodeAttribute):
                 node.attribute_name = uv_rename.get(node.attribute_name, node.attribute_name)
                 if node.attribute_type != "GEOMETRY":
-                    report.warn(f'Material "{mat.name}" reads the object property '
-                                f'"{node.attribute_name}", which is lost when objects are merged.')
+                    report.warn(
+                        f'Material "{name}" reads the object property '
+                        f'"{node.attribute_name}", which is lost when objects are merged.'
+                    )
             elif isinstance(node, bpy.types.ShaderNodeVertexColor) and not node.layer_name:
                 node.layer_name = color_name
             elif isinstance(node, bpy.types.ShaderNodeTexCoord):
@@ -636,7 +779,7 @@ def adapt_material(mat: Material, part: Part, uv_rename: dict[str, str], color_n
                 if output_of(node, "Normal").is_linked:
                     replace(output_of(node, "Normal"), attribute(ATTR_NORMAL))
             elif node.type in GENERATED_BY_DEFAULT:
-                vector = must(node.inputs).get("Vector")   # missing when the texture is 1D
+                vector = by_name(must(node.inputs), "Vector")  # missing when the texture is 1D
                 if vector and vector.enabled and not vector.is_linked:
                     links.new(attribute(ATTR_GENERATED), vector)
             elif isinstance(node, DISPLACEMENTS) and node.space == "OBJECT":
@@ -650,13 +793,13 @@ def adapt_material(mat: Material, part: Part, uv_rename: dict[str, str], color_n
                     links.new(must(links_of(scale)[0].from_socket), input_of(multiply, 0))
                     links.new(output_of(multiply, 0), scale)
                 else:
-                    set_default(scale, get_default(scale) * factor)
+                    cast(bpy.types.NodeSocketFloat, scale).default_value *= factor
             elif isinstance(node, bpy.types.ShaderNodeObjectInfo):
                 for output in must(node.outputs):
                     if not output.is_linked:
                         continue
                     if output.name == "Location":
-                        value = list(cast(Any, part.matrix.translation))
+                        value = list(cast(Iterable[float], part.matrix.translation))
                     elif output.name == "Color":
                         value = part.color[:3]
                     elif output.name == "Alpha":
@@ -666,8 +809,10 @@ def adapt_material(mat: Material, part: Part, uv_rename: dict[str, str], color_n
                     elif output.name == "Material Index":
                         value = [mat.pass_index] * 3
                     else:
-                        report.warn(f'Material "{mat.name}" uses Object Info > {output.name}, which '
-                                    "cannot be kept. The colours of those parts may change.")
+                        report.warn(
+                            f'Material "{name}" uses Object Info > {output.name}, which '
+                            "cannot be kept. The colours of those parts may change."
+                        )
                         continue
                     constant = new_node(tree, bpy.types.ShaderNodeCombineXYZ)
                     for socket, number in zip(must(constant.inputs), value):
@@ -681,17 +826,21 @@ type MaterialKey = tuple[Material | None, tuple[tuple[str, str], ...], str, str]
 @dataclass
 class Caches:
     """The clones made so far, so that something used by several objects is cloned once."""
+
     materials: dict[MaterialKey, Material] = field(default_factory=dict)
     images: dict[Image, Image] = field(default_factory=dict)
 
 
-def clone_material(mat: Material | None, part: Part, uv_rename: dict[str, str], color_name: str,
-                   caches: Caches) -> Material:
+def clone_material(
+    mat: Material | None, part: Part, uv_rename: dict[str, str], color_name: str, caches: Caches
+) -> Material:
     # These nodes give a different result on every object, so the clone cannot be shared.
-    per_object = any(isinstance(n, (bpy.types.ShaderNodeObjectInfo, *DISPLACEMENTS))
-                     for t in all_trees(mat.node_tree if mat else None) for n in t.nodes)
-    key = (mat, tuple(sorted(uv_rename.items())), color_name,
-           f"{part.name} {part.matrix}" if per_object else "")
+    per_object = any(
+        isinstance(n, (bpy.types.ShaderNodeObjectInfo, *DISPLACEMENTS))
+        for t in all_trees(mat.node_tree if mat else None)
+        for n in t.nodes
+    )
+    key = (mat, tuple(sorted(uv_rename.items())), color_name, f"{part.name} {part.matrix}" if per_object else "")
     if mat:
         check_look(mat, part)
     if key not in caches.materials:
@@ -701,7 +850,7 @@ def clone_material(mat: Material | None, part: Part, uv_rename: dict[str, str], 
         else:
             copy = temp(mat.copy())
             clone_tree_contents(tree_of(copy), caches.images, {})
-            adapt_material(copy, part, uv_rename, color_name)
+            adapt_material(copy, mat.name, part, uv_rename, color_name)
         copy["source_name"] = mat.name if mat else "No material"
         caches.materials[key] = copy
     return caches.materials[key]
@@ -710,62 +859,117 @@ def clone_material(mat: Material | None, part: Part, uv_rename: dict[str, str], 
 def evaluated_mesh(context: Context, ob: Object) -> Mesh:
     must(context.view_layer).update()
     depsgraph = context.evaluated_depsgraph_get()
-    return temp(bpy.data.meshes.new_from_object(
-        ob.evaluated_get(depsgraph), preserve_all_data_layers=True, depsgraph=depsgraph))
+    return temp(
+        bpy.data.meshes.new_from_object(ob.evaluated_get(depsgraph), preserve_all_data_layers=True, depsgraph=depsgraph)
+    )
 
 
 @dataclass
-class Shape:
-    """A shape key after the modifiers: its mesh, and the settings to put back."""
-    mesh: Mesh
-    name: str
-    relative_to: str
-    settings: dict[str, Any]
+class KeySettings:
+    """What is set on a shape key. The interpolation only matters for keys that play as a sequence."""
+
+    value: float
+    slider_min: float
+    slider_max: float
+    mute: bool
+    lock_shape: bool
+    vertex_group: str
+    relative_to: str  # another shape key, "" = the first one, the basis
+
+    def looks_like(self, other: Self) -> bool:
+        """Whether both give the same shape, which a lock does not change."""
+        numbers = (self.value, self.slider_min, self.slider_max), (other.value, other.slider_min, other.slider_max)
+        return (
+            all(abs(a - b) <= 0.0005 for a, b in zip(*numbers))  # Blender shows three decimals
+            and self.mute == other.mute
+            and self.vertex_group == other.vertex_group
+            and self.relative_to == other.relative_to
+        )
 
 
-def apply_modifiers(context: Context, ob: Object) -> None:
-    """Apply modifiers (and keep shape keys when possible)."""
+def get_key_settings(ob: Object) -> dict[str, KeySettings]:
+    keys = mesh_of(ob).shape_keys
+    if not keys:
+        return {}
+    return {
+        key.name: KeySettings(
+            key.value,
+            key.slider_min,
+            key.slider_max,
+            key.mute,
+            key.lock_shape,
+            key.vertex_group,
+            "" if key.relative_key == keys.reference_key else must(key.relative_key).name,
+        )
+        for key in keys.key_blocks
+    }
+
+
+def set_key_settings(ob: Object, settings: dict[str, KeySettings]) -> None:
+    """Put the settings back on shape keys that a modifier or a join made anew."""
+    keys = mesh_of(ob).shape_keys
+    if not keys:
+        return
+    for key in keys.key_blocks:
+        wanted = settings[key.name]
+        # Blender cuts the value to the range, and each end of the range to the other one. A new key has
+        # 0 to 1, so start from the widest range that Blender allows.
+        key.slider_min, key.slider_max = -10, 10
+        key.value, key.slider_min, key.slider_max = wanted.value, wanted.slider_min, wanted.slider_max
+        key.mute, key.lock_shape, key.vertex_group = wanted.mute, wanted.lock_shape, wanted.vertex_group
+        relative = by_name(keys.key_blocks, wanted.relative_to)
+        if relative:  # otherwise it is on the basis already
+            key.relative_key = relative
+
+
+def apply_modifiers(context: Context, ob: Object, name: str, can_play: bool) -> None:
+    """Apply modifiers (and keep shape keys when possible). can_play = shape keys that play as a sequence can stay."""
     keys = mesh_of(ob).shape_keys
     has_modifiers = any(m.show_viewport for m in ob.modifiers)
-    if keys and KEEP_SHAPE_KEYS:
+    keep_keys = KEEP_SHAPE_KEYS
+    if keys and keep_keys and not keys.use_relative and (has_modifiers or not can_play):
+        keep_keys = False
+        report.warn(
+            f'The shape keys of "{name}" play as a sequence, which gets lost when modifiers are applied or meshes '
+            "are joined. The current shape was frozen in. Tick Relative first if you want to keep the keys."
+        )
+    if keys and keep_keys:
         if keys.animation_data:
-            report.warn(f'The shape keys of "{ob.name}" are animated or driven. The shapes are kept, '
-                        "but the animation and drivers may need to be added again.")
+            report.warn(
+                f'The shape keys of "{name}" are animated or driven. The shapes are kept, '
+                "but the animation and drivers may need to be added again."
+            )
+        if ob.show_only_shape_key and ob.active_shape_key:
+            report.warn(
+                f'"{name}" only shows its shape key "{ob.active_shape_key.name}". The result shows all of them, each at '
+                "its value. Turn off Solo Active Shape Key first to see how that looks."
+            )
         if not has_modifiers:
             ob.modifiers.clear()
             return
         # Look at one key at a time through the modifiers, then rebuild the keys on the result.
+        settings = get_key_settings(ob)
         pinned, active = ob.show_only_shape_key, ob.active_shape_key_index
         ob.show_only_shape_key = True
-        shapes: list[Shape] = []
+        shapes: list[tuple[str, Mesh]] = []
         for index, key in enumerate(keys.key_blocks):
             ob.active_shape_key_index = index
-            muted, key.mute = key.mute, False
-            mesh = evaluated_mesh(context, ob)
-            key.mute = muted
-            shapes.append(Shape(mesh, key.name, must(key.relative_key).name, dict(
-                value=key.value, slider_min=key.slider_min, slider_max=key.slider_max, mute=muted,
-                vertex_group=key.vertex_group)))
+            key.mute, key.vertex_group = False, ""  # the whole shape: the result mutes and weights it again
+            shapes.append((key.name, evaluated_mesh(context, ob)))
         ob.show_only_shape_key, ob.active_shape_key_index = pinned, active
-        coordinates = [read(shape.mesh.vertices, "co", 3) for shape in shapes]
+        coordinates = [read(mesh.vertices, "co", 3) for _, mesh in shapes]
         ob.modifiers.clear()
-        ob.data = shapes[0].mesh
-        new_keys: dict[str, bpy.types.ShapeKey] = {}
-        for shape, co in zip(shapes, coordinates):
+        ob.data = shapes[0][1]
+        for (key_name, _), co in zip(shapes, coordinates):
             if len(co) != len(coordinates[0]):
-                report.warn(f'Shape key "{shape.name}" of "{ob.name}" was lost: a modifier gives '
-                            "it a different number of vertices.")
+                report.warn(
+                    f'Shape key "{key_name}" of "{name}" was lost: a modifier gives it a different number of vertices.'
+                )
                 continue
-            key = ob.shape_key_add(name=shape.name, from_mix=False)
-            write(key.data, "co", co)
-            for name, value in shape.settings.items():
-                setattr(key, name, value)
-            new_keys[shape.name] = key
-        for shape in shapes:
-            if shape.name in new_keys and shape.relative_to in new_keys:
-                new_keys[shape.name].relative_key = new_keys[shape.relative_to]
-        for shape in shapes[1:]:
-            bpy.data.meshes.remove(shape.mesh)
+            write(ob.shape_key_add(name=key_name, from_mix=False).data, "co", co)
+        set_key_settings(ob, settings)
+        for _, mesh in shapes[1:]:
+            bpy.data.meshes.remove(mesh)
     elif keys or has_modifiers:
         mesh = evaluated_mesh(context, ob)
         ob.modifiers.clear()
@@ -779,8 +983,7 @@ def apply_transform(ob: Object, matrix: Matrix) -> None:
     mesh = mesh_of(ob)
     normals: Floats | None = None
     before: NDArray[np.intp] | None = None
-    corner_face = np.repeat(np.arange(len(mesh.polygons)),
-                            read(mesh.polygons, "loop_total", dtype=np.int32))
+    corner_face = np.repeat(np.arange(len(mesh.polygons)), read(mesh.polygons, "loop_total", dtype=np.int32))
 
     def corner_order() -> NDArray[np.intp]:
         vertex = read(mesh.loops, "vertex_index", dtype=np.int32)
@@ -792,7 +995,7 @@ def apply_transform(ob: Object, matrix: Matrix) -> None:
         normals = read(mesh.corner_normals, "vector", 3) @ to_world.T
     mesh.transform(matrix, shape_keys=True)
     if matrix.determinant() < 0:
-        mesh.flip_normals()               # a mirrored object would end up inside out
+        mesh.flip_normals()  # a mirrored object would end up inside out
     if normals is not None and before is not None:
         ordered = np.empty_like(normals)
         ordered[corner_order()] = normals[before]
@@ -805,13 +1008,21 @@ def apply_transform(ob: Object, matrix: Matrix) -> None:
 @dataclass
 class Rig:
     """What the originals were attached to, so the result can be attached to it as well."""
+
     armatures: list[Object] = field(default_factory=list)
     not_rigged: list[str] = field(default_factory=list)
     parent: Object | None = None
 
 
-def clone_object(context: Context, original: Object, collection: Collection, caches: Caches,
-                 rig: Rig, makes_instances: bool) -> Object | None:
+def clone_object(
+    context: Context,
+    original: Object,
+    collection: Collection,
+    caches: Caches,
+    rig: Rig,
+    makes_instances: bool,
+    can_play: bool,
+) -> Object | None:
     matrix = original.matrix_world.copy()
     ob = temp(original.copy())
     ob.data = temp(mesh_of(original).copy())
@@ -819,8 +1030,10 @@ def clone_object(context: Context, original: Object, collection: Collection, cac
     ob.animation_data_clear()
     ob.constraints.clear()
     if original.parent_type == "BONE" and original.parent:
-        report.warn(f'"{original.name}" is attached to the bone "{original.parent_bone}". After merging '
-                    "it needs a vertex group with that name to follow the bone.")
+        report.warn(
+            f'"{original.name}" is attached to the bone "{original.parent_bone}". After merging '
+            "it needs a vertex group with that name to follow the bone."
+        )
     ob.parent = None
     ob.matrix_world = matrix
     ob.hide_viewport = ob.hide_render = False
@@ -845,7 +1058,7 @@ def clone_object(context: Context, original: Object, collection: Collection, cac
             ob.modifiers.remove(modifier)
 
     part = make_part(original, matrix, mesh_of(ob), detail_boost(original.name))
-    apply_modifiers(context, ob)
+    apply_modifiers(context, ob, original.name, can_play)
     if not len(mesh_of(ob).polygons):
         if not makes_instances:
             report.warn(f'"{original.name}" has no faces and was left out.')
@@ -860,8 +1073,9 @@ def clone_object(context: Context, original: Object, collection: Collection, cac
 @dataclass
 class Instance:
     """One copy of a mesh that only exists while Blender draws it."""
-    maker: Object                         # the Empty or mesh that makes the copies
-    source: Object                        # the object that is copied
+
+    maker: Object  # the Empty or mesh that makes the copies
+    source: Object  # the object that is copied
     mesh: Mesh
     matrix: Matrix
 
@@ -898,8 +1112,9 @@ def clone_instance(instance: Instance, collection: Collection, caches: Caches, r
     before = instance.source.data if instance.source != instance.maker else None
     measured = before if isinstance(before, Mesh) else instance.mesh
     boost = detail_boost(instance.source.name)
-    part = make_part(instance.source, instance.matrix, measured,
-                     boost if boost != 1 else detail_boost(instance.maker.name))
+    part = make_part(
+        instance.source, instance.matrix, measured, boost if boost != 1 else detail_boost(instance.maker.name)
+    )
     rig.not_rigged.append(instance.source.name)
     prepare_clone(ob, part, caches)
     return ob
@@ -908,6 +1123,7 @@ def clone_instance(instance: Instance, collection: Collection, caches: Caches, r
 def prepare_clone(ob: Object, part: Part, caches: Caches) -> None:
     """Make a cloned mesh ready to be merged with others."""
     mesh = mesh_of(ob)
+    ob["source_name"] = part.name
 
     # Remember the coordinates procedural textures are using right now.
     position = read(mesh.vertices, "co", 3)
@@ -916,14 +1132,17 @@ def prepare_clone(ob: Object, part: Part, caches: Caches) -> None:
     generated = (position - part.texture_center) / (2 * part.texture_size) + 0.5
     normal = read(mesh.corner_normals, "vector", 3)
     for name in OWN_ATTRIBUTES:
-        old = mesh.attributes.get(name)
+        old = by_name(mesh.attributes, name)
         if old:
             mesh.attributes.remove(old)
     for name, values in ((ATTR_OBJECT, position), (ATTR_GENERATED, generated)):
-        write(cast(Any, mesh.attributes.new(name, "FLOAT_VECTOR", "POINT")).data, "vector", values)
-    write(cast(Any, mesh.attributes.new(ATTR_NORMAL, "FLOAT_VECTOR", "CORNER")).data, "vector", normal)
-    write(cast(Any, mesh.attributes.new(ATTR_BOOST, "FLOAT", "FACE")).data, "value",
-          np.full(len(mesh.polygons), part.boost, dtype=np.float32))
+        write(cast(FloatVectorAttribute, mesh.attributes.new(name, "FLOAT_VECTOR", "POINT")).data, "vector", values)
+    write(cast(FloatVectorAttribute, mesh.attributes.new(ATTR_NORMAL, "FLOAT_VECTOR", "CORNER")).data, "vector", normal)
+    write(
+        cast(FloatAttribute, mesh.attributes.new(ATTR_BOOST, "FLOAT", "FACE")).data,
+        "value",
+        np.full(len(mesh.polygons), part.boost, dtype=np.float32),
+    )
 
     # Give the UV maps the same names on every object, so each face finds its own UVs after merging.
     layers = mesh.uv_layers
@@ -948,7 +1167,7 @@ def prepare_clone(ob: Object, part: Part, caches: Caches) -> None:
 
     color_name = mesh.color_attributes.default_color_name or ""
     if not mesh.materials:
-        cast(Any, mesh.materials).append(None)
+        mesh.materials.append(None)
     all_slots: list[Material | None] = list(mesh.materials)
     used_index = np.minimum(read(mesh.polygons, "material_index", dtype=np.int32), len(all_slots) - 1)
     write(mesh.polygons, "material_index", used_index)
@@ -992,24 +1211,26 @@ def clone_everything(context: Context, source: Collection, work: Collection) -> 
             raise BakeError(f'There are no meshes to bake in "{source.name}".')
         check_boost_names([ob.name for ob in [*meshes, *(i.source for i in instances)]])
         makers = {instance.maker for instance in instances}
+        # Joined meshes play their shape keys as a sequence only if the first one does, and then they all do
+        can_play = not any(mesh_of(ob).shape_keys for ob in meshes[1:])
         for ob in meshes:
-            clones.append(clone_object(context, ob, work, caches, rig, ob in makers))
+            clones.append(clone_object(context, ob, work, caches, rig, ob in makers, can_play))
         for instance in instances:
             clones.append(clone_instance(instance, work, caches, rig))
         attached = list(dict.fromkeys([*meshes, *(i.maker for i in instances)]))
         rig.parent = shared_parent(attached)
-        moving = [ob.name for ob in attached
-                  if ob.constraints or (ob.animation_data and ob.animation_data.action)]
+        moving = [ob.name for ob in attached if ob.constraints or (ob.animation_data and ob.animation_data.action)]
     if instances:
-        report.add(f"Included {len(instances)} instances made by: "
-                   + ", ".join(sorted(maker.name for maker in makers)))
+        report.add(f"Included {len(instances)} instances made by: " + ", ".join(sorted(maker.name for maker in makers)))
     if moving:
-        report.warn("These are animated or have constraints, but the result does not move: "
-                    + ", ".join(moving))
+        report.warn("These are animated or have constraints, but the result does not move: " + ", ".join(moving))
     if rig.armatures and rig.not_rigged and KEEP_ARMATURE:
         names = list(dict.fromkeys(rig.not_rigged))
-        report.warn("These are not rigged, so they stay behind when the armature moves the rest: "
-                    + ", ".join(names[:10]) + ("..." if len(names) > 10 else ""))
+        report.warn(
+            "These are not rigged, so they stay behind when the armature moves the rest: "
+            + ", ".join(names[:10])
+            + ("..." if len(names) > 10 else "")
+        )
     done = [clone for clone in clones if clone]
     if not done:
         raise BakeError("None of the meshes has any faces.")
@@ -1018,26 +1239,39 @@ def clone_everything(context: Context, source: Collection, work: Collection) -> 
 
 # --------------------------------------------------------------------- 3. merge
 
+
+def joined_key_settings(objects: list[Object]) -> dict[str, KeySettings]:
+    """Joining makes one shape key of all those with the same name. It is set as on the first mesh that has it."""
+    first: dict[str, tuple[str, KeySettings]] = {}
+    for ob in objects:
+        for index, (name, settings) in enumerate(get_key_settings(ob).items()):
+            mesh_name, used = first.setdefault(name, (ob["source_name"], settings))
+            if index and not settings.looks_like(used):  # 0 = the basis, which always looks the same
+                report.warn(
+                    f'The shape key "{name}" is not set the same on every mesh that has it. The result has '
+                    f'one key for all of them, set as on "{mesh_name}". Give them the same settings '
+                    "first if you want another."
+                )
+    return {name: settings for name, (_, settings) in first.items()}
+
+
 def merge(context: Context, objects: list[Object]) -> Object:
     merged = objects[0]
-    values = {key.name: key.value for ob in objects if (keys := mesh_of(ob).shape_keys)
-              for key in keys.key_blocks}
     view_layer = must(context.view_layer)
     for ob in view_layer.objects:
         ob.select_set(ob in objects)
     view_layer.objects.active = merged
     if len(objects) > 1:
+        settings = joined_key_settings(objects)
         bpy.ops.object.join()
-    merged_keys = mesh_of(merged).shape_keys
-    if merged_keys:
-        for key in merged_keys.key_blocks:
-            key.value = values.get(key.name, key.value)
+        set_key_settings(merged, settings)  # Blender forgets some of them, like mute
     bpy.ops.object.material_slot_remove_unused()
     temp(mesh_of(merged))
     return merged
 
 
 # ------------------------------------------------------------------------ 4. UVs
+
 
 def uv_areas(mesh: Mesh, layer: MeshUVLoopLayer) -> Floats:
     """Signed UV area of every face. Negative = the face is flipped."""
@@ -1075,14 +1309,15 @@ class EditMode:
                 self.mesh.attributes.remove(self.mesh.attributes[name])
         bpy.ops.object.mode_set(mode="EDIT")
 
-    def __exit__(self, *_: object) -> None:
+    def __exit__(self, *_: type[BaseException] | BaseException | TracebackType | None) -> None:
         bpy.ops.object.mode_set(mode="OBJECT")
 
 
 def smart_unwrap(mesh: Mesh, faces: Bools) -> None:
     with EditMode(mesh, faces):
-        bpy.ops.uv.smart_project(angle_limit=radians(SMART_UV_ANGLE), island_margin=0.001,
-                                 correct_aspect=False, scale_to_bounds=False)
+        bpy.ops.uv.smart_project(
+            angle_limit=radians(SMART_UV_ANGLE), island_margin=0.001, correct_aspect=False, scale_to_bounds=False
+        )
 
 
 def get_uv(mesh: Mesh) -> Floats:
@@ -1096,7 +1331,7 @@ def set_uv(mesh: Mesh, uv: Floats) -> None:
 def apply_boost(mesh: Mesh) -> None:
     """Make the islands of boosted meshes bigger (or smaller) than the others."""
     if DETAIL_BOOST:
-        boost = read(cast(Any, mesh.attributes[ATTR_BOOST]).data, "value")
+        boost = read(cast(FloatAttribute, mesh.attributes[ATTR_BOOST]).data, "value")
         corners = np.repeat(boost, read(mesh.polygons, "loop_total", dtype=np.int32))
         uv = get_uv(mesh) * corners[:, None]
         set_uv(mesh, uv / max(float(np.abs(uv).max()), 1e-9))
@@ -1116,15 +1351,21 @@ def pack(mesh: Mesh, everything: Bools, padding: float) -> float:
                 bpy.ops.uv.average_islands_scale()
             apply_boost(mesh)
         with EditMode(mesh, everything):
-            bpy.ops.uv.pack_islands(udim_source="CLOSEST_UDIM", rotate=ROTATE_ISLANDS, scale=True,
-                                    margin_method="FRACTION", margin=margin, shape_method=PACK_SHAPE)
+            bpy.ops.uv.pack_islands(
+                udim_source="CLOSEST_UDIM",
+                rotate=ROTATE_ISLANDS,
+                scale=True,
+                margin_method="FRACTION",
+                margin=margin,
+                shape_method=PACK_SHAPE,
+            )
         return float(np.abs(uv_areas(mesh, mesh.uv_layers[BAKED_UV])).sum())
 
     filled = attempt(padding)
     while filled < MIN_UV_FILL and padding * TEXTURE_SIZE >= 4:
         before = get_uv(mesh)
         more = attempt(padding / 2)
-        if more < filled * 1.1:           # the padding is not the problem, the island shapes are
+        if more < filled * 1.1:  # the padding is not the problem, the island shapes are
             set_uv(mesh, before)
             break
         filled, padding = more, padding / 2
@@ -1138,15 +1379,15 @@ def find_overlaps(mesh: Mesh, everything: Bools) -> Bools:
 
 
 def make_baked_uvs(mesh: Mesh) -> float:
-    tolerance = 0.001                     # ignore overlaps smaller than 0.1 % of the layout
+    tolerance = 0.001  # ignore overlaps smaller than 0.1 % of the layout
     source = mesh.uv_layers[SOURCE_UV]
     original = read(source.uv, "vector", 2)
     baked = mesh.uv_layers.new(name=BAKED_UV, do_init=False)
     if baked is None:
         raise BakeError("The merged mesh has more than 8 UV maps. Remove some from the originals.")
     set_uv(mesh, original)
-    mesh.uv_layers.active = baked                        # the bake writes here
-    mesh.uv_layers[SOURCE_UV].active_render = True       # the textures are read from here
+    mesh.uv_layers.active = baked  # the bake writes here
+    mesh.uv_layers[SOURCE_UV].active_render = True  # the textures are read from here
 
     everything = np.ones(len(mesh.polygons), dtype=bool)
     surface = read(mesh.polygons, "area").astype(np.float64)
@@ -1161,11 +1402,11 @@ def make_baked_uvs(mesh: Mesh) -> float:
     if unwrap.any():
         smart_unwrap(mesh, unwrap)
     if not EVEN_DETAIL:
-        apply_boost(mesh)                 # only once. With EVEN_DETAIL, pack() starts fresh every time
+        apply_boost(mesh)  # only once. With EVEN_DETAIL, pack() starts fresh every time
     padding = pack(mesh, everything, UV_PADDING)
 
     def overlap_size(faces: Bools, areas: Floats) -> float:
-        return float(areas[faces].sum() / max(areas.sum(), 1e-12))
+        return float(areas[faces].sum() / max(float(areas.sum()), 1e-12))
 
     if FIX_OVERLAPS:
         overlap = find_overlaps(mesh, everything)
@@ -1188,21 +1429,29 @@ def make_baked_uvs(mesh: Mesh) -> float:
     areas = np.abs(uv_areas(mesh, mesh.uv_layers[BAKED_UV]))
     remaining = overlap_size(find_overlaps(mesh, everything), areas)
     if remaining > tolerance:
-        report.warn(f"{remaining:.1%} of the new UVs still overlap, so those areas may show wrong "
-                    'textures. Try UV_METHOD = "SMART".')
+        report.warn(
+            f"{remaining:.1%} of the new UVs still overlap, so those areas may show wrong "
+            'textures. Try UV_METHOD = "SMART".'
+        )
     filled = areas.sum()
-    report.add(f"UVs: the islands fill {filled:.0%} of the texture, "
-               f"padding {padding * TEXTURE_SIZE:.0f} px around each island")
+    report.add(
+        f"UVs: the islands fill {filled:.0%} of the texture, padding {padding * TEXTURE_SIZE:.0f} px around each island"
+    )
     if EVEN_DETAIL:
-        boosts = read(cast(Any, mesh.attributes[ATTR_BOOST]).data, "value")
-        detail = [f"{np.sqrt(areas[boosts == b].sum() / surface[boosts == b].sum()) * TEXTURE_SIZE:.0f}"
-                  + (f" (boost {b:g})" if b != 1 else "")
-                  for b in np.unique(boosts) if surface[boosts == b].sum() > 0]
+        boosts = read(cast(FloatAttribute, mesh.attributes[ATTR_BOOST]).data, "value")
+        detail = [
+            f"{np.sqrt(areas[boosts == b].sum() / surface[boosts == b].sum()) * TEXTURE_SIZE:.0f}"
+            + (f" (boost {b:g})" if b != 1 else "")
+            for b in np.unique(boosts)
+            if surface[boosts == b].sum() > 0
+        ]
         report.add("UVs: texture pixels per metre: " + ", ".join(detail))
     if padding < UV_PADDING:
-        report.warn(f"There are too many small islands for UV_PADDING = {UV_PADDING}, so it was lowered "
-                    f"to {padding:.4f} ({padding * TEXTURE_SIZE:.0f} px). A bigger TEXTURE_SIZE, or a "
-                    "cleaner unwrap with fewer islands, leaves room for more.")
+        report.warn(
+            f"There are too many small islands for UV_PADDING = {UV_PADDING}, so it was lowered "
+            f"to {padding:.4f} ({padding * TEXTURE_SIZE:.0f} px). A bigger TEXTURE_SIZE, or a "
+            "cleaner unwrap with fewer islands, leaves room for more."
+        )
     elif filled < 0.3:
         report.warn(f"The islands fill only {filled:.0%} of the texture. Their shapes do not pack well.")
     return padding
@@ -1215,7 +1464,7 @@ def tiling(tree: NodeTree, texture: bpy.types.ShaderNodeTexImage) -> tuple[str, 
     while socket:
         node = must(socket.node)
         if isinstance(node, bpy.types.ShaderNodeMapping) and not input_of(node, "Scale").is_linked:
-            scale = list(get_default(input_of(node, "Scale")))
+            scale = cast(bpy.types.NodeSocketVectorXYZ, input_of(node, "Scale")).default_value
             repeat *= abs(scale[0] * scale[1])
             socket = next((l.from_socket for l in links_of(input_of(node, "Vector"))), None)
             if socket is None:
@@ -1242,18 +1491,24 @@ def report_lost_detail(mesh: Mesh) -> None:
         pixels = 0.0
         for tree in all_trees(must(mat).node_tree):
             for node in tree.nodes:
-                if not isinstance(node, bpy.types.ShaderNodeTexImage) or not node.image \
-                        or not any(s.is_linked for s in must(node.outputs)):
+                if (
+                    not isinstance(node, bpy.types.ShaderNodeTexImage)
+                    or not node.image
+                    or not any(s.is_linked for s in must(node.outputs))
+                ):
                     continue
                 placed = tiling(tree, node)
                 if placed and placed[0] in mesh.uv_layers:
-                    width, height = cast(Any, node.image.size)
+                    width, height = cast(Iterable[int], node.image.size)
                     area = np.abs(uv_areas(mesh, mesh.uv_layers[placed[0]]))[faces].sum()
                     pixels = max(pixels, float(area) * placed[1] * width * height)
         if pixels:
             name = must(mat)["source_name"]
-            totals[name] = totals.get(name, np.zeros(3)) + (pixels, new_areas[faces].sum() * TEXTURE_SIZE ** 2,
-                                                            surface[faces].sum())
+            totals[name] = totals.get(name, np.zeros(3)) + (
+                pixels,
+                new_areas[faces].sum() * TEXTURE_SIZE**2,
+                surface[faces].sum(),
+            )
     lost: list[str] = []
     for name, (old_pixels, new_pixels, area) in totals.items():
         old, new = (old_pixels / max(area, 1e-12)) ** 0.5, (new_pixels / max(area, 1e-12)) ** 0.5
@@ -1261,14 +1516,17 @@ def report_lost_detail(mesh: Mesh) -> None:
         if new < old * 0.5:
             lost.append(f"{name} ({old:.0f} to {new:.0f} pixels per metre)")
     if lost:
-        report.warn(f"These lose more than half of their sharpness: {', '.join(lost)}. Raise TEXTURE_SIZE, or "
-                    "use DETAIL_BOOST for the meshes that matter most.")
+        report.warn(
+            f"These lose more than half of their sharpness: {', '.join(lost)}. Raise TEXTURE_SIZE, or "
+            "use DETAIL_BOOST for the meshes that matter most."
+        )
 
 
 # ------------------------------------------------------- 5. read the materials
 #
 # For each map, work out what value every material sends to it. The answer is a
 # plain number / colour, a node socket (= textured), or None (= does not matter).
+
 
 def is_socket(value: Value | None) -> TypeIs[NodeSocket]:
     return isinstance(value, bpy.types.NodeSocket)
@@ -1310,7 +1568,8 @@ class MaterialReader:
         self.name: str = mat["source_name"]
         self.tree = tree_of(mat)
         shader_tree = cast(bpy.types.ShaderNodeTree, self.tree)
-        output = shader_tree.get_output_node("CYCLES") or shader_tree.get_output_node("ALL")
+        found = shader_tree.get_output_node("CYCLES") or shader_tree.get_output_node("ALL")
+        output = cast(bpy.types.ShaderNode | None, found)  # the stubs leave out the None
         if output is None:
             report.warn(f'Material "{self.name}" has no Material Output node. It was baked black.')
             output = new_node(self.tree, bpy.types.ShaderNodeOutputMaterial)
@@ -1323,8 +1582,10 @@ class MaterialReader:
         self.displacement = displacement
         if displacement and mat.displacement_method != "BUMP":
             mat.displacement_method = "BUMP"
-            report.warn(f'Material "{self.name}" displaces the surface. That was baked into the normal '
-                        "map instead, so the silhouette is smoother than the original.")
+            report.warn(
+                f'Material "{self.name}" displaces the surface. That was baked into the normal '
+                "map instead, so the silhouette is smoother than the original."
+            )
         if self.source(input_of(self.output, "Volume")):
             report.warn(f'Material "{self.name}" has a volume shader, which cannot be baked.')
         # Reused for every bake
@@ -1343,7 +1604,7 @@ class MaterialReader:
         """The constant or the socket that feeds an input."""
         is_normal = socket.type == "VECTOR" and "Normal" in socket.name
 
-        def fit(value: Any) -> Flat:
+        def fit(value: float | Numbers) -> Flat:
             """Make a constant the kind of value this input works with."""
             flat = float(value) if isinstance(value, (float, int)) else tuple(float(v) for v in value)[:3]
             return as_color(flat) if socket.type in {"RGBA", "VECTOR"} else as_number(flat)
@@ -1380,8 +1641,7 @@ class MaterialReader:
         else:
             set_default(socket, as_number(value))
 
-    def vector_math(self, tree: NodeTree, operation: Literal["ADD", "SCALE"], a: Value,
-                    b: Value) -> NodeSocket:
+    def vector_math(self, tree: NodeTree, operation: Literal["ADD", "SCALE"], a: Value, b: Value) -> NodeSocket:
         node = new_node(tree, bpy.types.ShaderNodeVectorMath)
         node.operation = operation
         self.connect(tree, a, input_of(node, 0))
@@ -1449,8 +1709,9 @@ class MaterialReader:
             return value(channel) if channel in node.inputs else None
 
         if node.type == "MIX_SHADER":
-            return self.mix(tree, follow(input_of(node, 1)), follow(input_of(node, 2)),
-                            self.value(input_of(node, 0), groups))
+            return self.mix(
+                tree, follow(input_of(node, 1)), follow(input_of(node, 2)), self.value(input_of(node, 0), groups)
+            )
 
         if node.type == "ADD_SHADER":
             a, b = follow(input_of(node, 0)), follow(input_of(node, 1))
@@ -1461,8 +1722,9 @@ class MaterialReader:
                     return tuple(x + y for x, y in zip(as_color(a), as_color(b)))
                 return self.vector_math(tree, "ADD", a, b)
             if channel == "Base Color" and a is not None and b is not None:
-                report.warn(f'Material "{self.name}" adds two shaders together. Only the first one was '
-                            "used for the colour.")
+                report.warn(
+                    f'Material "{self.name}" adds two shaders together. Only the first one was used for the colour.'
+                )
             return b if a is None else a
 
         if node.type == "EMISSION":
@@ -1473,8 +1735,9 @@ class MaterialReader:
 
         if isinstance(node, ShaderNodeGroup) and node.node_tree:
             inner = node.node_tree
-            end = next((n for n in inner.nodes
-                        if isinstance(n, bpy.types.NodeGroupOutput) and n.is_active_output), None)
+            end = next(
+                (n for n in inner.nodes if isinstance(n, bpy.types.NodeGroupOutput) and n.is_active_output), None
+            )
             came_from = self.source(self.matching(end.inputs, output)) if end else None
             if came_from is None:
                 return None
@@ -1483,8 +1746,10 @@ class MaterialReader:
 
         # Any other shader: use what it has in common with the Principled BSDF.
         if node.type not in SHADERS:
-            report.warn(f'Material "{self.name}" uses a "{node.bl_label}" node, which has no exact match '
-                        "in one baked material. Check how that part looks.")
+            report.warn(
+                f'Material "{self.name}" uses a "{node.bl_label}" node, which has no exact match '
+                "in one baked material. Check how that part looks."
+            )
         if channel in {"Emission", "Alpha"}:
             return UNLIT[channel]
         if channel == "Base Color":
@@ -1519,8 +1784,9 @@ class MaterialReader:
         inner = must(group_node.node_tree)
         key = (inner.name, must(socket.node).name, socket.identifier)
         if key not in self.exposed:
-            item = cast(Any, inner.interface).new_socket(
-                f"cb_{len(self.exposed)}", in_out="OUTPUT", socket_type="NodeSocketVector")
+            item = cast(Interface, inner.interface).new_socket(
+                f"cb_{len(self.exposed)}", in_out="OUTPUT", socket_type="NodeSocketVector"
+            )
             inside = next(s for s in group_output.inputs if s.identifier == item.identifier)
             inner.links.new(socket, inside)
             self.exposed[key] = item.identifier
@@ -1534,8 +1800,9 @@ class MaterialReader:
         value = self.get(channel)
         value = 0.0 if value is None else value
         if scale != 1.0:
-            value = self.vector_math(self.tree, "SCALE", value, 1 / scale) if is_socket(value) \
-                else scaled(value, 1 / scale)
+            value = (
+                self.vector_math(self.tree, "SCALE", value, 1 / scale) if is_socket(value) else scaled(value, 1 / scale)
+            )
         color = input_of(self.emission, "Color")
         for link in links_of(color):
             self.tree.links.remove(link)
@@ -1565,13 +1832,14 @@ class MaterialReader:
 @dataclass
 class Channel:
     """One map: an input of the new material, and the image baked for it."""
+
     name: str
     kind: Kind
-    limited: bool = True                  # the values stay between 0 and 1
+    limited: bool = True  # the values stay between 0 and 1
     image: Image | None = None
-    scale: float = 1.0                    # the image stores the values divided by this
-    constant: Flat | None = None          # used when there is no image
-    why: str = ""                         # why it is baked. Empty = it is not
+    scale: float = 1.0  # the image stores the values divided by this
+    constant: Flat | None = None  # used when there is no image
+    why: str = ""  # why it is baked. Empty = it is not
 
     @property
     def is_normal(self) -> bool:
@@ -1610,8 +1878,7 @@ def list_channels(modes: dict[str, str]) -> list[Channel]:
         elif socket.type == "VECTOR":
             channels[socket.name] = Channel(socket.name, "vector", limited=False)
         elif socket.type == "VALUE":
-            channels[socket.name] = Channel(socket.name, "number",
-                                            limited=socket.bl_idname == "NodeSocketFloatFactor")
+            channels[socket.name] = Channel(socket.name, "number", limited=socket.bl_idname == "NodeSocketFloatFactor")
         elif socket.type == "BOOLEAN":
             channels[socket.name] = Channel(socket.name, "switch")
     channels["Emission"] = Channel("Emission", "color", limited=False)
@@ -1628,15 +1895,16 @@ def plan_channels(channels: list[Channel], readers: list[MaterialReader]) -> lis
         report.warn(f"Anisotropic reflections follow the UVs, so they can look different: {', '.join(shiny)}")
     for channel in channels:
         values: dict[MaterialReader, Value | None] = {r: r.get(channel.name) for r in readers}
-        textured = [r.name for r, v in values.items()
-                    if is_socket(v) or (channel.name == "Normal" and r.displacement)]
+        textured = [r.name for r, v in values.items() if is_socket(v) or (channel.name == "Normal" and r.displacement)]
         flat: list[Flat] = [v for v in values.values() if v is not None and not is_socket(v)]
         differ = any(not same(flat[0], v) for v in flat[1:])
         channel.constant = flat[0] if flat else None
         if channel.name in NEVER_BAKE or channel.kind == "switch":
             if textured or differ:
-                report.warn(f'"{channel.name}" is not the same in all materials, but it was not baked. '
-                            "The new material uses one value for everything.")
+                report.warn(
+                    f'"{channel.name}" is not the same in all materials, but it was not baked. '
+                    "The new material uses one value for everything."
+                )
         elif textured:
             channel.why = "textured in " + ", ".join(dict.fromkeys(textured))
         elif differ:
@@ -1650,6 +1918,7 @@ def plan_channels(channels: list[Channel], readers: list[MaterialReader]) -> lis
 
 # ------------------------------------------------------------------------ 6. bake
 
+
 def new_image(name: str, size: int, is_float: bool, is_data: bool) -> Image:
     image = bpy.data.images.new(name, size, size, alpha=False, float_buffer=is_float)
     if is_data:
@@ -1657,16 +1926,24 @@ def new_image(name: str, size: int, is_float: bool, is_data: bool) -> Image:
     return image
 
 
-def bake_into(image: Image, readers: list[MaterialReader], kind: Literal["EMIT", "NORMAL"],
-              margin: int) -> None:
+def bake_into(image: Image, readers: list[MaterialReader], kind: Literal["EMIT", "NORMAL"], margin: int) -> None:
     for reader in readers:
         reader.aim_at(image)
     # The normal_ settings only matter when kind is "NORMAL"
-    done = bpy.ops.object.bake(type=kind, margin=margin, margin_type=BAKE_PADDING_TYPE, use_clear=True,
-                               use_selected_to_active=False, target="IMAGE_TEXTURES",
-                               save_mode="INTERNAL", uv_layer=BAKED_UV, normal_space="TANGENT",
-                               normal_r="POS_X",
-                               normal_g="NEG_Y" if NORMAL_FORMAT == "DIRECTX" else "POS_Y", normal_b="POS_Z")
+    done = bpy.ops.object.bake(
+        type=kind,
+        margin=margin,
+        margin_type=BAKE_PADDING_TYPE,
+        use_clear=True,
+        use_selected_to_active=False,
+        target="IMAGE_TEXTURES",
+        save_mode="INTERNAL",
+        uv_layer=BAKED_UV,
+        normal_space="TANGENT",
+        normal_r="POS_X",
+        normal_g="NEG_Y" if NORMAL_FORMAT == "DIRECTX" else "POS_Y",
+        normal_b="POS_Z",
+    )
     if "FINISHED" not in done:
         raise BakeError("Blender stopped the bake before it was finished. Nothing was changed.")
 
@@ -1697,7 +1974,7 @@ def bake_channel(channel: Channel, readers: list[MaterialReader], result_name: s
     deep = BIT_DEPTH_PER_MAP.get(channel.name, BIT_DEPTH) == 16
     image = temp(new_image(f"{result_name}_{ending}", TEXTURE_SIZE, deep, channel.kind != "color"))
     if channel.kind == "color" and deep:
-        cast(Any, image.colorspace_settings).name = "sRGB"
+        cast(ColorSpace, image.colorspace_settings).name = "sRGB"
     image["cb_ending"] = ending
     bake_into(image, readers, "NORMAL" if channel.is_normal else "EMIT", margin)
     channel.image = image
@@ -1705,13 +1982,19 @@ def bake_channel(channel: Channel, readers: list[MaterialReader], result_name: s
 
 # ------------------------------------------------------------- 7. the new material
 
+
 def build_material(channels: list[Channel], biggest: Material, modes: dict[str, str]) -> Material:
     mat = temp(bpy.data.materials.new("cb_result"))
     tree = tree_of(mat)
     links = tree.links
     tree.nodes.clear()
-    for name in ("surface_render_method", "use_backface_culling", "use_transparency_overlap",
-                 "use_raytrace_refraction", "thickness_mode"):
+    for name in (
+        "surface_render_method",
+        "use_backface_culling",
+        "use_transparency_overlap",
+        "use_raytrace_refraction",
+        "thickness_mode",
+    ):
         setattr(mat, name, getattr(biggest, name))
     output = new_node(tree, bpy.types.ShaderNodeOutputMaterial)
     output.location = (400, 0)
@@ -1732,7 +2015,7 @@ def build_material(channels: list[Channel], biggest: Material, modes: dict[str, 
                 channel.scale = max(1.0, *as_color(value))
                 value = scaled(value, 1 / channel.scale)
                 if is_zero(value):
-                    continue              # strength stays 0
+                    continue  # strength stays 0
                 set_default(input_of(shader, "Emission Strength"), channel.scale)
             if channel.kind == "switch":
                 set_default(target, as_number(value) > 0.5)
@@ -1788,15 +2071,14 @@ def save_images(images: list[Image], result_name: str) -> None:
                 report.add(f"Saved {path}")
         except (RuntimeError, OSError) as problem:
             for image in images:
-                image.pack()              # while the .part files are still there: it can read from them
+                image.pack()  # while the .part files are still there: it can read from them
                 image.filepath_raw = ""
             for _, part, _ in parts:
                 if os.path.exists(part):
                     os.remove(part)
             unsaved = f"The textures could not be saved ({str(problem).strip()})."
     if unsaved:
-        report.warn(unsaved + " They were stored inside the .blend: save it, or use "
-                    "File > External Data > Unpack.")
+        report.warn(unsaved + " They were stored inside the .blend: save it, or use File > External Data > Unpack.")
     if unsaved or PACK_INTO_BLEND:
         for image in images:
             if not image.packed_file:
@@ -1806,10 +2088,15 @@ def save_images(images: list[Image], result_name: str) -> None:
 def keep_other_textures(ours: list[Image], paths: set[str]) -> None:
     """If something else in this .blend uses a file we are about to overwrite, store its version inside."""
     for image in bpy.data.images:
-        if image not in ours and image.source == "FILE" and not image.packed_file and image.filepath \
-                and os.path.normpath(bpy.path.abspath(image.filepath)) in {os.path.normpath(p) for p in paths}:
-            if os.path.exists(bpy.path.abspath(image.filepath)):
-                image.pack()
+        if (
+            image not in ours
+            and image.source == "FILE"
+            and not image.packed_file
+            and image.filepath
+            and os.path.normpath(bpy.path.abspath(image.filepath)) in {os.path.normpath(p) for p in paths}
+            and os.path.exists(bpy.path.abspath(image.filepath))
+        ):
+            image.pack()
 
 
 def delete_result(collection: Collection, result_name: str, new_images: list[Image]) -> None:
@@ -1819,8 +2106,12 @@ def delete_result(collection: Collection, result_name: str, new_images: list[Ima
         return
     mesh = mesh_of(old)
     materials = [mat for mat in mesh.materials if mat and mat.get(TAG_RESULT)]
-    images = {node.image for mat in materials for node in tree_of(mat).nodes
-              if isinstance(node, bpy.types.ShaderNodeTexImage) and node.image and node.image.get(TAG_RESULT)}
+    images = {
+        node.image
+        for mat in materials
+        for node in tree_of(mat).nodes
+        if isinstance(node, bpy.types.ShaderNodeTexImage) and node.image and node.image.get(TAG_RESULT)
+    }
     bpy.data.objects.remove(old)
     if not mesh.users:
         bpy.data.meshes.remove(mesh)
@@ -1830,33 +2121,33 @@ def delete_result(collection: Collection, result_name: str, new_images: list[Ima
     for image in images:
         used_by = bpy.data.user_map(subset=[image])[image]
         if any(isinstance(user, (Material, NodeTree)) for user in used_by):
-            continue                      # a copy the user kept still needs it
+            continue  # a copy the user kept still needs it
         new = next((n for n in new_images if image.name == f"{result_name}_{n['cb_ending']}"), None)
         if new:
-            image.user_remap(new)         # an open Image Editor now shows the new texture
+            image.user_remap(new)  # an open Image Editor now shows the new texture
         bpy.data.images.remove(image)
 
 
 # -------------------------------------------------------------------- put it together
+
 
 def make_studio(scene: bpy.types.Scene) -> bpy.types.Scene:
     """An empty scene to work in. The user's render settings stay untouched, and nothing else (like the
     originals, in the same place) can get in the way."""
     studio = bpy.data.scenes.new("cb_studio")
     try:
-        cast(Any, studio.render).engine = "CYCLES"
+        cast(RenderEngine, studio.render).engine = "CYCLES"
     except TypeError:
         bpy.data.scenes.remove(studio)
-        raise BakeError("Baking needs Cycles. Turn on the Cycles add-on in Preferences > Add-ons.")
-    cycles = cast(Any, studio).cycles
-    cycles.device = cast(Any, scene).cycles.device
+        raise BakeError("Baking needs Cycles. Turn on the Cycles add-on in Preferences > Add-ons.") from None
+    cycles = cast(CyclesSettings, studio.cycles)
+    cycles.device = cast(CyclesSettings, scene.cycles).device
     cycles.samples = SAMPLES
     cycles.use_adaptive_sampling = False
     cycles.use_denoising = False
     studio.frame_set(scene.frame_current)
-    tools = cast(Any, studio.tool_settings)
-    tools.use_uv_select_sync = True
-    tools.mesh_select_mode = (False, False, True)
+    studio.tool_settings.use_uv_select_sync = True
+    cast(SelectMode, studio.tool_settings).mesh_select_mode = (False, False, True)
     return studio
 
 
@@ -1867,8 +2158,11 @@ def bake_everything(context: Context, mesh: Mesh, result_name: str) -> tuple[lis
     margin = padding_px(make_baked_uvs(mesh))
     report_lost_detail(mesh)
 
-    size = np.bincount(read(mesh.polygons, "material_index", dtype=np.int32),
-                       weights=read(mesh.polygons, "area"), minlength=len(mesh.materials))
+    size = np.bincount(
+        read(mesh.polygons, "material_index", dtype=np.int32),
+        weights=read(mesh.polygons, "area"),
+        minlength=len(mesh.materials),
+    )
     readers = [MaterialReader(must(mesh.materials[i])) for i in np.argsort(-size, kind="stable").tolist()]
     modes = shader_modes(readers)
     channels = list_channels(modes)
@@ -1881,13 +2175,14 @@ def bake_everything(context: Context, mesh: Mesh, result_name: str) -> tuple[lis
         for index, channel in enumerate(to_bake):
             window_manager.progress_update(index)
             bake_channel(channel, readers, result_name, margin)
-            report.add(f"  {channel.name}: {channel.why}"
-                       + (f" (stored divided by {channel.scale:.3g})" if channel.scale != 1 else ""))
+            report.add(
+                f"  {channel.name}: {channel.why}"
+                + (f" (stored divided by {channel.scale:.3g})" if channel.scale != 1 else "")
+            )
     finally:
         window_manager.progress_end()
     for channel in channels:
-        if channel.name in {"Metallic", "Roughness", "Alpha"} and not channel.image \
-                and channel.constant is not None:
+        if channel.name in {"Metallic", "Roughness", "Alpha"} and not channel.image and channel.constant is not None:
             number = as_number(channel.constant)
             report.add(f"  {channel.name}: not baked, it is {number:.3g} everywhere")
     report.add()
@@ -1913,8 +2208,11 @@ def attach(result: Object, rig: Rig) -> None:
     """Connect the result to the armature, or to the parent that the originals had."""
     if KEEP_ARMATURE and rig.armatures:
         if len(rig.armatures) > 1:
-            report.warn("The meshes use more than one armature: " +
-                        ", ".join(a.name for a in rig.armatures) + ". The result is connected to all.")
+            report.warn(
+                "The meshes use more than one armature: "
+                + ", ".join(a.name for a in rig.armatures)
+                + ". The result is connected to all."
+            )
         for armature in rig.armatures:
             modifier = result.modifiers.new(armature.name, "ARMATURE")
             cast(bpy.types.ArmatureModifier, modifier).object = armature
@@ -1932,10 +2230,12 @@ def bake_collection(context: Context, window: Window) -> str:
         bpy.ops.object.mode_set(mode="OBJECT")
     source = find_source(context)
     result_name = source.name + SUFFIX
-    existing = bpy.data.collections.get(result_name)
+    existing = by_name(bpy.data.collections, result_name)
     if existing and IF_RESULT_EXISTS == "STOP":
-        raise BakeError(f'"{result_name}" already exists. Delete or rename it, or set '
-                        'IF_RESULT_EXISTS = "REPLACE" at the top of the script.')
+        raise BakeError(
+            f'"{result_name}" already exists. Delete or rename it, or set '
+            'IF_RESULT_EXISTS = "REPLACE" at the top of the script.'
+        )
     check_files(result_name)
     report.add(f'"{source.name}" > "{result_name}"')
 
@@ -1980,8 +2280,7 @@ def bake_collection(context: Context, window: Window) -> str:
             image.rename(f"{result_name}_{image['cb_ending']}", mode="ALWAYS")
             del image["cb_ending"]
         if not existing:
-            parents = [c for c in [scene_collection, *scene_collection.children_recursive]
-                       if source.name in c.children]
+            parents = [c for c in [scene_collection, *scene_collection.children_recursive] if source.name in c.children]
             (parents[0] if parents else scene_collection).children.link(result)
     finally:
         window.scene = scene
@@ -1990,8 +2289,8 @@ def bake_collection(context: Context, window: Window) -> str:
         bpy.data.collections.remove(work)
         delete_temporary()
 
-    view_layer.update()                   # or the list below still has the deleted clones, as None
-    for ob in view_layer.objects:         # before hiding: hidden objects would stay selected
+    view_layer.update()  # or the list below still has the deleted clones, as None
+    for ob in view_layer.objects:  # before hiding: hidden objects would stay selected
         ob.select_set(False)
     root = must(view_layer.layer_collection)
     path = layer_path(result, root)
@@ -2013,9 +2312,10 @@ def show_message(title: str, lines: list[str], icon: Literal["INFO", "ERROR"]) -
     if bpy.app.background:
         return
 
-    def draw(self: Any, _context: Context) -> None:
+    def draw(self: UIPopupMenu, _context: Context) -> None:
         for line in lines:
-            self.layout.label(text=line)
+            must(self.layout).label(text=line)
+
     must(bpy.context.window_manager).popup_menu(draw, title=title, icon=icon)
 
 
@@ -2029,7 +2329,7 @@ def main() -> str | None:
         print("[Collection Bake] STOPPED:", problem)
         show_message("Collection Bake stopped", str(problem).split("\n"), "ERROR")
         return None
-    text = bpy.data.texts.get(result_name + "_report") or bpy.data.texts.new(result_name + "_report")
+    text = by_name(bpy.data.texts, result_name + "_report") or bpy.data.texts.new(result_name + "_report")
     text.clear()
     text.write(report.text())
     summary = [f"Done: {result_name}"]

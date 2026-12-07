@@ -43,7 +43,10 @@ likely to change:
   holes with a Boolean modifier, and curves or text (convert them to meshes first).
 
 Shape keys, vertex groups and the armature are kept. If all the meshes have the same parent, the
-result gets that parent too.
+result gets that parent too. Shape keys with the same name become one. If it is not set the same on
+every mesh, the result uses the settings of one of them, and the report says which. Shape keys that play
+as a sequence (Relative is not ticked) can get lost when modifiers are applied or meshes are joined. The
+current shape is then frozen in, and the report says so.
 
 ## Good to know
 
@@ -53,6 +56,8 @@ result gets that parent too.
 - A map is baked if any material has a texture there, or if the materials use different values.
 - The report shows how sharp each texture was before and after, and warns if more than half is lost.
 - With very many small UV islands, the padding is lowered automatically and the report says so.
+- A shape key that is limited to a vertex group comes out a little different when its mesh has a
+  Subdivision modifier. The difference is clear only where the group has a hard edge.
 - Running the script again replaces the object called `<Collection>_baked` in the `<Collection>_baked`
   collection. Copies that you made under another name stay, and keep their own textures.
 - It also overwrites the texture files with the same names. If two `.blend` files in the same folder
@@ -80,3 +85,13 @@ blender -b scene.blend -P collection_bake.py --python-expr "import bpy; bpy.ops.
 ```
 
 On a Mac, `blender` is inside the app: `/Applications/Blender.app/Contents/MacOS/Blender`.
+
+## Examples to try it on
+
+`examples/shape_key_examples.py` builds ten examples of meshes with shape keys and modifiers. Each
+example has a collection of its own, inside the collection `Shape key examples`. A label in front of
+each example says what it shows.
+
+To build them, open `examples/shape_key_examples.py` in the Text Editor and press **Run Script**. It
+builds the examples in the open file, and changes nothing else there. Running it again deletes what it
+added before, then builds the examples again.
