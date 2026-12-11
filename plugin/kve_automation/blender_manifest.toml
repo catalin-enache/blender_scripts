@@ -6,7 +6,7 @@ schema_version = "1.0.0"
 # install from the zip puts the extension in a folder named after this id. So the extension's folder in the repository
 # has this name too, and its module has the same name both ways (measured 2026-12-07 in Blender 5.3.0)
 id = "kve_automation"
-version = "0.1.0"
+version = "1.0.0"
 name = "KVE Automation"
 tagline = "Jobs that automate work in Blender, such as baking a collection"
 maintainer = "catalin enache"
