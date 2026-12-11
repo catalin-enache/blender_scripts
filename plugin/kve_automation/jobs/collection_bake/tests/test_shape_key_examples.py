@@ -9,7 +9,8 @@ from pathlib import Path
 import bpy
 from bpy.types import ID, Collection
 
-from bake_test_case import mesh_of, must, numbers, scene, view_layer
+from bake_test_case import mesh_of, numbers, scene, view_layer
+from plugin_test_case import must
 
 BUILDER = Path(__file__).resolve().parents[1] / "examples" / "shape_key_examples.py"
 

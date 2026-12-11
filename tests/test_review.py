@@ -5,12 +5,13 @@ import os
 import re
 import subprocess
 import sys
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from pathlib import Path
 
 import docs_text
 import pytest
 from docs_text import bare_tags, flat, read, skill
+from git_env import git, git_env, set_git_env
 from review_text import (
     BY_MODEL_HEADER,
     ENTRY,
@@ -45,23 +46,7 @@ LOOKUP_DOCS = ("REVIEW.md", TEMPLATE)
 REVIEW_SKILLS = ("address-review", "cleanup-review", "project-code-review")
 
 
-def _git_env(environ: Mapping[str, str]) -> dict[str, str]:
-    """`environ` for git in a test's own repository, with an author, in English, and without the user's settings or the
-    system's. The variables of git's own are left out, such as the GIT_DIR a git hook sets: they lead git to another
-    repository than the folder it runs in."""
-    return {
-        **{name: value for name, value in environ.items() if not name.startswith("GIT_")},
-        "GIT_AUTHOR_NAME": "t",
-        "GIT_AUTHOR_EMAIL": "t@example.com",
-        "GIT_COMMITTER_NAME": "t",
-        "GIT_COMMITTER_EMAIL": "t@example.com",
-        "GIT_CONFIG_GLOBAL": os.devnull,
-        "GIT_CONFIG_NOSYSTEM": "1",
-        "LC_ALL": "C",  # the tests match git's own words
-    }
-
-
-GIT_ENV = _git_env(os.environ)
+GIT_ENV = git_env(os.environ)
 FULL = """# REVIEW.md
 
 ## Low
@@ -87,13 +72,25 @@ def test_git_in_the_tests_leaves_out_the_variables_a_git_hook_sets() -> None:
     # under a git hook, GIT_DIR leads git to the repository the hook runs in, whatever the folder it runs in: the tests
     # would commit to the user's repository, and delete its REVIEW.md
     hook = {"GIT_DIR": "/elsewhere/.git", "GIT_WORK_TREE": "/elsewhere", "GIT_INDEX_FILE": "/elsewhere/.git/index"}
-    env = _git_env({**hook, "PATH": "/usr/bin"})
+    env = git_env({**hook, "PATH": "/usr/bin"})
     assert env["PATH"] == "/usr/bin" and set(hook).isdisjoint(env)
+
+
+def test_the_shared_git_leaves_out_the_variables_a_git_hook_sets_without_set_git_env(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # `git` of tests/git_env.py, in a test that leaves the variables of its own process as they are. Under a git hook,
+    # GIT_DIR would lead it to the hook's repository, the user's
+    hooks, mine = tmp_path / "hooks_repository", tmp_path / "mine"
+    monkeypatch.setenv("GIT_DIR", str(hooks))
+    mine.mkdir()
+    git(mine, "init", "-q")
+    assert ((mine / ".git").is_dir(), hooks.exists()) == (True, False)
 
 
 def test_git_in_the_tests_speaks_english_and_reads_no_system_settings() -> None:
     # the tests match git's own words: a translated git, or a safe.directory in the system's settings, would change them
-    env = _git_env({"LC_ALL": "fr_FR.UTF-8"})
+    env = git_env({"LC_ALL": "fr_FR.UTF-8"})
     assert env["LC_ALL"] == "C" and env["GIT_CONFIG_NOSYSTEM"] == "1"
 
 
@@ -191,10 +188,7 @@ def test_the_script_says_when_it_isnt_in_a_repo(tmp_path: Path) -> None:
 
 def _list_files_of(repo: Path, monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """docs_text.repo_files of `repo`. It runs git in the tests' own process, so the tests' git settings go there."""
-    for name in [name for name in os.environ if name.startswith("GIT_")]:
-        monkeypatch.delenv(name)
-    for name, value in GIT_ENV.items():
-        monkeypatch.setenv(name, value)
+    set_git_env(monkeypatch, GIT_ENV)
     monkeypatch.setattr(docs_text, "ROOT", str(repo))
     return docs_text.repo_files()
 

@@ -19,3 +19,10 @@ __pycache__/
 # Claude Code: personal settings, and the copies of the repository it makes for itself
 .claude/settings.local.json
 .claude/worktrees/
+
+# The plugin's zip, which scripts/build_plugin.py builds
+dist/
+
+# Blender: what it writes in the plugin's folder, added as a local repository of extensions, when it uninstalls the
+# plugin
+plugin/.blender_ext/

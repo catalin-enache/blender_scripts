@@ -1,13 +1,12 @@
-"""What the tests of collection_bake have in common: building small scenes, baking them, measuring."""
+"""What the tests of Collection Bake have in common: building small scenes, setting the job's properties, baking with
+its operator, measuring."""
 
 import contextlib
-import importlib.util
+import importlib
 import io
 import math
 import shutil
-import sys
 import tempfile
-import unittest
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, Protocol, cast, overload
@@ -15,6 +14,7 @@ from typing import TYPE_CHECKING, Literal, Protocol, cast, overload
 import bpy
 import numpy as np
 from bpy.types import (
+    ID,
     Armature,
     Collection,
     Image,
@@ -32,22 +32,31 @@ from bpy.types import (
     ViewLayer,
     bpy_prop_array,
     bpy_prop_collection,
+    bpy_prop_collection_idprop,
 )
 from mathutils import Vector
 from numpy.typing import NDArray
 
-if TYPE_CHECKING:  # the script's own types. The tests load the script themselves (BakeTestCase.load)
-    from collection_bake.collection_bake import (
-        Channel,
-        CyclesSettings,
-        ImagePixels,
-        Interface,
-        MaterialReader,
-        RenderEngine,
-        Report,
-        Table,
-        ValueSocket,
+from plugin_test_case import MODULE, PluginTestCase, must
+
+if TYPE_CHECKING:  # the job's own types. The tests load the plugin themselves (PluginTestCase.load)
+    from bpy.stub_internal.rna_enums import OperatorReturnItems
+
+    from plugin.kve_automation.jobs.collection_bake.bake import CyclesSettings, RenderEngine
+    from plugin.kve_automation.jobs.collection_bake.materials import Channel, MaterialReader
+    from plugin.kve_automation.jobs.collection_bake.settings import (
+        KVE_PG_collection_bake,
+        KVE_PG_mesh_boost,
+        MapKind,
+        MapRow,
+        SettingRow,
+        Settings,
+        TableName,
+        TickList,
     )
+    from plugin.kve_automation.shared.arrays import ImagePixels, Table
+    from plugin.kve_automation.shared.nodes import Interface, ValueSocket
+    from plugin.kve_automation.shared.report import Report
 
 type Pixels = NDArray[np.float32]
 type Rgb = tuple[float, float, float]
@@ -55,41 +64,47 @@ type ValueAndRange = tuple[float, float, float]  # of a shape key: the value, th
 type Setting = float | str | list[str] | Mapping[str, float | str]
 type ModifierKind = Literal["ARMATURE", "BOOLEAN", "MIRROR", "NODES", "SUBSURF", "WELD"]
 
-SCRIPT = Path(__file__).resolve().parents[1] / "collection_bake.py"
-# Small and fast (AABB packs less tightly, but at once), and independent of what is typed at the top of
-# the script at the moment.
+JOB = MODULE + ".jobs.collection_bake"  # the job's package, under the name the tests load the plugin by
+BAKE = ("kve", "collection_bake")  # the job's Bake button's operator, `bpy.ops.kve.collection_bake`
+RESULT = "collection_bake_result"  # the tag of a bake's result, `TAG_RESULT` in the job's `names.py`
+# The job's properties, as the tests set them: small and fast (AABB packs less tightly, but at once), and independent
+# of the properties' defaults. Each value is of the property's own type, such as "8" for the dropdown of the bit depth,
+# and a list or a mapping gives the rows of a table: Detail Boost's by the names of their meshes
 SETTINGS: dict[str, Setting] = {
-    "SOURCE_COLLECTION": "",
-    "SUFFIX": "_baked",
-    "INCLUDE_CHILD_COLLECTIONS": True,
-    "INCLUDE_HIDDEN": True,
-    "IF_RESULT_EXISTS": "STOP",
-    "TEXTURE_SIZE": 256,
-    "BAKE_PADDING_PX": "AUTO",
-    "BAKE_PADDING_TYPE": "EXTEND",
-    "SAMPLES": 1,
-    "FILE_FORMAT": "PNG",
-    "BIT_DEPTH": 8,
-    "BIT_DEPTH_PER_MAP": {},
-    "PACK_INTO_BLEND": False,
-    "NORMAL_FORMAT": "OPENGL",
-    "ALWAYS_BAKE": ["Base Color"],
-    "NEVER_BAKE": [],
-    "TEXTURE_NAMES": {"Base Color": "BaseColor"},
-    "UV_PADDING": 0.016,
-    "MIN_UV_FILL": 0.35,
-    "UV_NAME": "UVMap",
-    "UV_METHOD": "REPACK",
-    "EVEN_DETAIL": True,
-    "DETAIL_BOOST": {},
-    "ROTATE_ISLANDS": True,
-    "PACK_SHAPE": "AABB",
-    "SMART_UV_ANGLE": 66.0,
-    "FIX_OVERLAPS": True,
-    "APPLY_MODIFIERS": True,
-    "KEEP_SHAPE_KEYS": True,
-    "KEEP_ARMATURE": True,
-    "HIDE_ORIGINALS": True,
+    "suffix": "_baked",
+    "suffix_in_file_names": True,
+    "if_result_exists": "STOP",
+    "texture_size": "512",  # before UV Padding: picking a size sets it
+    "bake_padding_auto": True,
+    "bake_padding_px": 32,
+    "bake_padding_type": "EXTEND",
+    "samples": 1,
+    "color_file_format": "PNG",  # before its options: a change of it takes them to their defaults
+    "color_bit_depth": "8",
+    "color_quality": 90,
+    "data_file_format": "PNG",
+    "data_bit_depth": "8",
+    "normal_file_format": "PNG",
+    "normal_bit_depth": "8",
+    "bit_depth_per_map": {},
+    "pack_into_blend": False,
+    "always_bake": ["Base Color"],
+    "never_bake": [],
+    "texture_names": {},
+    "uv_padding": 0.016,
+    "min_uv_fill": 0.35,
+    "uv_name": "UVMap",
+    "uv_method": "REPACK",
+    "even_detail": True,
+    "detail_boost": {},
+    "rotate_islands": True,
+    "pack_shape": "AABB",
+    "smart_uv_angle": math.radians(66.0),
+    "fix_overlaps": True,
+    "apply_modifiers": True,
+    "keep_shape_keys": True,
+    "keep_armature": True,
+    "hide_originals": True,
 }
 RED: Rgb = (1.0, 0.0, 0.0)
 GREEN: Rgb = (0.0, 1.0, 0.0)
@@ -97,11 +112,6 @@ BLUE: Rgb = (0.0, 0.0, 1.0)
 
 
 # Blender can leave a lot of things empty. In the tests they are always there, or the test should fail.
-
-
-def must[T](value: T | None) -> T:
-    assert value is not None
-    return value
 
 
 def mesh_of(ob: Object) -> Mesh:
@@ -178,72 +188,201 @@ def moved(ob: Object, location: Rgb = (0, 0, 0), rotation: Rgb = (0, 0, 0), scal
     return ob
 
 
+def set_property(group: "KVE_PG_collection_bake", name: str, value: Setting, column: str = "") -> None:
+    """Sets one of the job's properties. A list or a mapping gives the rows of a table: one row per name, with the
+    mapping's value in the row's `column`, the table's in the job's `COLUMNS`. A row of Detail Boost holds the mesh of
+    that name."""
+    if isinstance(value, int | float | str):
+        setattr(group, name, value)
+        return
+    if name == "detail_boost":
+        group.detail_boost.clear()
+        for key in value:
+            boosted = group.detail_boost.add()
+            boosted.mesh = bpy.data.objects[key]
+            boosted.boost = float(value[key]) if isinstance(value, Mapping) else 1.0
+        return
+    rows: bpy_prop_collection_idprop[SettingRow] = getattr(group, name)
+    rows.clear()
+    for key in value:
+        row = rows.add()
+        row.name = key
+        if isinstance(value, Mapping):
+            setattr(row, column, value[key])
+
+
+class ObjectSocket(Protocol):
+    """A socket whose value is an object, which the stubs don't know."""
+
+    default_value: Object | None
+
+
 class ViewSettings(Protocol):
     """The stubs have no name of a view transform."""
 
     view_transform: str
 
 
-class Script(Protocol):
-    """What the tests call or read of the script's module. The settings, which `load` sets by name, and the `bpy` a
-    test patches by name, are outside it."""
+class Bake(Protocol):
+    """The operator of the job's Bake button, which the stubs don't know."""
+
+    def __call__(self) -> "set[OperatorReturnItems]": ...
+
+    def poll(self) -> bool: ...
+
+
+class AddPrimitive(Protocol):
+    """An operator that adds a mesh, such as `bpy.ops.mesh.primitive_cube_add`, as the tests call it: the stubs type
+    each one, but not one looked up by its name."""
+
+    def __call__(self, *, location: tuple[float, float, float], **options: float) -> "set[OperatorReturnItems]": ...
+
+
+class JobSettings(Protocol):
+    """What the tests use of the job's `settings.py`: its properties on a Scene, and the settings a bake reads."""
+
+    settings: "Settings"
+    MAPS: list[str]
+    TICK_LISTS: "tuple[TickList, ...]"
+    COLUMNS: "dict[TableName, str]"
+
+    def properties(self, scene: Scene) -> "KVE_PG_collection_bake": ...
+
+    def map_kind(self, map_name: str) -> "MapKind": ...
+
+    def label(self, name: str, value: str = "") -> str: ...
+
+    def load(self, group: "KVE_PG_collection_bake") -> None: ...
+
+    def set_row_map(self, row: "MapRow", number: int) -> None: ...
+
+    def poll_row_mesh(self, row: "KVE_PG_mesh_boost", ob: Object) -> bool: ...
+
+
+class JobReport(Protocol):
+    """The job's `report.py`, which holds the report of the last bake."""
 
     report: "Report"
+
+
+class JobMaps(Protocol):
+    """The job's `maps.py`, whose `bake_channel` bakes one map. The `bpy` a test patches by name is outside it."""
 
     def bake_channel(
         self, channel: "Channel", readers: "list[MaterialReader]", result_name: str, margin: int
     ) -> None: ...
 
-    def main(self) -> str | None: ...
+
+if TYPE_CHECKING:  # mypy checks the protocols against the job: a change of a member they name fails the check
+    from plugin.kve_automation.jobs.collection_bake import maps, report, settings
+
+    _settings: JobSettings = settings
+    _report: JobReport = report
+    _maps: JobMaps = maps
 
 
-if TYPE_CHECKING:  # mypy checks the protocol against the script: a change of a member it names fails the check
-    from collection_bake import collection_bake
+def bake_button() -> Bake:
+    category, name = BAKE
+    operator: Bake = getattr(getattr(bpy.ops, category), name)
+    return operator
 
-    _script: Script = collection_bake
+
+# The table of brightness that libjpeg scales by a JPEG's quality, in the order a JPEG file holds it
+JPEG_TABLE = [
+    *(16, 11, 12, 14, 12, 10, 16, 14, 13, 14, 18, 17, 16, 19, 24, 40, 26, 24, 22, 22, 24, 49, 35, 37, 29, 40, 58, 51),
+    *(61, 60, 57, 51, 56, 55, 64, 72, 92, 78, 64, 68, 87, 69, 55, 56, 80, 109, 81, 87, 95, 98, 103, 104, 103, 62, 77),
+    *(113, 121, 112, 100, 120, 92, 101, 103, 99),
+]
 
 
-class BakeTestCase(unittest.TestCase):
-    """Every test starts with an empty file that has one collection, "Hero"."""
+def jpeg_table(quality: int) -> list[int]:
+    """The table of brightness that libjpeg writes into a JPEG of a quality, from 1 to 100: each quality has its own."""
+    scale = 5000 // quality if quality < 50 else 200 - 2 * quality
+    return [min(max((value * scale + 50) // 100, 1), 255) for value in JPEG_TABLE]
+
+
+def saved_as(path: Path) -> str:
+    """What an image file holds: its format and bit depth, and a JPEG's quality and the blocks it keeps colour in, as
+    "PNG 16 bit" or "JPEG 8 bit, quality 90, colour in 16 px blocks".
+
+    - A JPEG's quality is the one whose table of brightness is the file's (`jpeg_table`), or 0 for none.
+    - A JPEG keeps colour in blocks of 8 of its colour's pixels, which are the image's pixels across as many times as
+      brightness is sampled more finely than colour."""
+    data = path.read_bytes()
+    if data.startswith(b"\x89PNG"):
+        return f"PNG {data[24]} bit"  # the bit depth, in the header
+    assert data.startswith(b"\xff\xd8"), f"{path.name} is neither a PNG nor a JPEG"
+    bits, block, at = 0, 0, 2
+    table: list[int] = []
+    while data[at + 1] != 0xDA:  # each part of the file, up to the image itself
+        if data[at + 1] == 0xDB and not table:  # the first table, brightness's
+            table = list(data[at + 5 : at + 69])
+        elif data[at + 1] == 0xC0:  # the frame: its bit depth, then the sampling of brightness and of colour across
+            bits = data[at + 4]
+            block = 8 * (data[at + 11] >> 4) // (data[at + 14] >> 4)
+        at += 2 + int.from_bytes(data[at + 2 : at + 4], "big")
+    quality = next((quality for quality in range(1, 101) if jpeg_table(quality) == table), 0)
+    return f"JPEG {bits} bit, quality {quality}, colour in {block} px blocks"
+
+
+class BakeTestCase(PluginTestCase):
+    """Every test starts with an empty file that has one collection, "Hero", and the plugin registered."""
 
     def setUp(self) -> None:
         self.warnings: list[str] = []
         self.lines: list[str] = []
         self.output = io.StringIO()
-        bpy.ops.wm.read_factory_settings(use_empty=True)
+        super().setUp()
+        self.settings: JobSettings = importlib.import_module(JOB + ".settings")
+        self.job_report: JobReport = importlib.import_module(JOB + ".report")
+        self.maps: JobMaps = importlib.import_module(JOB + ".maps")
         self.folder = Path(tempfile.mkdtemp(prefix="collection_bake_test_"))
         self.addCleanup(shutil.rmtree, self.folder, ignore_errors=True)
         self.hero = self.add_collection("Hero")
         self.select_collection("Hero")
 
-    # ------------------------------------------------------------- run the script
+    # ------------------------------------------------------------- bake
 
-    def load(self, **settings: Setting) -> Script:
-        """The script as a module, with the settings from above unless the test asks for others."""
-        spec = importlib.util.spec_from_file_location("collection_bake", SCRIPT)
-        assert spec and spec.loader
-        module = importlib.util.module_from_spec(spec)
-        sys.modules["collection_bake"] = module
-        spec.loader.exec_module(module)
-        for name, value in {**SETTINGS, "OUTPUT_FOLDER": str(self.folder / "textures"), **settings}.items():
-            self.assertTrue(hasattr(module, name), f"the script has no setting called {name}")
-            setattr(module, name, value)
-        return module
+    def set_settings(self, **settings: Setting) -> None:
+        """Sets the job's properties on the Scene: the tests' own (SETTINGS), each test's own folder for the textures,
+        then what the test asks."""
+        group = self.settings.properties(scene())
+        self.fill_defaults()  # Always Bake changes from its default row, as it does in the panel
+        columns = {str(table): column for table, column in self.settings.COLUMNS.items()}
+        for name, value in {**SETTINGS, "output_folder": str(self.folder / "textures"), **settings}.items():
+            self.assertIn(name, group.bl_rna.properties.keys(), f"the job has no property called {name}")
+            set_property(group, name, value, columns.get(name, ""))
 
-    def run_script(self, module: Script) -> str | None:
+    def fill_defaults(self) -> None:
+        """Writes Always Bake's default row into it while it never changed, as a button of the list would."""
+        self.settings.properties(scene()).fill_default_rows("always_bake")
+
+    def press_bake(self) -> bool:
+        """Presses Bake: whether the bake finished. What it printed is in `self.output`."""
         self.output = io.StringIO()
         with contextlib.redirect_stdout(self.output):
-            return module.main()
+            return bake_button()() == {"FINISHED"}
 
     def bake(self, **settings: Setting) -> Object:
-        module = self.load(**settings)
-        name = self.run_script(module)
-        self.assertIsNotNone(name, f"the script stopped: {self.output.getvalue()[-400:]}")
-        self.warnings, self.lines = module.report.warnings, module.report.lines
-        return bpy.data.objects[str(name)]
+        """The result of a bake with the tests' settings and the test's own."""
+        self.set_settings(**settings)
+        return self.baked()
+
+    def baked(self) -> Object:
+        """The result of a bake with the properties as they are."""
+        self.assertTrue(self.press_bake(), f"the bake stopped: {self.output.getvalue()[-400:]}")
+        self.warnings, self.lines = list(self.job_report.report.warnings), list(self.job_report.report.lines)
+        result = must(view_layer().objects.active)  # a bake leaves its result active
+        self.assertTrue(result.get(RESULT), f"{result.name} is no result of a bake")
+        return result
 
     def assertStops(self, reason: str, **settings: Setting) -> None:
-        self.assertIsNone(self.run_script(self.load(**settings)), "the script should have stopped")
+        self.set_settings(**settings)
+        self.assertStopped(reason)
+
+    def assertStopped(self, reason: str) -> None:
+        """Presses Bake with the properties as they are: the bake stops, and says why."""
+        self.assertFalse(self.press_bake(), "the bake should have stopped")
         self.assertIn(reason, self.output.getvalue())
 
     def assertWarned(self, *words: str) -> None:
@@ -281,7 +420,8 @@ class BakeTestCase(unittest.TestCase):
         **options: float,
     ) -> Object:
         """kind is the end of a bpy.ops.mesh.primitive_..._add operator."""
-        getattr(bpy.ops.mesh, f"primitive_{kind}_add")(location=(x, 0, 0), **options)
+        add: AddPrimitive = getattr(bpy.ops.mesh, f"primitive_{kind}_add")
+        add(location=(x, 0, 0), **options)
         ob = must(view_layer().objects.active)
         ob.name = name
         for old in list(ob.users_collection):
@@ -369,17 +509,24 @@ class BakeTestCase(unittest.TestCase):
         normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
         return self.make_image(name, (normal * 0.5 + 0.5).astype(np.float32), is_data=True)
 
-    def add_geometry_nodes(self, ob: Object, keep_mesh: bool = True) -> None:
-        """Put a small cube on every vertex of a mesh, as instances."""
+    def add_geometry_nodes(self, ob: Object, keep_mesh: bool = True, copied: Object | None = None) -> None:
+        """Put a small cube on every vertex of a mesh, as instances, or a copy of another object."""
         group = bpy.data.node_groups.new("Scatter", "GeometryNodeTree")
         add_group_socket(group, "Geometry", "INPUT", "Geometry")
         add_group_socket(group, "Geometry", "OUTPUT", "Geometry")
         new, link = group.nodes.new, group.links.new
         start, end, join = new("NodeGroupInput"), new("NodeGroupOutput"), new("GeometryNodeJoinGeometry")
-        scatter, cube = new("GeometryNodeInstanceOnPoints"), new("GeometryNodeMeshCube")
-        set_value(cube.inputs["Size"], (0.2, 0.2, 0.2))
+        scatter = new("GeometryNodeInstanceOnPoints")
+        if copied:
+            info = new("GeometryNodeObjectInfo")
+            cast(ObjectSocket, info.inputs["Object"]).default_value = copied
+            set_value(info.inputs["As Instance"], True)
+            link(info.outputs["Geometry"], scatter.inputs["Instance"])
+        else:
+            cube = new("GeometryNodeMeshCube")
+            set_value(cube.inputs["Size"], (0.2, 0.2, 0.2))
+            link(cube.outputs["Mesh"], scatter.inputs["Instance"])
         link(start.outputs[0], scatter.inputs["Points"])
-        link(cube.outputs["Mesh"], scatter.inputs["Instance"])
         link(scatter.outputs[0], join.inputs[0])
         if keep_mesh:
             link(start.outputs[0], join.inputs[0])
@@ -387,6 +534,22 @@ class BakeTestCase(unittest.TestCase):
         add_modifier(ob, "NODES", node_group=group)
 
     # ------------------------------------------------------------- measure
+
+    @staticmethod
+    def everything() -> dict[str, set[str]]:
+        """The names of the data-blocks in the file, by their list in `bpy.data`: its objects, meshes, materials,
+        images, node groups, scenes and collections."""
+        data = bpy.data
+        lists: dict[str, Iterable[ID]] = {
+            "objects": data.objects,
+            "meshes": data.meshes,
+            "materials": data.materials,
+            "images": data.images,
+            "node_groups": data.node_groups,
+            "scenes": data.scenes,
+            "collections": data.collections,
+        }
+        return {name: {item.name for item in items} for name, items in lists.items()}
 
     @overload
     @staticmethod
@@ -504,7 +667,7 @@ class BakeTestCase(unittest.TestCase):
     def assertLooksTheSame(self, limit: float = 2.5, **settings: Setting) -> Object:
         """Render the originals, bake, render the result. limit = average difference, out of 255."""
         before = self.picture()
-        result = self.bake(**{"TEXTURE_SIZE": 1024, "SAMPLES": 4, **settings})
+        result = self.bake(**{"texture_size": "1024", "samples": 4, **settings})
         after = self.picture()
         on_object = np.abs(before - before[1, 1]).max(axis=-1) > 0.02
         self.assertGreater(on_object.mean(), 0.02, "nothing to see in the picture")

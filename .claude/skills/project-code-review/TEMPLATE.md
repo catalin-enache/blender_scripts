@@ -23,12 +23,13 @@ Format and rules: `.claude/skills/project-code-review/` (SKILL.md, TEMPLATE.md).
 Two reviewers who found it are both named: `by two reviewers (Opus, Sonnet)`, or `by two reviewers (Sonnet)` when
 both ran on one model. The model is the one the agent ran on: its file's, or the one the lead passed on the Agent call.
 
-**IDs.** One prefix per area, numbered on: **BAK** everything in `collection_bake/`, **TST** the repository's tooling
-outside `.claude/` (`tests/`, `scripts/`, `run_tests.py`, the tool configs) and the docs at its root, **AGT** everything
-in `.claude/` (agents, hooks, skills, rules, `settings.json`). A finding over several files takes the prefix of its
-first location. A new script's folder gets a prefix of its own (README.md, Adding a script).
+**IDs.** One prefix per area, numbered on: **BAK** Collection Bake, everything in
+`plugin/kve_automation/jobs/collection_bake/`, **PLG** the rest of the plugin in `plugin/`, **TST** the repository's
+tooling outside `.claude/` (`tests/`, `scripts/`, `run_tests.py`, the tool configs) and the docs at its root, **AGT**
+everything in `.claude/` (agents, hooks, skills, rules, `settings.json`). A finding over several files takes the prefix
+of its first location. A new job's folder gets a prefix of its own (README.md, Adding a job).
 
-**Last used:** BAK-0, TST-0, AGT-0.
+**Last used:** BAK-0, PLG-0, TST-0, AGT-0.
 
 A new finding takes the next number for its area, as the `project-code-review` skill's Numbering a new finding says.
 

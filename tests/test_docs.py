@@ -8,6 +8,7 @@ from collections.abc import Set
 from pathlib import Path, PurePosixPath
 
 import pytest
+from build_script import load_build_script
 from doc_pointers import dangling_pointers, labels
 from docs_text import (
     DOC_SUFFIXES,
@@ -20,10 +21,12 @@ from docs_text import (
     repo_files,
     repo_texts,
     rule,
+    section,
     skill,
     unwrapped,
     without_code,
 )
+from git_env import git
 
 from conftest import ROOT
 
@@ -132,15 +135,103 @@ def test_a_path_scoped_rule_parses_and_matches_files(name: str) -> None:
         assert any(Path(ROOT).glob(pattern)), "%s matches no file" % pattern
 
 
-def test_the_rule_of_the_blender_scripts_is_for_every_script() -> None:
-    # a script's folder is one with a Python file of its own name (README.md, Adding a script)
-    scripts = {name for name in repo_files() if re.fullmatch(r"(\w+)/\1\.py", name)}
+def test_the_rule_of_the_plugins_code_is_for_its_shell_its_jobs_and_what_they_share() -> None:
+    # the plugin's own modules, the list of its jobs, each job's modules and what jobs share, but not the plugin's other
+    # Python, its tests and the jobs' examples, which hold no setting and change no scene of the user's
+    # (`.claude/rules/blender-scripts.md`)
+    files = [name for name in repo_files() if name.startswith("plugin/") and name.endswith(".py")]
+    code = {name for name in files if re.fullmatch(r"plugin/kve_automation/(?:jobs/(?:\w+/)?|shared/)?\w+\.py", name)}
     matched = {
         path.relative_to(ROOT).as_posix()
         for pattern in _rule_paths("blender-scripts.md")
         for path in Path(ROOT).glob(pattern)
     }
-    assert scripts and scripts <= matched
+    assert "plugin/kve_automation/__init__.py" in code and "plugin/kve_automation/jobs/__init__.py" in code
+    assert code <= matched and code < set(files) and not (set(files) - code) & matched
+
+
+# phrases of the docs from before each script became a job of the plugin: a file run from the Text Editor, its settings
+# at its top with a comment each, README.md's sections for scripts, and the scripts as the name of the plugin's code
+SCRIPT_ERA = (
+    "adding a script",
+    "how to run a script",
+    "a new script",
+    "the script's readme.md",
+    "header of the script",
+    "a setting's comment",
+    "the comment that explains it",
+    "`collection_bake.py`",  # the script's file, not `test_collection_bake.py`
+    "text editor",
+    "blender script",
+    "the scripts support",
+    "a script's",
+)
+
+
+def test_no_instruction_uses_a_phrase_of_the_scripts_the_plugin_replaced() -> None:
+    # the instructions: AGENTS.md, README.md, the rules, skills, agents' files and hooks, mypy.ini's comments and
+    # run_tests.py's. A job's README may still say how to run an example from the Text Editor
+    instructions = [
+        (name, unwrapped(text).lower())
+        for name, text in repo_texts()
+        if name in ("AGENTS.md", "README.md", "mypy.ini", "run_tests.py") or name.startswith(".claude/")
+    ]
+    assert [(name, said) for name, text in instructions for said in SCRIPT_ERA if said in text] == []
+
+
+def test_installing_the_plugin_says_to_install_its_zip_from_disk() -> None:
+    steps = flat(section(read("README.md"), "## Installing the plugin"))
+    assert "choose **Install from Disk...** and pick the plugin's zip" in steps
+
+
+def test_readme_links_the_newest_releases_zip_and_names_the_build_scripts_folder_which_git_ignores() -> None:
+    script, readme = load_build_script(), read("README.md")
+    # the repository's owner and name, as the address of its remote ends with them
+    url = git(script.ROOT, "remote", "get-url", "origin").removesuffix(".git")
+    repository = "/".join(re.split(r"[:/]", url)[-2:])
+    link = "(https://github.com/%s/releases/latest/download/%s)" % (repository, script.RELEASE_ZIP)
+    assert link in flat(section(readme, "## Installing the plugin"))
+    building = flat(section(readme, "## Building the zip"))
+    # the release, the part it raises, and the zip's name on it
+    assert "`--release minor`" in building and "`%s`" % script.RELEASE_ZIP in building
+    folder = script.DIST.relative_to(script.ROOT).as_posix() + "/"
+    assert "`%s`, which git ignores" % folder in building
+    assert folder in read(".gitignore").splitlines()
+
+
+def test_adding_a_job_names_the_places_listed_here_and_restates_neither_where_settings_go_nor_what_jobs_share() -> None:
+    # a job's folder, what the plugin uses of it, the resets of its settings, its run button, its folder settings, its
+    # line in the list of jobs, the dropdown's tests, the manifest's permissions, its README, pictures and row, its
+    # tests and their names, mypy's path to them, and its prefix for findings. What a job shares, and its settings, are
+    # the rule's (`.claude/rules/blender-scripts.md`)
+    steps = flat(section(read("README.md"), "## Adding a job"))
+    for place in (
+        "`plugin/kve_automation/jobs/`",
+        "the `Job` Protocol of `plugin/kve_automation/jobs/__init__.py`",
+        "`plugin/kve_automation/shared/resets.py`",
+        "`SettingsGroup`",
+        "`reset_dot`",
+        "`reset_all_button`",
+        "`plugin/kve_automation/shared/run.py`",
+        "`RunOperator`",
+        "`run_button`",
+        "`plugin/kve_automation/shared/folder.py`",
+        "`folder_setting`",
+        "its line to `JOBS`",
+        "`plugin/tests/test_kve_automation.py`",
+        "`[permissions]`",
+        "in a `pictures` folder beside it",
+        "the table at the top",
+        "`.claude/rules/blender-tests.md`",
+        "`run_tests.py` finds them by itself",
+        "a name apart from every other job's",
+        "`mypy.ini`'s `mypy_path`",
+        "Numbering a new finding",
+        "what a job may share with other jobs, and how it keeps its settings: `.claude/rules/blender-scripts.md`",
+    ):
+        assert place in steps, place
+    for restated in ("properties on the Scene", "more than one job"):
+        assert restated not in steps, restated
 
 
 def test_the_rule_of_the_docs_is_for_every_file_read_as_docs() -> None:
@@ -248,7 +339,7 @@ IGNORED = (".claude/settings.local.json", ".claude/worktrees/", ".venv/")  # pat
     "name, text, missing",
     [
         ("README.md", "`tests/gone.py`", True),
-        ("README.md", "`new_job/gone.py`", True),  # a new script's folder
+        ("README.md", "`new_job/gone.py`", True),  # a new job's folder
         ("README.md", "`new_job/new_job.py`", False),
         ("README.md", "`gone_job/gone_job.py`", True),  # a folder renamed
         ("new_job/README.md", "`examples/build.py`", False),  # from the doc's own folder
@@ -329,14 +420,24 @@ def _repo_paths() -> frozenset[str]:
     return frozenset(files) | {str(folder) for name in files for folder in PurePosixPath(name).parents}
 
 
-def _dead_links(name: str, text: str) -> list[str]:
-    """The relative links of the Markdown `text`, the file `name`'s, that lead to no file or folder of the repository, in
-    the same case, as on GitHub. Code is left out: `defaultdict[str, Any](int)` is no link."""
-    folder = Path(name).parent.as_posix()
+def _link_targets(text: str) -> list[str]:
+    """The targets of the relative links and pictures of the Markdown `text`, as written, without their `#` part. Code
+    is left out: `defaultdict[str, Any](int)` is no link."""
     shown = re.sub(r"`[^`\n]*`", "", without_code(text))
     targets: list[str] = re.findall(r"\]\(([^)\s:#]+)(?:#[^)]*)?\)", shown)
     targets += re.findall(r"""<(?:a|img)\s[^>]*?\b(?:href|src)=["']([^"':#]+)(?:#[^"']*)?["']""", shown)
-    return [target for target in targets if posixpath.normpath(posixpath.join(folder, target)) not in _repo_paths()]
+    return targets
+
+
+def _dead_links(name: str, text: str) -> list[str]:
+    """The relative links of the Markdown `text`, the file `name`'s, that lead to no file or folder of the repository, in
+    the same case, as on GitHub (`_link_targets`)."""
+    folder = Path(name).parent.as_posix()
+    return [
+        target
+        for target in _link_targets(text)
+        if posixpath.normpath(posixpath.join(folder, target)) not in _repo_paths()
+    ]
 
 
 @pytest.mark.parametrize(
@@ -364,10 +465,39 @@ def test_every_relative_link_in_the_docs_leads_to_a_file() -> None:
     assert not dead, dead
 
 
-def test_the_readme_lists_every_script() -> None:
-    scripts = {name.split("/")[0] for name in repo_files() if re.fullmatch(r"(\w+)/\1\.py", name)}
-    listed: set[str] = set(re.findall(r"(?m)^\| \[(\w+)\]\(\1/README\.md\) \|", read("README.md")))
-    assert scripts == listed
+def _jobs(files: list[str]) -> set[str]:
+    """The folder of each job of the plugin, among the repository's `files`: each folder of `plugin/kve_automation/jobs/`
+    with an `__init__.py`."""
+    found = (re.fullmatch(r"(plugin/kve_automation/jobs/\w+)/__init__\.py", name) for name in files)
+    return {match[1] for match in found if match}
+
+
+def test_the_readme_lists_every_job_of_the_plugin() -> None:
+    # a row names the folder last in its link, as `[collection_bake](plugin/kve_automation/jobs/collection_bake/...)`
+    rows: list[tuple[str, str]] = re.findall(r"(?m)^\| \[(\w+)\]\(([\w/]+/\1)/README\.md\) \|", read("README.md"))
+    jobs = _jobs(repo_files())
+    assert jobs and jobs == {folder for _, folder in rows}
+
+
+def test_every_job_has_a_readme_and_each_readme_links_every_picture_beside_it() -> None:
+    # README.md shows the plugin, and a job's README.md shows the job. A README's pictures are in the folder `pictures`
+    # beside it, which the manifest's `[build]` leaves out of the plugin's zip
+    files = repo_files()
+    for readme in ["README.md", *(job + "/README.md" for job in sorted(_jobs(files)))]:
+        assert readme in files, "%s is missing" % readme
+        folder = posixpath.dirname(readme)
+        beside = posixpath.join(folder, "pictures")
+        pictures = {name for name in files if posixpath.dirname(name) == beside}
+        shown = {posixpath.normpath(posixpath.join(folder, target)) for target in _link_targets(read(readme))}
+        assert pictures, "%s has no pictures beside it" % readme
+        assert not pictures - shown, "%s doesn't show %s" % (readme, sorted(pictures - shown))
+
+
+def test_the_readme_sets_the_plugins_repository_to_system_and_gitignore_names_blender_ext() -> None:
+    # why Source must be System: README.md, Working on the plugin, step 2
+    steps = flat(section(read("README.md"), "## Working on the plugin"))
+    assert "**Source** to **System**" in steps and "--source SYSTEM" in steps
+    assert "plugin/.blender_ext/" in read(".gitignore").splitlines()
 
 
 def _whole_suites(text: str) -> list[str]:

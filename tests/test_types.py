@@ -93,21 +93,25 @@ def test_the_check_of_a_files_own_settings_finds_them(tmp_path: Path, text: str,
     assert _sets_the_whole_file(path) == sets
 
 
-def test_mypy_knows_every_scripts_tests_folder() -> None:
-    # a script's tests import the module beside them by its bare name, as Blender runs them
+def test_mypy_knows_every_tests_folder_of_the_plugin_and_its_jobs() -> None:
+    # the tests of the plugin and of each job import the modules beside them by their bare name, as Blender runs them
     path = _config()["mypy"]["mypy_path"]
-    folders = {str(Path(name).parent) for name in _python_files() if re.fullmatch(r"[^/]+/tests/[^/]+\.py", name)}
+    folders = {str(Path(name).parent) for name in _python_files() if re.fullmatch(r".+/tests/[^/]+\.py", name)}
     assert folders and [folder for folder in folders if "$MYPY_CONFIG_FILE_DIR/%s" % folder not in path] == []
 
 
 # Each line ending in "# reported" must draw mypy's explicit-any error, one ending in "# reported: <code>" the error of
 # that code, and no other line any error. `strict` reports an untyped def, and `warn_unreachable` a branch that can't
-# happen (mypy.ini)
+# happen (mypy.ini). mypy itself refuses a job's setting in Blender's form, and reads the plain type of the form
+# `.claude/rules/python.md` gives (A job's setting)
 PROBE = dedent("""\
     import json
     from collections import defaultdict
     from collections.abc import Callable
-    from typing import Any, cast
+    from typing import TYPE_CHECKING, Any, cast
+
+    from bpy.props import IntProperty
+    from bpy.types import PropertyGroup
 
     a: Any = 1  # reported
     b: dict[str, Any] = {}  # reported
@@ -136,13 +140,29 @@ PROBE = dedent("""\
         if x is None:
             return 0  # reported: unreachable
         return x
+
+
+    class Blenders(PropertyGroup):
+        count: IntProperty(name="Count")  # reported: valid-type
+
+
+    class Both(PropertyGroup):
+        if TYPE_CHECKING:
+            count: int
+        else:
+            count: IntProperty(name="Count")
+
+
+    def read_count(group: Both) -> int:
+        return group.count
     """)
 
 
-def test_mypy_refuses_what_mypy_ini_asks_in_the_tooling_and_in_a_blender_script(tmp_path: Path) -> None:
-    # mypy names the probes `counted_reads`, as it names `tests/counted_reads.py`, and `collection_bake`, the script's
-    # folder. A section of mypy.ini for `counted_reads`, `collection_bake` or `collection_bake.*` would show here. One
-    # for the script alone, `collection_bake.collection_bake`, wouldn't: test_no_file_has_settings_of_its_own refuses it
+def test_mypy_refuses_what_mypy_ini_asks_in_the_tooling_and_in_the_plugins_code(tmp_path: Path) -> None:
+    # The probes are a file of the tooling and, for the plugin's code, a file in a folder of its own. mypy names them
+    # `counted_reads`, as it names `tests/counted_reads.py`, and `collection_bake`, from the second file's name, as its
+    # folder has no `__init__.py`. A section of mypy.ini for either name would show here. One for the job's own modules,
+    # `plugin.kve_automation.jobs.collection_bake.*`, wouldn't: test_no_file_has_settings_of_its_own refuses any section
     probes = ("counted_reads.py", "collection_bake/collection_bake.py")
     for name in probes:
         (tmp_path / name).parent.mkdir(exist_ok=True)

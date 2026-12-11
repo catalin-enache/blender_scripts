@@ -36,6 +36,16 @@ def test_ruff_skips_claude_codes_worktrees(args: tuple[str, ...], source: str) -
         assert (result.returncode == 0) == skipped, (path, result.stdout + result.stderr)
 
 
+@pytest.mark.parametrize("folder", ["tests", "examples"])
+def test_ruff_reports_in_a_jobs_tests_and_examples_what_it_ignores_in_its_modules(folder: str) -> None:
+    # ruff.toml ignores B905 and RUF005 in some modules of Collection Bake, for reasons about their code. What ruff
+    # reports in the job's tests and examples is fixed instead (`.claude/rules/python.md`, Never silence a diagnostic)
+    source = "a = [1]\nb = list(zip(a, a))\nc = a + [2]\n"
+    path = "plugin/kve_automation/jobs/collection_bake/%s/x.py" % folder
+    result = _ruff("check", "--no-cache", "--select", "B905,RUF005", "--stdin-filename", path, "-", stdin=source)
+    assert "B905" in result.stdout and "RUF005" in result.stdout, result.stdout + result.stderr
+
+
 def test_every_file_is_formatted() -> None:
     result = _ruff("format", "--check", "--no-cache", ".")
     assert result.returncode == 0, result.stdout + result.stderr + "\nRun: .venv/bin/ruff format ."
@@ -50,6 +60,12 @@ STAYS: dict[tuple[str, str], tuple[int, str]] = {
     ("run_tests.py", "faulthandler.dump_traceback_later(TEST_LIMIT, exit=True)"): (
         1,
         "the limit of one test, past which the Blender suite ends as hung: a safety net (TEST_LIMIT's comment)",
+    ),
+    ("plugin/kve_automation/shared/run.py", "window_manager.event_timer_add(0.0, window=window)"): (
+        2,
+        "no time: each timer's event comes at Blender's next turn of its loop. The first comes after Blender drew the"
+        " busy run button, and starts the job. The second comes after the clicks made during the job, and ends the run"
+        " (`RunOperator`'s `invoke` and `modal`)",
     ),
 }
 
@@ -135,7 +151,9 @@ def test_the_check_of_python3_reads_the_header_of_review_md_only(name: str, text
     assert _runs_python3(name, text) == runs
 
 
-def test_the_docs_run_the_lookup_script_with_that_python() -> None:
-    # (`.claude/rules/python.md`, One Python)
-    texts = (*repo_docs(), ("REVIEW.md", read("REVIEW.md")), ("the script", read("scripts", "review_lookup.py")))
+def test_the_docs_and_the_scripts_run_the_scripts_with_that_python() -> None:
+    # (`.claude/rules/python.md`, One Python). A script's docstring says how to run it
+    scripts = [(name, text) for name, text in repo_texts() if name.startswith("scripts/")]
+    assert {"scripts/review_lookup.py", "scripts/build_plugin.py"} <= {name for name, _ in scripts}
+    texts = (*repo_docs(), ("REVIEW.md", read("REVIEW.md")), *scripts)
     assert [name for name, text in texts if _runs_python3(name, text)] == []

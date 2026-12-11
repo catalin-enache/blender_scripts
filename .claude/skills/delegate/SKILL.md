@@ -51,11 +51,11 @@ choice on the reviews in REVIEW.md, and an architectural one in PLAN.md, The lea
 (AGENTS.md; the `address-review` skill, Recording decisions). One of its own decisions: a leftover in the branch's own
 code is fixed in the branch. What stops the loop for the user:
 
-- a change to what the branch delivers: a script, a setting or a behaviour a user sees, beyond the plan;
+- a change to what the branch delivers: a job, a setting or a behaviour a user sees, beyond the plan;
 - anything touching the Blender the user has open or their other files outside the repository, and changing or saving
   their `.blend` files. Reading a `.blend` from a copy in the scratchpad doesn't stop it, nor a copy of its textures'
   folder when they aren't packed (the `blender-check` skill, How a probe runs);
-- the final check, the merge or a push;
+- the final check, the merge, a push or a release of the plugin;
 - a change of the agents' models, or a cost far over what the lead announced;
 - a new agent file, or a change of an agent's tools, model, preloaded skills or effort, once the next work needs that
   agent: only the agents started after the user's next message have it (**How changes reach the agents**, below);

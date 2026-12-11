@@ -1,5 +1,5 @@
-"""The words after `--` pick the tests of the Blender scripts by name (`run_tests.py`), and a word that picks none stops
-the run. `run_tests.py` runs inside Blender, so the module `bpy` is faked here: finding the tests doesn't use it."""
+"""The words after `--` pick the tests of the plugin and its jobs by name (`run_tests.py`), and a word that picks none
+stops the run. `run_tests.py` runs inside Blender, so the module `bpy` is faked here: finding the tests doesn't use it."""
 
 import shutil
 import sys
@@ -48,8 +48,8 @@ def _load(path: Path) -> RunTests:
 
 
 def _sample(root: Path, monkeypatch: pytest.MonkeyPatch, background: bool = True) -> None:
-    """A script's tests folder in `root`, holding SAMPLE, and a fake `bpy` for Blender, without a window unless
-    `background` is False."""
+    """A tests folder in `root`, holding SAMPLE, as the plugin's own `plugin/tests` is, and a fake `bpy` for Blender,
+    without a window unless `background` is False."""
     bpy = ModuleType("bpy")
     monkeypatch.setattr(bpy, "app", SimpleNamespace(background=background), raising=False)
     monkeypatch.setitem(sys.modules, "bpy", bpy)
@@ -78,6 +78,39 @@ def test_a_word_picks_tests_by_their_class_and_name_and_not_by_their_file(
         "normal padding": 2,
         FULL_NAME: 1,
     }
+
+
+JOB_TEST = """\
+from unittest import TestCase
+
+from shared_by_the_plugins_tests import SHARED
+
+
+class Job(TestCase):
+    def test_job(self): ...
+"""
+
+
+def test_a_jobs_tests_are_found_in_the_plugin_and_import_what_the_plugins_tests_share(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # a job of the plugin keeps its tests in its own folder, and they import the plugin's test helpers by their bare
+    # name, from `plugin/tests`, a folder whose path sorts after the job's
+    _sample(tmp_path, monkeypatch)
+    (tmp_path / "plugin" / "tests").mkdir(parents=True)
+    (tmp_path / "plugin" / "tests" / "shared_by_the_plugins_tests.py").write_text("SHARED = 1\n", encoding="utf-8")
+    job = tmp_path / "plugin" / "kve_automation" / "jobs" / "sample_job" / "tests"
+    job.mkdir(parents=True)
+    (job / "test_sample_job.py").write_text(JOB_TEST, encoding="utf-8")
+    # a test that failed to import is found as `unittest.loader._FailedTest.test_sample_job`
+    assert _ids(_load(Path(ROOT, "run_tests.py")).find_tests(tmp_path, ["Job"])) == ["test_sample_job.Job.test_job"]
+
+
+def _ids(tests: unittest.TestSuite | unittest.TestCase) -> list[str]:
+    """The full name of each test of a suite, through the suites inside it."""
+    if isinstance(tests, unittest.TestCase):
+        return [tests.id()]
+    return [name for test in tests for name in _ids(test)]
 
 
 def _run(

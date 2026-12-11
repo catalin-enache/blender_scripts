@@ -1,5 +1,5 @@
-# For the editor (autocomplete and type checking) and for working on the scripts.
-# Blender itself does not need any of this to run them.
+# For the editor (autocomplete and type checking) and for working on the plugin.
+# Blender itself does not need any of this to run it.
 # Pinned: what mypy and ruff report depends on these five, as mypy reads the types of the stubs, numpy and pytest. So
 # a new release could fail tests/test_types.py or tests/test_lint.py with no change here. tests/test_types.py checks
 # the pins against the environment

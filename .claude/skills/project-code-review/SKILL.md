@@ -147,7 +147,7 @@ title. A review never edits or removes a decision on its own (**Resolving**, bel
      with its date. The brief gives the user's approved text and later instructions, never the lead's account or its
      view of how well it was done (`.claude/agents/reviewer.md`, Review blind). A step that does less than its text
      promises is a finding like any other, which the lead settles (step 4);
-   - the script's README.md as context: what it promises its users. AGENTS.md is loaded for it already, and the brief
+   - the job's README.md as context: what it promises its users. AGENTS.md is loaded for it already, and the brief
      adds only what the `delegate` skill says;
    - what to look for beyond its rules, if anything;
    - the findings in its area, by ID, whose resolutions it rechecks (step 2), and the review log's lines on what was

@@ -1,7 +1,8 @@
 # AGENTS.md: changing this project
 
-For AI agents working on this repository: Python scripts that people run in Blender, each in a folder of its own. What
-each script does and how people run it is in README.md and in the script's own README.md.
+For AI agents working on this repository: KVE Automation, a plugin for Blender, in `plugin/kve_automation/`. Each of its
+jobs is a folder of modules in `plugin/kve_automation/jobs/`. What each job does and how people run it is in README.md
+and in the job's own README.md.
 
 The way of working here (the lead and its subagents, PLAN.md, REVIEW.md, DECISIONS.md, ROADMAP.md, the hooks) comes from
 the user's `substance-designer-mcp` repository. The rules of this file, of `.claude/rules/`, of the skills and of the
@@ -9,8 +10,9 @@ agents' files are the user's: a fix may make one clearer, but changing what one 
 asked for each, and when, is only in the records: REVIEW.md, the plans and DECISIONS.md. There, "the user" with a date
 before 2026-12-04 cites what they decided in that repository.
 
-Push, or merge into `main`, only when the user asks; the repository is public. The lead commits on a branch other than
-`main` as often as it sees fit, without asking, before each review (the `project-code-review` skill, Scope) and before
+Push, merge into `main`, or release the plugin on GitHub (`scripts/build_plugin.py --release`), only when the user
+asks; the repository is public. The lead commits on a branch other than `main` as often as it sees fit, without asking,
+before each review (the `project-code-review` skill, Scope) and before
 the final check. A commit to `main` waits for the user's request. No other agent commits. Before each commit on a
 branch, the lead replaces PLAN.md's section Where things stand, the plan's one account of the state of the work, with
 the latest state, so that a compaction, which can come without warning, loses at most the work since the last commit.
@@ -27,8 +29,9 @@ its lines. PyCharm's `read_file` loads none. So read the one for the files you w
 
 - `python.md`: every Python file (PyCharm's tools first for navigating and checking code, the commands after editing,
   typing, `Any`, waits, `/simplify` once the tests pass);
-- `blender-scripts.md`: the scripts people run in Blender (one file, the settings, the user's scene left as it was);
-- `blender-tests.md`: the scripts' tests, and `run_tests.py`;
+- `blender-scripts.md`: the plugin's code that runs in Blender (a job's modules, the settings, the user's scene left as
+  it was);
+- `blender-tests.md`: the tests of the plugin and its jobs, and `run_tests.py`;
 - `docs.md`: every `.md`, `.py`, `.ini` and `.toml` file (where each kind of knowledge goes, keeping the docs current,
   writing docs, docstrings and comments).
 
@@ -36,13 +39,13 @@ its lines. PyCharm's `read_file` loads none. So read the one for the files you w
 there, by file and section, instead of restating it: copies drift apart, and become review findings. Every agent loads
 AGENTS.md, so the agents' own files need no copy of this rule.
 
-**Every new feature or fix comes with a test, in the same change.** What a script does gets a test that runs it inside
+**Every new feature or fix comes with a test, in the same change.** What a job does gets a test that runs it inside
 Blender on a small scene and measures the result; the agents' tooling gets one in `tests/`, and a fix of their
 instructions one that pins the rule. A fix that changes no rule, such as a typo, needs none (the `address-review` skill,
 Show the plan first). A late follow-up adds no check when its fix only narrows a claim
 (`.claude/agents/reviewer.md`, Follow-up chains). A claim in the docs without a test is a guess: test it or remove it.
 
-**Start with the tests, always (TDD).** Before implementing anything (a script, a setting, a change in behaviour) or
+**Start with the tests, always (TDD).** Before implementing anything (a job, a setting, a change in behaviour) or
 fixing an issue, write the tests that describe what it must do or reproduce the issue, run them and watch them fail;
 only then write the code, until they pass. A test written after the code tends to check what the code happens to do, and
 one never seen failing may not test anything. Before code that depends on Blender's behaviour, a feature or a fix,
@@ -62,6 +65,9 @@ simple**, below).
 **Keep it simple** when you decide in the user's name how something is done: choose the way that won't make the code
 complex in the long run. Don't address very extreme cases that won't likely happen and need complex code. Prefer
 simplicity whenever the complexity weighs far more than the value added.
+
+**No backward compatibility.** A developer or a reviewer never spends effort on backward compatibility with the
+plugin's older functionality, including a .blend saved while the older functionality was in use.
 
 **Rethink the design when fixes chain.** When a fix exists to handle a side effect of an earlier fix, stop before the
 next fix: ask whether another design would need none of them, and bring the rewrite to the user if it changes the plan.
@@ -90,9 +96,9 @@ for one explicitly.
 
 ### Running the tests
 
-There are two suites: the **Blender suite** (`run_tests.py`, the tests of the scripts, inside a Blender without a
-window) and the **tooling suite** (`pytest`, over `tests/`: lint, types, the docs, the agent files, the hooks, the
-lookup of review findings, REVIEW.md). **Load the `blender-check` skill** (`.claude/skills/blender-check/SKILL.md`)
+There are two suites: the **Blender suite** (`run_tests.py`, the tests of the plugin and its jobs, inside a Blender
+without a window) and the **tooling suite** (`pytest`, over `tests/`: lint, types, the docs, the agent files, the hooks,
+the lookup of review findings, REVIEW.md). **Load the `blender-check` skill** (`.claude/skills/blender-check/SKILL.md`)
 before running either: it has the commands.
 
 **The whole suites run only once the reviews have converged.** Never start one before that: not for TDD, not after a

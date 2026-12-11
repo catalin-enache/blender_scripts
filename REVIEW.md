@@ -23,12 +23,13 @@ Format and rules: `.claude/skills/project-code-review/` (SKILL.md, TEMPLATE.md).
 Two reviewers who found it are both named: `by two reviewers (Opus, Sonnet)`, or `by two reviewers (Sonnet)` when
 both ran on one model. The model is the one the agent ran on: its file's, or the one the lead passed on the Agent call.
 
-**IDs.** One prefix per area, numbered on: **BAK** everything in `collection_bake/`, **TST** the repository's tooling
-outside `.claude/` (`tests/`, `scripts/`, `run_tests.py`, the tool configs) and the docs at its root, **AGT** everything
-in `.claude/` (agents, hooks, skills, rules, `settings.json`). A finding over several files takes the prefix of its
-first location. A new script's folder gets a prefix of its own (README.md, Adding a script).
+**IDs.** One prefix per area, numbered on: **BAK** Collection Bake, everything in
+`plugin/kve_automation/jobs/collection_bake/`, **PLG** the rest of the plugin in `plugin/`, **TST** the repository's
+tooling outside `.claude/` (`tests/`, `scripts/`, `run_tests.py`, the tool configs) and the docs at its root, **AGT**
+everything in `.claude/` (agents, hooks, skills, rules, `settings.json`). A finding over several files takes the prefix
+of its first location. A new job's folder gets a prefix of its own (README.md, Adding a job).
 
-**Last used:** BAK-17, TST-141, AGT-126.
+**Last used:** BAK-110, PLG-30, TST-188, AGT-137.
 
 A new finding takes the next number for its area, as the `project-code-review` skill's Numbering a new finding says.
 
@@ -41,12 +42,12 @@ can't, it says why: the ID never existed, a squash lost it, or the clone is shal
 
 | Severity | Open | Resolved |
 |---|---|---|
-| High | 0 | 0 |
+| High | 0 | 1 |
 | Medium-high | 0 | 0 |
 | Medium | 0 | 1 |
-| Low-medium | 0 | 25 |
-| Low | 0 | 251 |
-| **Total** | **0** | **277** |
+| Low-medium | 0 | 38 |
+| Low | 0 | 418 |
+| **Total** | **0** | **458** |
 
 ## Reviews by model
 
@@ -182,7 +183,102 @@ The lead's own share isn't in the figures. A cleanup empties the table (the `cle
 | 2026-12-07, the thirty-fourth round's fixes | Opus (developer) | 1 | 0 | 0 | 62,331 | 6 min |
 | 2026-12-07, thirty-fifth, the entire branch | Opus | 4 | 9 [9 Low] | 9 [9 Low] | 1,125,022 | 16 min |
 | 2026-12-07, the thirty-fifth round's fixes, and no test for a typo fix | Opus (developer) | 1 | 0 | 0 | 92,459 | 9 min |
-| **Total** | all | **166** | **283 [2 Medium, 28 Low-medium, 253 Low]** | **283 [2 Medium, 28 Low-medium, 253 Low]** | **28,461,906** | **945 min** |
+| 2026-12-07, the analyst's `curl` | Opus (developer) | 1 | 0 | 0 | 138,984 | 6 min |
+| 2026-12-07, the plugin's shell and its dropdown | Opus (developer) | 1 | 0 | 0 | 387,446 | 31 min |
+| 2026-12-07, thirty-sixth, the analyst's `curl` and the plugin's shell | Sonnet | 2 | 7 [1 High, 1 Low-medium, 5 Low] | 7 [1 High, 1 Low-medium, 5 Low] | 268,587 | 12 min |
+| 2026-12-07, the thirty-sixth round's fixes | Opus (developer) | 1 | 0 | 0 | 110,396 | 12 min |
+| 2026-12-07, thirty-seventh, the thirty-sixth round's fixes | Sonnet | 2 | 6 [6 Low] | 6 [6 Low] | 256,244 | 6 min |
+| 2026-12-07, the thirty-seventh round's fixes | Opus (developer) | 1 | 0 | 0 | 33,764 | 5 min |
+| 2026-12-07, Collection Bake moved into the plugin, with its settings and Bake button | Opus (developer) | 1 | 0 | 0 | 503,350 | 38 min |
+| 2026-12-07, thirty-eighth, Collection Bake moved into the plugin | Sonnet | 3 | 11 [1 Low-medium, 10 Low] | 11 [1 Low-medium, 10 Low] | 672,994 | 16 min |
+| 2026-12-07, thirty-eighth, Collection Bake moved into the plugin | settling | 2 | 0 | 0 | 130,407 | 6 min |
+| 2026-12-07, the thirty-eighth round's fixes, and the panel's body of Collection Bake | Opus (developer) | 1 | 0 | 0 | 187,648 | 19 min |
+| 2026-12-07, thirty-ninth, step 3's second part and round 38's fixes | Sonnet | 3 | 9 [1 Low-medium, 8 Low] | 9 [1 Low-medium, 8 Low] | 580,591 | 12 min |
+| 2026-12-07, thirty-ninth, step 3's second part and round 38's fixes | settling | 1 | 0 | 0 | 51,998 | 1 min |
+| 2026-12-07, the thirty-ninth round's fixes | Opus (developer) | 1 | 0 | 0 | 99,278 | 11 min |
+| 2026-12-07, fortieth, round 39's fixes | Sonnet | 2 | 8 [8 Low] | 8 [8 Low] | 368,273 | 11 min |
+| 2026-12-07, the fortieth round's fixes, and Add starting at Normal | Opus (developer) | 1 | 0 | 0 | 39,338 | 5 min |
+| 2026-12-07, the report in the panel | Opus (developer) | 1 | 0 | 0 | 392,677 | 29 min |
+| 2026-12-07, forty-first, the report in the panel | Sonnet | 2 | 6 [6 Low] | 6 [6 Low] | 339,490 | 10 min |
+| 2026-12-07, forty-first, the report in the panel | settling | 1 | 0 | 0 | 43,948 | 1 min |
+| 2026-12-07, the forty-first round's fixes | Opus (developer) | 1 | 0 | 0 | 62,711 | 8 min |
+| 2026-12-07, the rules and docs of a plugin | Opus (developer) | 1 | 0 | 0 | 299,733 | 19 min |
+| 2026-12-07, forty-second, the rules and docs of a plugin | Sonnet | 2 | 5 [5 Low] | 5 [5 Low] | 380,384 | 8 min |
+| 2026-12-08, the forty-second round's fixes | Opus (developer) | 1 | 0 | 0 | 83,194 | 8 min |
+| 2026-12-08, Bit Depth greyed out for Targa, and the build script | Opus (developer) | 1 | 1 [1 Low] | 1 [1 Low] | 353,862 | 25 min |
+| 2026-12-08, forty-third, the build script | Sonnet | 1 | 3 [3 Low] | 3 [3 Low] | 187,185 | 10 min |
+| 2026-12-08, the forty-third round's fixes | Opus (developer) | 1 | 0 | 0 | 73,215 | 7 min |
+| 2026-12-08, file formats by kind of map | Opus (developer) | 1 | 0 | 0 | 362,923 | 27 min |
+| 2026-12-08, forty-fourth, file formats by kind of map | Sonnet | 2 | 8 [8 Low] | 8 [8 Low] | 378,976 | 10 min |
+| 2026-12-08, forty-fourth, file formats by kind of map | settling | 1 | 0 | 0 | 41,947 | 1 min |
+| 2026-12-08, the forty-fourth round's fixes | Opus (developer) | 1 | 1 [1 Low] | 1 [1 Low] | 93,317 | 12 min |
+| 2026-12-08, pictures in the READMEs | Opus (developer) | 1 | 0 | 0 | 292,900 | 22 min |
+| 2026-12-08, forty-fifth, pictures in the READMEs | Sonnet | 1 | 2 [2 Low] | 2 [2 Low] | 128,391 | 5 min |
+| 2026-12-08, forty-sixth, the entire branch | Opus | 5 | 18 [2 Low-medium, 16 Low] | 18 [2 Low-medium, 16 Low] | 1,298,434 | 13 min |
+| 2026-12-08, forty-sixth, the entire branch | settling | 1 | 0 | 0 | 26,793 | 0 min |
+| 2026-12-08, the forty-sixth round's fixes, and the fake jobs gone | Opus (developer) | 1 | 0 | 0 | 348,249 | 25 min |
+| 2026-12-08, forty-seventh, the forty-sixth round's fixes | Opus | 2 | 4 [4 Low] | 4 [4 Low] | 352,498 | 10 min |
+| 2026-12-08, the forty-seventh round's fixes | Opus (developer) | 1 | 0 | 0 | 165,746 | 6 min |
+| 2026-12-08, step 9, normal maps in both conventions and the tables' menus | Opus (developer) | 1 | 0 | 0 | 548,800 | 45 min |
+| 2026-12-08, forty-eighth, step 9 | Sonnet | 3 | 12 [3 Low-medium, 9 Low] | 12 [3 Low-medium, 9 Low] | 639,317 | 12 min |
+| 2026-12-08, forty-eighth, step 9 | settling | 2 | 0 | 0 | 111,715 | 2 min |
+| 2026-12-08, the forty-eighth round's fixes | Opus (developer) | 1 | 1 [1 Low] | 1 [1 Low] | 660,959 | 12 min |
+| 2026-12-08, forty-ninth, the forty-eighth round's fixes | Sonnet | 2 | 2 [2 Low] | 2 [2 Low] | 396,849 | 11 min |
+| 2026-12-08, forty-ninth, the forty-eighth round's fixes | settling | 1 | 0 | 0 | 93,455 | 5 min |
+| 2026-12-08, the forty-ninth round's fixes | Opus (developer) | 1 | 0 | 0 | 186,012 | 9 min |
+| 2026-12-08, fiftieth, the entire branch | Opus | 5 | 7 [7 Low] | 7 [7 Low] | 1,258,857 | 14 min |
+| 2026-12-08, fiftieth, the entire branch | settling | 2 | 0 | 0 | 83,395 | 1 min |
+| 2026-12-08, the fiftieth round's fixes | Opus (developer) | 1 | 1 [1 Low] | 1 [1 Low] | 212,735 | 12 min |
+| 2026-12-08, steps 10 and 11, stopped to ask the padding at 512 | Opus (developer) | 1 | 0 | 0 | 294,615 | 17 min |
+| 2026-12-08, steps 10 and 11, with BAK-71 | Opus (developer) | 1 | 0 | 0 | 472,598 | 21 min |
+| 2026-12-08, step 12, two rules of the workflow | Opus (developer) | 1 | 0 | 0 | 129,705 | 5 min |
+| 2026-12-08, fifty-first, steps 10 to 12 | Sonnet | 2 | 9 [9 Low] | 9 [9 Low] | 445,193 | 11 min |
+| 2026-12-08, fifty-first, steps 10 to 12 | settling | 1 | 0 | 0 | 63,014 | 2 min |
+| 2026-12-08, the fifty-first round's fixes, Detail Boost's mesh object, steps 13 and 14 | Opus (developer) | 1 | 0 | 0 | 407,592 | 27 min |
+| 2026-12-08, step 15, the resets, and the red row of a deleted mesh | Opus (developer) | 1 | 0 | 0 | 407,548 | 35 min |
+| 2026-12-08, fifty-second, the fifty-first round's fixes and steps 13 to 15 | Sonnet | 2 | 10 [10 Low] | 10 [10 Low] | 546,784 | 14 min |
+| 2026-12-08, fifty-second, the fifty-first round's fixes and steps 13 to 15 | settling | 1 | 0 | 0 | 141,205 | 11 min |
+| 2026-12-08, the fifty-second round's fixes, the red rows, the dot and the shared resets | Opus (developer) | 1 | 0 | 0 | 546,653 | 49 min |
+| 2026-12-08, fifty-third, the fifty-second round's fixes | Sonnet | 2 | 5 [1 Low-medium, 4 Low] | 5 [1 Low-medium, 4 Low] | 477,591 | 13 min |
+| 2026-12-08, the fifty-third round's fixes, and the deletes measured | Opus (developer) | 1 | 0 | 0 | 344,234 | 22 min |
+| 2026-12-08, fifty-fourth, the fifty-third round's fixes | Sonnet | 1 | 1 [1 Low] | 1 [1 Low] | 209,999 | 12 min |
+| 2026-12-08, fifty-fifth, the entire branch | Opus | 5 | 8 [1 Low-medium, 7 Low] | 8 [1 Low-medium, 7 Low] | 1,337,124 | 16 min |
+| 2026-12-08, the fifty-fifth round's fixes | Opus (developer) | 1 | 0 | 0 | 248,231 | 14 min |
+| 2026-12-08, step 16, the Clear Report button | Opus (developer) | 1 | 0 | 0 | 270,296 | 20 min |
+| 2026-12-08, fifty-sixth, the fifty-fifth round's fixes and step 16 | Opus | 2 | 6 [6 Low] | 6 [6 Low] | 335,738 | 10 min |
+| 2026-12-08, the fifty-sixth round's fixes, and step 17, the sections renamed | Opus (developer) | 1 | 0 | 0 | 306,142 | 23 min |
+| 2026-12-08, step 18, Include Hidden and Include Child Collections removed | Opus (developer) | 1 | 0 | 0 | 304,108 | 20 min |
+| 2026-12-08, fifty-seventh, the entire branch | Opus | 5 | 6 [6 Low] | 6 [6 Low] | 1,140,145 | 12 min |
+| 2026-12-08, fifty-seventh, the entire branch | settling | 1 | 0 | 0 | 51,503 | 2 min |
+| 2026-12-08, the fifty-seventh round's fixes | Opus (developer) | 1 | 0 | 0 | 423,283 | 20 min |
+| 2026-12-08, step 19, the busy run button | Opus (developer) | 1 | 0 | 0 | 346,777 | 25 min |
+| 2026-12-08, fifty-eighth, the fifty-seventh round's fixes and step 19 | Opus | 2 | 7 [1 Low-medium, 6 Low] | 7 [1 Low-medium, 6 Low] | 365,941 | 13 min |
+| 2026-12-11, fifty-eighth, the fifty-seventh round's fixes and step 19 | settling | 1 | 0 | 0 | 97,026 | 9 min |
+| 2026-12-11, the fifty-eighth round's fixes | Opus (developer) | 1 | 0 | 0 | 298,090 | 23 min |
+| 2026-12-11, fifty-ninth, the fifty-eighth round's fixes | Opus | 2 | 3 [3 Low] | 3 [3 Low] | 336,158 | 12 min |
+| 2026-12-11, fifty-ninth, the fifty-eighth round's fixes | settling | 1 | 0 | 0 | 102,151 | 5 min |
+| 2026-12-11, sixtieth, the entire branch | Opus | 5 | 4 [4 Low] | 4 [4 Low] | 1,220,390 | 14 min |
+| 2026-12-11, sixtieth, the entire branch | settling | 2 | 0 | 0 | 101,703 | 2 min |
+| 2026-12-11, the sixtieth round's fixes | Opus (developer) | 1 | 1 [1 Low-medium] | 1 [1 Low-medium] | 268,285 | 15 min |
+| 2026-12-11, BAK-107 and PLG-30, a first part | Opus (developer) | 1 | 1 [1 Low-medium] | 1 [1 Low-medium] | 316,164 | 5 min |
+| 2026-12-11, BAK-107, BAK-108 and PLG-30 | Opus (developer) | 1 | 0 | 0 | 345,787 | 4 min |
+| 2026-12-11, step 22, the two rules of the workflow | Opus (developer) | 1 | 0 | 0 | 130,979 | 5 min |
+| 2026-12-11, step 22, the clicks rule on its own | Opus (developer) | 1 | 0 | 0 | 136,635 | 6 min |
+| 2026-12-11, step 22, the code for an earlier version's .blend removed | Opus (developer) | 1 | 0 | 0 | 204,857 | 7 min |
+| 2026-12-11, step 22, the rule moved into AGENTS.md | Opus (developer) | 1 | 0 | 0 | 215,509 | 1 min |
+| 2026-12-11, step 23, Output Folder picked, not typed | Opus (developer) | 1 | 0 | 0 | 380,222 | 29 min |
+| 2026-12-11, step 23, Pack into .blend on the left | Opus (developer) | 1 | 0 | 0 | 429,423 | 7 min |
+| 2026-12-11, step 24, the release command | Opus (developer) | 1 | 0 | 0 | 223,276 | 15 min |
+| 2026-12-11, step 24, its tests refused | Opus (developer) | 1 | 0 | 0 | 226,834 | 1 min |
+| 2026-12-11, step 24, its tests run | Opus (developer) | 1 | 0 | 0 | 264,150 | 6 min |
+| 2026-12-11, sixty-first, steps 22 to 24 | Opus | 1 | 5 [5 Low] | 5 [5 Low] | 222,364 | 12 min |
+| 2026-12-11, the sixty-first round's fixes, TST-185 to TST-187 | Opus (developer) | 1 | 0 | 0 | 311,190 | 5 min |
+| 2026-12-11, the sixty-first round's fixes, TST-188, BAK-109, and step 23's folder button first | Opus (developer) | 1 | 0 | 0 | 468,732 | 5 min |
+| 2026-12-11, step 25, a line and three boxes | Opus (developer) | 1 | 0 | 0 | 270,011 | 22 min |
+| 2026-12-11, sixty-second, step 25 | Opus | 1 | 1 [1 Low] | 1 [1 Low] | 142,473 | 6 min |
+| 2026-12-11, step 26, a window check ends with a direct exit | Opus (developer) | 1 | 0 | 0 | 223,567 | 1 min |
+| 2026-12-11, sixty-third, step 26 | Opus | 1 | 2 [2 Low] | 2 [2 Low] | 95,506 | 6 min |
+| **Total** | all | **305** | **464 [1 High, 2 Medium, 41 Low-medium, 420 Low]** | **464 [1 High, 2 Medium, 41 Low-medium, 420 Low]** | **58,837,372** | **2,152 min** |
 
 ## Review log
 
@@ -1195,9 +1291,847 @@ The lead's own share isn't in the figures. A cleanup empties the table (the `cle
   file; the loop alike across AGENTS.md, the agents, the skills and the templates; REVIEW.md's header, status table,
   Last used and table by model; `run_tests.py`, `tests/test_hangs.py` and `tests/test_run_tests.py`; the port of
   `substance-designer-mcp`'s commit 0c68ca1, word for word.
+### 2026-12-07: the analyst's `curl` and the plugin's shell, thirty-sixth round, Sonnet
+
+- **Scope:** `git diff f1b77eb 0472375 -- . ':(exclude)PLAN.md'`: the analyst reads the web with `curl`, and the
+  plugin KVE Automation's shell in `plugin/`, with its searchable dropdown of jobs and a group of two fake jobs.
+- **How:** two reviewers on Sonnet: the plugin, `mypy.ini` and `ruff.toml`; the agents' files, the tooling tests and
+  this record. Their briefs quoted the two steps as the user approved them, and the user's later words. No reviewer
+  ran a test. The lead settled every suspicion by reading, PLG-1 and PLG-2 in Blender 5.3.0's own `bl_pkg` sources.
+  - Not worth a fix: a plugin whose `register` raises halfway leaves its first classes registered, as every add-on
+    does (AGENTS.md, Keep it simple).
+  - Notes: `del PluginTestCase`'s comment says the class would run as a test, though it has no test of its own; whether
+    the chosen job outlives `read_factory_settings` between tests is unmeasured, and today's order of the tests hides
+    it.
+  - Unspecified, for the user (step 8): how much of a large `curl` output the analyst caps, and what it does when the
+    cap hides what it needs, though Claude Code saves an output past 10,000 characters to a file the analyst reads.
+- **Not verified:** none.
+- **Resolutions assessed:** none in scope.
+- **Findings:** 7: 1 High, 1 Low-medium and 5 Low: PLG-1 to PLG-7. Above Low, so the round doesn't look converged
+  (step 7).
+- **Decided by the lead:**
+  - PLG-1 is High, as the reviewer rated it: the user's checkout is at risk, and the user had just set the repository
+    up. Blender's own remedy is the repository's Source set to System, which the lead asked the user to set at once;
+  - the rules for the Blender scripts don't cover `plugin/` until the plugin's rules are written (the plan's step on
+    the rules and docs), and the MIT notice goes into the zip with the build script.
+- **Checked and found fine:** the reload path read in Blender 5.3.0 (`load_scripts` unregisters, `reset_all` reloads,
+  `enable` registers), with no double registration; `register` and `unregister` the reverse of each other; the
+  dropdown's rows and submenus traced; the manifest against Blender's validators; `mypy.ini` and `ruff.toml`; the
+  analyst's `curl`, said once, with nothing contradicting it, and its test; the table by model's sums.
+### 2026-12-07: the thirty-sixth round's fixes, thirty-seventh round, Sonnet
+
+- **Scope:** `git diff 7d5c026 15b4952 -- . ':(exclude)PLAN.md'`: the fixes of PLG-1 to PLG-7.
+- **How:** two reviewers on Sonnet: the plugin, its tests and `ruff.toml`; README.md, `.gitignore`,
+  `tests/test_docs.py` and this record. No reviewer ran a test. The lead settled every suspicion by reading, PLG-11 in
+  Blender 5.3.0's `cli/blender_ext.py` and PLG-12 in its `bl_extension_ops.py`.
+  - Notes: the plan's step 2 says a job brings one line in the list of jobs, and it needs its import too, as PLG-4's
+    fix says. RUF012 is left out for the menus' `bl_options` too, which register as the operator's do, unmeasured.
+    PLG-1's, PLG-2's and PLG-5's resolutions lacked their **Cause** or **Also covered**: the lead added them from the
+    developer's report.
+  - Unspecified, for the user (step 8): how to try the zip while the plugin's dev repository stays System. README.md
+    doesn't say to disable the dev extension and install the zip in another repository. The lead recommends that the
+    build script's step document it.
+- **Not verified:** none. PLG-12's Uninstall Marked is unmeasured, but its fix narrows the sentence to what was
+  measured, which holds either way.
+- **Resolutions assessed:** PLG-1 to PLG-7 hold, but for PLG-3's claim of a mutation its test catches (PLG-8), the
+  zip test's expected list (PLG-9), PLG-2's comment (PLG-11), PLG-1's README sentence (PLG-12) and its test's name
+  (PLG-13).
+- **Findings:** 6 Low: PLG-8 to PLG-13, each generation 2. Only Lows, so the round looks converged (step 7): the
+  developer fixes them in one batch, with no new round. The longest chain still growing: generation 2.
+- **Decided by the lead:** PLG-11 and PLG-12 are trivial, a comment and a sentence, so the lead fixed them. PLG-13's
+  fix is a rename, not a Blender test of what Uninstall does (AGENTS.md, Keep it simple).
+- **Checked and found fine:** the tests' cleanups, after `load_instead` too; the dropdown's draw order; the tests'
+  independence of their order; `Layout` against the keywords the plugin passes; README.md's steps and command against
+  Blender 5.3.0's code (the Repositories popover, the + menu, the Advanced panel's Source, `repo-add`'s arguments,
+  `uninstall_packages` and `.blender_ext/`, `extension_repos_files_clear`, Reload Scripts); this record's counts and
+  sums.
+
+### 2026-12-07: Collection Bake moved into the plugin, thirty-eighth round, Sonnet
+
+- **Scope:** `git diff 2bba54d 031bfb7 -- . ':(exclude)PLAN.md'`: step 3's first part. Collection Bake is a job of the
+  plugin, in modules, with shared modules, its settings properties on the Scene and its bake an operator, and the rules
+  and docs follow the move. The commits from 3f52bab to 2bba54d hold only the plans' and ROADMAP.md's records of the
+  user's words, and weren't reviewed.
+- **How:** three reviewers on Sonnet: the job's code; its tests and the tooling; the docs, rules and records. Their
+  briefs quoted steps 3 and 5 as the user approved them, and the user's later words. Before the round, the lead compared
+  the old script's 108 functions and classes with the new modules by their syntax trees: 94 were the same once each read
+  of a setting was renamed, and the code's reviewer compared the 14 others. No reviewer ran a test. A runner probed one
+  suspicion in Blender 5.3.0 with a window, and an analyst read Blender 5.3.0's source for another.
+  - Settled as wrong: the Bake button, pressed in the 3D viewport's sidebar, would have its operators filter the objects
+    by the viewport's Local View or Local Collections, where the Text Editor's run didn't. Measured in five cases, the
+    default viewport, Local View of the three meshes and of one, Local Collections on, and no area: each merged the
+    three meshes into the same result.
+  - Settled as no finding: the job's README says Edit > Undo removes the whole bake at once, and no test checks it. The
+    developer measured it in a window on 2026-12-07, and without a window Undo can't run, so it is a person's check,
+    which the lead asks the user.
+  - Notes: each of the job's tests now registers the plugin in its setUp; the tests find the result as the active
+    object, which the bake sets only when the result is visible. Two reviewers each wrote a file into the lead's
+    scratchpad, a diff and a copy of the old script, against their rules: the lead deleted both.
+  - Unspecified, for the user (step 8): whether Repeat Last may run a whole bake again, as the Bake operator has
+    `REGISTER`; and the plugin's shell, `plugin/kve_automation/__init__.py` and `jobs/__init__.py`, which
+    `blender-scripts.md`'s `paths:` leave out. The lead proposes to bring the shell under the rule in the rules step.
+- **Not verified:** none.
+- **Resolutions assessed:** none in scope. The move undid TST-103's narrowed key: TST-142.
+- **Findings:** 11, 1 Low-medium and 10 Low: BAK-18 to BAK-21, PLG-14, TST-142 to TST-146 and AGT-127. Above Low, so the
+  round doesn't look converged (step 7). The developer fixes them, and the next round reviews the fixes with the step's
+  second part. The longest chain still growing: TST-142, after TST-103.
+- **Decided by the lead:** TST-144, TST-145, TST-146 and AGT-127 are trivial, a sentence or a path each, so the lead
+  fixed them. BAK-21 is fixed with the step's second part, which rewrites the job's README for the panel. The next round
+  reviews the fixes and the second part together, both being step 3's.
+- **Checked and found fine:** the 31 settings' defaults, types, choices and labels against the old script; `load` and
+  every read of a setting; the operator's `poll`, `execute` and its clean-up after a stop; registration, unregistration
+  and Reload Scripts' purge, the lazily imported modules included; no import cycle; `shared/` generic, used by the job,
+  importing only `bpy`, numpy and the standard library; `SETTINGS` setting every property; each moved test against its
+  old form; `run_tests.py`'s discovery and `sys.path`; the rules' changes against step 5; the two READMEs against the
+  code; this record's IDs paragraph and its table by model.
+
+### 2026-12-07: step 3's second part and round 38's fixes, thirty-ninth round, Sonnet
+
+- **Scope:** `git diff 031bfb7 06086b0 -- . ':(exclude)PLAN.md'`: the job's body in the panel, its sections, dropdowns,
+  lists to tick and tables, the Bake button that names its collection, and the fixes of round 38's findings.
+- **How:** three reviewers on Sonnet: the code; the tests and the tooling; the docs and the records. Their briefs quoted
+  step 3 as the user approved it, and the user's later words. No reviewer ran a test. A runner probed two suspicions in
+  Blender 5.3.0 without a window.
+  - Settled as wrong: the panel's real layout calls, and the lists that start closed, unmeasured but for a recording
+    layout. The developer's pictures of the panel, from a Blender with a window, show the five sections open, the two
+    lists closed, and the panel drawn whole.
+  - Dropped by the user's decision: RUF012 left out for all of `plugin/`, tests and examples included, as the user chose
+    on 2026-12-07.
+  - Not worth a fix: a result's original renamed after the bake is already a stop of the script's; BAK-26 only makes the
+    button say so.
+  - Notes: TST-142 and TST-144 are regressions of TST-103's and TST-109's fixes by the move, not follow-ups, which round
+    38's "longest chain" meant. BAK-21's resolution cites the pictures of the second part, which live outside the
+    repository; its tests are named in BAK-22. A reviewer's search printed a few lines of PLAN.md, which it didn't open.
+    The user reported an error of the plugin in their own Blender, which restarted before anything could be read: the
+    lead asked them for its text.
+  - Unspecified, for the user (step 8): whether the map's cell of Texture Names and Bit Depth per Map is a dropdown of
+    the maps rather than a field to type in; whether the tables have column headers and the numbers limits; whether the
+    tables' operator goes to `shared/` before a second job needs it.
+- **Not verified:** none.
+- **Resolutions assessed:** BAK-18, BAK-19, BAK-20, PLG-14, TST-142, TST-145, TST-146 and AGT-127 hold. BAK-21, TST-143
+  and TST-144 hold but for BAK-22, TST-147 and TST-148.
+- **Findings:** 9, 1 Low-medium and 8 Low: BAK-22 to BAK-28, TST-147 and TST-148. BAK-24, two maps given one file name,
+  is the old script's, outside the diff, and the panel's tables make it easy to reach. Above Low, so the round doesn't
+  look converged (step 7). The longest chain still growing: generation 2.
+- **Decided by the lead:** BAK-24 is fixed in the branch, a stop before the bake, as the tables invite it and the bake
+  otherwise behaves as the script did. TST-148 is trivial, a sentence, so the lead fixed it.
+- **Decided by the developer in step 3's second part,** listed here for the user: the Bake button at the top, under the
+  dropdown, larger, with an icon, naming the original when a result is picked; the reason under it with an info icon;
+  the section titles in Title Case, all open at first; Always Bake and Never Bake each a section that starts closed, its
+  title naming the ticked maps; the maps to tick a fixed list of the Principled BSDF's inputs in Blender 5.3, which a
+  test compares with the node; a table's row as fields with an X, and an Add button that takes the first map the table
+  lacks; Bake Padding in pixels greyed out while Auto is on; the tables' operator without `REGISTER`.
+- **Checked and found fine:** the panel writes no data while it draws; the section names are unique; the table
+  operator's actions on a table whose rows live in code; registration and unregistration of the new classes; the bake's
+  behaviour unchanged by the panel; the Bake button's poll and its reason; the recording layout against Blender's
+  `UILayout`; the panel's tests against mutations of the panel; REVIEW.md's counts and sums.
+
+### 2026-12-07: round 39's fixes, fortieth round, Sonnet
+
+- **Scope:** `git diff 06086b0 3214e11 -- . ':(exclude)PLAN.md'`: the fixes of BAK-22 to BAK-28 and TST-147, and the
+  lead's of TST-148.
+- **How:** two reviewers on Sonnet: the code and the tests; the docs and the records. No reviewer ran a test. The lead
+  settled every suspicion by reading. The clipped reason, BAK-32, rests on the clipping this repository measured for the
+  dropdown's label (`plugin/kve_automation/__init__.py`).
+  - Dropped as low value (DECISIONS.md, Low-value findings about the tests and docs are not raised):
+    `tests/test_docs.py:137-138` citing Adding a script for what a script's folder is, which no one acts on; BAK-22's
+    test naming its nine buttons by hand, generation 3 and only a test's.
+  - Notes: BAK-23 follows BAK-21, generation 2, as its README half came with BAK-21's fix; its title lacks the mark, and
+    a note under it says so. The reasons under the Bake button are drawn untranslated, which changes nothing, as they
+    are sentences. The tests' `TODAY` keeps the move's word, which no one reads as a date.
+  - Unspecified, for the user (step 8): whether the check of the endings ignores capitals on every system, as it does
+    for the Mac's disk; whether it takes all 31 maps, as the developer decided in BAK-24, or only those the bake writes.
+- **Not verified:** none.
+- **Resolutions assessed:** BAK-24 to BAK-28, BAK-22, TST-147 and TST-148 hold, but for the follow-ups BAK-29 to BAK-34
+  and TST-149.
+- **Findings:** 8 Low: BAK-29 to BAK-34, PLG-15 and TST-149. Only Lows, so the round looks converged (step 7): the
+  developer fixes them in one batch, with no new round, and step 3's reviews are then done. The longest chain still
+  growing: generation 3, BAK-29 and TST-149.
+- **Decided by the lead:** BAK-33, BAK-34 and TST-149 are trivial, a sentence each, so the lead fixed them. PLG-15,
+  outside the diff, joins the batch, as its test costs a line.
+- **Decided by the developer in round 39's fixes,** listed here for the user: the Bake button is disabled whenever a
+  bake would only stop, which goes beyond "enabled only when a collection is picked"; the check of the endings takes all
+  31 maps and ignores capitals.
+- **Checked and found fine:** `source_of` against the old `find_source`, case by case, its messages unchanged; the check
+  of the endings before any lookup, over the names the bake writes; the 31 default endings distinct; the tooltips' text
+  and its test; `fill_defaults` for one table; `translate` off for data only; the types and their guards; the README's
+  claims against the code; this record's counts, sums and "Questioned by" lines.
+
+### 2026-12-07: the report in the panel, forty-first round, Sonnet
+
+- **Scope:** `git diff 4f2680e a5cda30 -- . ':(exclude)PLAN.md'`: step 4, the report of a bake in the panel, kept on the
+  window manager, with what every job's report needs in `plugin/kve_automation/shared/report.py`.
+- **How:** two reviewers on Sonnet: the code; the tests and the docs. Their briefs quoted step 4 as the user approved
+  it, ROADMAP.md's decisions on the report, and the user's later words. No reviewer ran a test. A runner probed one
+  suspicion in Blender 5.3.0 without a window.
+  - Notes: PLG-14's resolution names the manifest's test as it was, renamed since for the clipboard; records aren't
+    rewritten. The Copy operator raises on a report's name it doesn't know, which only a script could give, as its
+    button always names the report. A bake that crashes leaves no report, and Blender shows the error. How a list of one
+    warning draws wasn't pictured.
+  - Unspecified, for the user (step 8): whether the report may outlive an Undo of its bake, which it does, as the window
+    manager isn't undone, and the step says it lasts until the next bake; whether the stop's popup needs a repeatable
+    test, as only the pictures in a window show it.
+- **Not verified:** none.
+- **Resolutions assessed:** none in scope. PLG-17 follows BAK-25's fix, whose pattern it missed.
+- **Findings:** 6 Low: BAK-35 to BAK-38, PLG-16 and PLG-17. Only Lows, so the round looks converged (step 7): the
+  developer fixes them in one batch, with no new round, and step 4's reviews are then done.
+- **Decided by the lead:** BAK-38 is trivial, two sentences, so the lead fixed it, without a handler that clears the
+  report on a file's load: the step says the report lasts until the next bake.
+- **Decided by the developer in step 4,** listed here for the user: the result line "Done: <result>, no warnings", "1
+  warning" or "N warnings", or "Stopped: <reason>" with the reason alone; a check mark or a cross as its icon; the
+  status bar's line as information, or as a warning after a stop; Copy's text the result line, the details, then the
+  warnings; a bake clears the report as it starts; under the Bake button, the result line, the list of up to five rows,
+  the selected warning's text, Details closed, then Copy Report; no box around the report, as a box costs a sidebar's
+  line 3 or 4 characters; wrapped text as a paragraph in an aligned column, the Bake button's reason included.
+- **Checked and found fine:** the registration order of the report's classes and property; the warnings' list, its rows
+  labels that can't be renamed, its index under filter and sort; the panel's `draw` writing only what Blender itself
+  adds on reading; the Details section's name unique per job; each job's report kept apart; every line of the old Text
+  Editor report reaching the panel and Copy; `tell`'s return and status line; the manifest's `clipboard` and its reason;
+  the recording layout's `template_list` and `draw_item` against Blender's; the new tests against what they guard; the
+  README's other claims; this record's table by model.
+
+### 2026-12-07: the rules and docs of a plugin, forty-second round, Sonnet
+
+- **Scope:** `git diff 0562869 4d546bd -- . ':(exclude)PLAN.md'`: step 5, the rules, the skills, the agents' files,
+  AGENTS.md and README.md rewritten for the plugin and its jobs, with their pin tests.
+- **How:** two reviewers on Sonnet, each told to read its own file from disk, which the commit changed: the
+  instructions; README.md and the tests. Their briefs quoted step 5 as the user approved it, and the user's words on
+  shared modules. No reviewer ran a test. The lead settled every suspicion by reading.
+  - Notes: the fake jobs have no README, and the zip holds them until they go before the merge; a job's test helper
+    isn't in ruff's `known-first-party`, which `ruff check --fix` sorts without failing.
+  - Unspecified, for the user (step 8): `blender-tests.md` now asks every job's tests to go through the plugin and its
+    button's operator, as step 3 asked of Collection Bake's; and `docs.md` has no row for what the plugin itself does
+    for a person, its tab, dropdown and report, which README.md's opening carries.
+- **Not verified:** none.
+- **Resolutions assessed:** none in scope.
+- **Findings:** 5 Low: AGT-128 to AGT-130, TST-150 and TST-151. Only Lows, so the round looks converged (step 7): the
+  developer fixes them in one batch, with no new round, and step 5's reviews are then done.
+- **Decided by the developer in step 5,** listed here for the user: the rule files keep their names, only their titles
+  change; README.md's table keeps its Blender column; "script" stays where it is still generic.
+- **Checked and found fine:** the rules' `paths:` against the files they are for, and `run_tests.py`'s against
+  `blender-tests.md`'s; every ask of the old rule kept or followed; the sentences against the code they describe;
+  README.md's Installing the plugin against Blender 5.3.0's own code; Adding a job's steps against the `Job` Protocol,
+  `JOBS`, `run_tests.py` and `mypy.ini`; the mypy probe of a setting's typing; the suite's count, 137; AGENTS.md within
+  its budget; REVIEW.md's IDs paragraph and table by model.
+
+### 2026-12-08: the build script, forty-third round, Sonnet
+
+- **Scope:** `git diff 134ea6f a1197b8 -- . ':(exclude)PLAN.md'`, as far as step 6 goes: `scripts/build_plugin.py`, its
+  tests, the zip's tests, README.md's Installing the plugin and Building the zip, and the rule that the upload waits for
+  the user's word. The commit's greying of Bit Depth for Targa wasn't reviewed: step 7, which the user asked for since,
+  removes Targa, and its review takes the panel.
+- **How:** one reviewer on Sonnet, told to read its file and AGENTS.md from disk, and never to run `gh`, a push, a tag
+  or the script. No reviewer ran a test. The lead settled every suspicion by reading, TST-152 in `gh`'s manual, which
+  says a release created with a file is a draft, its upload and its publishing separate requests.
+  - Not worth a fix (AGENTS.md, Keep it simple): the guard before the upload asks git which files changed, and a file
+    that a person's own git-ignore hides could reach the zip; TST-153 narrows the docstring's claim instead. Asking
+    GitHub, not the local branches, whether the commit is pushed.
+  - Notes: the release doesn't exist before the first upload, which waits for the user's word. With immutable releases
+    turned on in GitHub, the upload would stop at the delete, saying so.
+  - Unspecified, for the user (step 8): what the upload does when `gh release view` fails for another reason than a
+    missing release, such as the network; it goes on as for a first upload, whose creation then fails.
+- **Not verified:** none.
+- **Resolutions assessed:** none in scope.
+- **Findings:** 3 Low: TST-152 to TST-154. Only Lows, so the round looks converged (step 7): the developer fixes them in
+  one batch, with no new round, and step 6's reviews are then done.
+- **Decided by the developer in step 6,** listed here for the user: the upload deletes the release `latest` and its tag,
+  then makes both again at the commit built; it refuses before anything on GitHub changes when `plugin/` or LICENSE has
+  a change not committed, or the commit isn't pushed; the build deletes the older zips in `dist/`; LICENSE is added to
+  Blender's zip after the build, as Blender's build can't reach outside the plugin's folder; the script runs on a Mac,
+  finding Blender in /Applications; the Targa line reads "Targa files are always 8 bit.".
+- **Checked and found fine:** `gh` and `git` run as lists, never through a shell, and no test reaches the real `gh`; the
+  order of view, delete and create, and the guards before them; `validate` before any zip is made; the zip's contents
+  and LICENSE; the newest Blender found as the `blender-check` skill finds it; README.md's steps against Blender 5.3.0's
+  install; the upload's rule in AGENTS.md and the `delegate` skill, pinned; AGENTS.md within its budget.
+
+### 2026-12-08: file formats by kind of map, forty-fourth round, Sonnet
+
+- **Scope:** `git diff a67d20d 71dc708 -- . ':(exclude)PLAN.md'`: step 7, each kind of map with its format, PNG by
+  default, colour PNG or JPEG, Targa and TIFF gone.
+- **How:** two reviewers on Sonnet, each told to read its file and AGENTS.md from disk: the code; the tests and the
+  docs. Their briefs quoted step 7 with the user's words. No reviewer ran a test. A runner probed one suspicion in
+  Blender 5.3.0 without a window.
+  - Settled as wrong: with Pack into .blend on, the packed copy of a colour map is the very JPEG on disk, at its quality
+    (measured, BAK-43's probe).
+  - Notes: a greyed colour row of Bit Depth per Map draws the colour maps' Bit Depth, so a test of each setting drawn
+    once would count it twice with such a row; none has one. The settings `file_format` and `bit_depth` are gone, and a
+    .blend saved with them bakes at the kinds' defaults, as the plugin hasn't been released.
+  - Unspecified, for the user (step 8): the first Add of Bit Depth per Map, Q9 already asked; whether the JPEG warning
+    reads the bake's padding, as the user approved, or the UV gap between islands.
+- **Not verified:** none.
+- **Resolutions assessed:** BAK-39 holds.
+- **Findings:** 8 Low: BAK-40 to BAK-46 and PLG-18. Only Lows, so the round looks converged (step 7): the developer
+  fixes them in one batch, with no new round, and step 7's reviews are then done.
+- **Decided by the developer in step 7,** listed here for the user: PNG's compression is no setting, as `Image.save`
+  takes none and `save_render` applies the view transform; the labels Colour Maps, Data Maps, Normal Maps, Bit Depth
+  under each and JPEG Quality, as the sidebar cuts "Colour Bit Depth"; the formats of data and normal maps, one value
+  each, shown disabled; a disabled option can't change, where Bake Padding under Auto is greyed but editable; JPEG
+  Quality shown disabled at 90 while colour maps are PNG; a colour row of Bit Depth per Map keeping its value for when
+  colour maps are PNG again; the JPEG warning's two wordings; If Result Exists checking each map's own extension.
+- **Checked and found fine:** one function decides a map's format, for the save, the checks, the warning, Add and the
+  panel; `bit_depth`'s order, JPEG's 8 first, then a row, then the kind's; the kinds against Blender's sockets, pinned;
+  the files a bake writes and finds, and Stop never overwriting another format's file; the reset on a real change;
+  `enabled` and `active` in the panel; `saved_as` against the PNG and JPEG formats; the new tests reading the files and
+  failing without what they guard; Targa and TIFF gone from every file; this record's counts.
+
+### 2026-12-08: pictures in the READMEs, forty-fifth round, Sonnet
+
+- **Scope:** `git diff 979e68a e8befa5 -- . ':(exclude)PLAN.md'`: step 8, README.md's and Collection Bake's pictures,
+  kept out of the zip, and their docs test.
+- **How:** one reviewer on Sonnet, told to read its file and AGENTS.md from disk; it looked at each picture. No reviewer
+  ran a test. The lead settled every suspicion by reading.
+  - Settled as wrong: the README's "one of the 3 textures the bake saved, with Roughness and Metallic" shows in no
+    picture and can't be checked again: the developer's report of the bake lists the three it saved, BaseColor, Metallic
+    and Roughness.
+  - Notes: the pictures hold no text chunk, and nothing of the user's; two phrases of the skill's new facts are loose,
+    "no taller than the screen" where 961 px of 1080 was measured.
+  - Unspecified, for the user (step 8): retaking the pictures when the panel changes, which no rule asks, and the scene
+    of the before and after, built by a script outside the repository; the developer proposed a ROADMAP.md item for a
+    script that retakes them.
+- **Not verified:** none.
+- **Resolutions assessed:** none in scope.
+- **Findings:** 2 Low: PLG-19 and TST-155. Only Lows, so the round looks converged (step 7); the lead fixed both, and
+  step 8's reviews are done.
+- **Decided by the lead:** PLG-19 and TST-155 are trivial, a line of a test's list and a test's name, so the lead fixed
+  them.
+- **Decided by the developer in step 8,** listed here for the user: README.md's picture shows the dropdown closed, as
+  open it lists the fake jobs; the sidebar 340 px wide, as 280 cuts two labels; Textures open in the panel's picture,
+  the other sections closed, as the whole panel is taller than a window; a hat with a Layer Weight sheen, so the report
+  shows a warning; every setting at its default; each README's pictures in a `pictures` folder beside it, which the
+  manifest leaves out of the zip; every job's README holding a picture.
+- **Checked and found fine:** each picture against its README's sentences and alt text, the counts included; the
+  settings shown against their defaults; nothing private in the pictures; the pictures out of the zip; the docs test
+  failing without the pictures; Adding a job's new step against its test; this record's table by model.
+
+### 2026-12-08: the entire branch `plugin`, forty-sixth round, Opus
+
+- **Scope:** `git diff main...plugin -- . ':(exclude)PLAN.md' ':(exclude)REVIEW.md'` at 2eeffa6: the plugin KVE
+  Automation and its first job, Collection Bake, with its tests, the tooling, the build script, the docs and the
+  instructions, 72 files.
+- **How:** five reviewers on Opus, the lead passing `model: opus`, each told to read its file and AGENTS.md from disk:
+  the plugin's shell and shared modules; Collection Bake's code; its tests; the tooling and the build; the docs and the
+  instructions. Their briefs pointed to a copy of the plan's steps, as the user approved them with their later words. No
+  reviewer ran a test. A runner probed one suspicion in Blender 5.3.0 without a window; the lead settled the others by
+  reading, TST-156 in GitHub's documentation of a release's `target_commitish`, unused when the tag exists.
+  - Notes: a reviewer's search printed a few lines of PLAN.md, which it didn't open. The recording layout applies
+    `active` and `enabled` when a row is drawn, as the panel always sets them first. When the fake jobs go, the tests of
+    the dropdown that use their group need groups of their own. Old "scripts" wording stays in ROADMAP.md's header. JPEG
+    Quality's comment says "0 to 9" where 1 to 9 was measured.
+  - Not worth a fix (AGENTS.md, Keep it simple): the settings kept in 32 bits give a padding 1 px smaller at a texture
+    size that isn't a power of two; two rows of a table for one map, the last of which wins, as in the old script.
+  - Unspecified, for the user (step 8): whether the upload may publish any pushed commit, a branch's included, or only
+    `main`'s; and the fake jobs, which the user is asked about now, as TST-160's fix waits for them.
+- **Not verified:** none.
+- **Resolutions assessed:** every finding of the branch, PLG-1 to PLG-19, BAK-18 to BAK-47, TST-142 to TST-155 and
+  AGT-127 to AGT-130: all hold, but for the follow-ups below.
+- **Findings:** 18, 2 Low-medium and 16 Low: BAK-48 to BAK-53, PLG-20, TST-156 to TST-165 and AGT-131. Above Low, so the
+  round doesn't look converged (step 7): the developer fixes them, an Opus round reviews the fixes, then an Opus round
+  the entire branch again. The longest chain still growing: generation 2.
+- **Decided by the lead:** BAK-53, TST-157, TST-162 to TST-165 and AGT-131 touch docs alone, so the lead fixed them;
+  TST-157 writes in ROADMAP.md's item 7 the user's choice of PNG or EXR for the height map, which only PLAN.md held.
+- **Checked and found fine:** registration, Reload Scripts and the dropdown; the report and its Copy; every setting from
+  its property to its reads; the formats, bit depths and files of a bake; the bake's clean-up; the bake against the old
+  script outside what the steps changed; each moved test against `main`'s; `saved_as`; `run_tests.py`; the build
+  script's guards and the order of its `gh` calls; `ruff.toml` and `mypy.ini`; every pin test; the READMEs against the
+  code and the pictures; the rules' `paths:`; DECISIONS.md unchanged.
+
+### 2026-12-08: the forty-sixth round's fixes, forty-seventh round, Opus
+
+- **Scope:** `git diff 4c93202 69a0816 -- . ':(exclude)PLAN.md'`: the fixes of BAK-48 to BAK-52, PLG-20, TST-156,
+  TST-158 to TST-161, and the fake jobs gone, at the user's word, with the tests that simulate jobs in groups.
+- **How:** two reviewers on Opus, the lead passing `model: opus`, each told to read its file and AGENTS.md from disk:
+  the plugin's part, `-- plugin`; the build script's, the tooling's and the docs' part. No reviewer ran a test, `gh`, a
+  push or a tag. The lead settled the four suspicions by reading.
+  - Notes: TST-158's stop test doesn't check that `gh api` didn't run, a note under TST-158 at generation 3. The
+    reviewer of the tooling had no web tool, and read `gh`'s installed manuals instead; the script stops, never
+    publishes wrongly, if GitHub's or `gh`'s words differ from what it reads.
+  - Not worth a fix (AGENTS.md, Keep it simple): from memory of `gh`'s source, not verified, `gh release delete
+    --cleanup-tag` on a draft left by a failed `create` may fail on a tag the draft never made, and the message then
+    says a tag may be left when none is (TST-152's code, older than this diff). It is rare, and the message says to look
+    at GitHub first.
+  - Unspecified, for the user (step 8): README.md's picture, `pictures/plugin.png`, shows Collection Bake's whole
+    panel; whether a change of that panel retakes it too, as `.claude/rules/docs.md` names only the job's README
+    pictures.
+- **Not verified:** none.
+- **Resolutions assessed:** BAK-48 to BAK-52, PLG-20, TST-156 and TST-158 to TST-161: all hold, but for the
+  follow-ups below.
+- **Findings:** 4 Low: BAK-54, PLG-21, TST-166 and AGT-132. The round looks converged (step 7): the developer fixes
+  them in one batch, then an Opus round reviews the entire branch, after step 9, which the user added. The longest
+  chain still growing: TST-166, generation 3.
+- **Checked and found fine:** the mutations of PLG-3, PLG-8 and PLG-15, which the tests of the dropdown still catch;
+  the search on every menu; the unregistering of the groups' submenus; the clean-up of the plugin's copies; no fake job
+  left in the repository; `SettingRow` and `rows_of` against the five settings that hold rows; BAK-48's bakes telling
+  each pair of kinds apart; the popup's icon type; the old script's settings against the new; the fake `gh` never
+  reaching the real one; the order of the `gh` calls against `gh`'s manuals; the new rule on the pictures, said in one
+  doc and pinned; this record's counts and sums.
+
+### 2026-12-08: step 9, normal maps in both conventions and the tables' menus, forty-eighth round, Sonnet
+
+- **Scope:** `git diff a10f852 9cdd04a -- . ':(exclude)PLAN.md'`: step 9, the normal maps saved as `_GL` and `_DX`,
+  Normal Format gone, the Add menus and the rows' map dropdowns, Bit Depth per Map for data maps only, with the job's
+  README, its pictures, the root picture, the `blender-check` skill's count and ROADMAP.md's item 7.
+- **How:** three reviewers on Sonnet, each told to read its file and AGENTS.md from disk: the bake's part; the settings
+  and the panel; the tests and the docs. Their briefs pointed to a copy of the step as the user approved it, with the
+  user's later words. No reviewer ran a test. A runner probed BAK-60 in Blender 5.3.0 without a window. An analyst read
+  BAK-57's path in Blender 5.3.1's source, the `blender-v5.3-release` branch. The lead settled the others by reading.
+  - Notes: the Files tests leave the images they load in the file, which each test's empty file clears. The test of
+    Stop and a `_DX` file of another .blend bakes no normal map, and passes as Stop checks every map's files. The `_GL`
+    and `_DX` tests are symmetric, and `test_normal_map_on_a_mirrored_mesh` tells OpenGL's apart through the material.
+  - Not worth a fix (AGENTS.md, Keep it simple): `file_endings` typed `list[str]`, where a tuple of one or two would
+    need its readers restructured, for no defect; the memory of two float images at 16 bit for a large texture; a torn
+    pair of files if a rename fails between `_GL` and `_DX`, the old logic.
+  - Unspecified, for the user (step 8): a bake with Replace over a result made before step 9 leaves
+    `Hero_baked_Normal.png`, as the README says of a file in another format but not of one under another name.
+- **Not verified:** none.
+- **Resolutions assessed:** none in scope.
+- **Findings:** 12, 3 Low-medium and 9 Low: BAK-55 to BAK-64, PLG-22 and TST-167. Above Low, so the round doesn't look
+  converged (step 7): the developer fixes them, a Sonnet round reviews the fixes. The longest chain still growing:
+  TST-167, generation 2.
+- **Decided by the lead:** the stop for a Bit Depth per Map row of a colour or normal map stays, though round 44 let
+  the removed settings go without one, as the plugin isn't released: such a row is still in the table and would change
+  a bake silently, and `.claude/rules/blender-scripts.md` says nothing goes wrong silently.
+- **Checked and found fine:** the DirectX map's inversion at 8 and 16 bit, its life through the save, the crash, Stop
+  and a kept copy's Replace; OpenGL alone baked and linked; Coat Normal; the file names' collision check; the dynamic
+  enums' strings kept alive, the rows' names in step with their dropdowns, and the untranslated maps; the menus'
+  registration; the stop for old rows; no Normal Format left; each new test failing without its change, by reading;
+  the README against the code and the pictures; the pictures, closed dropdown and nothing private; the skill's count.
+
+### 2026-12-08: the forty-eighth round's fixes, forty-ninth round, Sonnet
+
+- **Scope:** `git diff a2383e9 0edb315 -- . ':(exclude)PLAN.md'`: the fixes of BAK-55 to BAK-65, PLG-22 and TST-167.
+- **How:** two reviewers on Sonnet, each told to read its file and AGENTS.md from disk: the fixes' code; their tests and
+  docs. No reviewer ran a test. An analyst read Blender 5.3's source, the `blender-v5.3-release` branch, for two
+  suspicions; the lead settled the others by reading.
+  - Notes: BAK-56's crash test fails without its fix only when the set of images visits `_GL` first, a note under
+    BAK-56. `test_coat_normal_is_saved_twice_too` also checks two tooltips, which its name doesn't say.
+  - Settled as wrong: BAK-59's tooltip unshown in Blender. `Layout::menu` passes the menu type's description, a Python
+    menu's `bl_description`, as its button's tip (`interface_layout.cc`), which the tooltip shows.
+  - Not worth a fix (AGENTS.md, Keep it simple): a Reset to Default when Base Color is free makes the row Base Color,
+    as picking it would; `used` counts any node tree, where its docstring says a material; an image the user swapped
+    out of the result's material stays an orphan until the file is saved; an Add from a script that skips the menu
+    can make a second row of a map.
+- **Not verified:** none.
+- **Resolutions assessed:** BAK-55 to BAK-65, PLG-22 and TST-167: all hold, but for the follow-ups below.
+- **Findings:** 2 Low: BAK-66 and BAK-67. The round looks converged (step 7): the developer fixes them in one batch,
+  then an Opus round reviews the entire branch. The longest chain still growing: generation 2.
+- **Checked and found fine:** `delete_result` for a kept copy on `_GL` or `_DX`, a node on `_DX` beside `_GL`, a
+  material in two slots, a material another object shares, an image of a material outside the result; every writer of
+  a row's map; the disabled Add; the descriptions said once, in `MAP_TABLE_TEXTS`; the README's bullet on a .blend
+  never saved against the measurement; each fix's test failing without it, by reading; this record's counts and sums.
+
+### 2026-12-08: the entire branch `plugin`, fiftieth round, Opus
+
+- **Scope:** `git diff main...plugin -- . ':(exclude)PLAN.md' ':(exclude)REVIEW.md'` at 9b67164: the plugin KVE
+  Automation and Collection Bake, with step 9's normal maps and menus, their tests, the tooling, the build script, the
+  docs and the instructions.
+- **How:** five reviewers on Opus, the lead passing `model: opus`, each told to read its file and AGENTS.md from disk:
+  the plugin's shell and shared modules; Collection Bake's code; its tests; the tooling and the build; the docs and the
+  instructions. Their briefs pointed to a copy of the steps as the user approved them, with their later words. No
+  reviewer ran a test. A runner probed BAK-69 in Blender 5.3.0 without a window, and TST-169 in a scratch git
+  repository; the lead settled the others by reading.
+  - Notes: the reviewer of the docs ran `sed`, which its file doesn't allow, once; it only read, and printed nothing.
+    Three tests check a tooltip or an ending their names don't say. `test_a_second_bake_starts_a_new_report` doesn't
+    check that either bake finished, as `main`'s didn't. BAK-63's narrowed comment, a note under it. The round-36 note on
+    the chosen job after `read_factory_settings` is settled by the tests' order. `files.py`'s docstring line of 152
+    characters, which ruff doesn't wrap.
+  - Not worth a fix (AGENTS.md, Keep it simple): a file hidden from `git status` by `--assume-unchanged`; AGENTS.md's list
+    of the tooling suite, which leaves out the build's tests, as its byte budget is tight.
+  - Unspecified, for the user (step 8): whether the build should refuse a Blender app with no version in its name, which
+    it takes as the oldest, as the `blender-check` skill's `sort -V` does; and, again, whether README.md's picture, which
+    shows Collection Bake's panel, is retaken with the job's (round 47).
+- **Not verified:** none.
+- **Resolutions assessed:** every finding since the forty-sixth round, PLG-20 to PLG-22, BAK-48 to BAK-67, TST-156 to
+  TST-167, AGT-131 and AGT-132: all hold, but for the follow-ups below.
+- **Findings:** 7 Low: BAK-68 to BAK-70, PLG-23, PLG-24, TST-168 and TST-169. The round looks converged (step 7): the
+  developer fixes them in one batch. Step 10, which the user added during the round, comes next, then its Sonnet
+  rounds and an Opus round of the entire branch. The longest chain still growing: generation 2.
+- **Decided by the lead:** PLG-24 and TST-168 touch docs alone, so the lead fixed them.
+- **Checked and found fine:** the shell, its Reload Scripts handling and the dropdown; the report and Copy; the
+  manifest; every setting from its property to its reads; the normal maps' life, names and packing; the bit depths and
+  formats; the bake against `main`'s script; each moved test against `main`'s, and every test the steps name; the build
+  and the upload's order of calls and guards; the configs; the READMEs against the code and the pictures; the rules'
+  pointers; DECISIONS.md unchanged; nothing outside the branch pointing into PLAN.md.
+
+### 2026-12-08: steps 10 to 12, fifty-first round, Sonnet
+
+- **Scope:** `git diff e06e062 14c3eb6 -- . ':(exclude)PLAN.md'`: step 10, Detail Boost's mesh picked from the
+  collection's meshes; step 11, Texture Size from a dropdown with UV Padding suggested by it; BAK-71's ranges; step 12,
+  the clipboard rule and DECISIONS.md's new wording; ROADMAP.md's items 8 and 9.
+- **How:** two reviewers on Sonnet, each told to read its file and AGENTS.md from disk: the code; the tests and the
+  docs. Their briefs pointed to a copy of the steps as the user approved them, with their later words. No reviewer ran
+  a test. A runner probed BAK-79 and a cutter outside the view layer in Blender 5.3.0 without a window; the lead
+  settled the others by reading.
+  - Notes: a stored value out of a new range, from a .blend saved before it, a note under BAK-71. The report's
+    "padding 25 px around each island" at 4096, against "24 px padding", the old rounding. The tests bake at 512 now,
+    four times the pixels.
+  - Settled as wrong: `hide_get()` on a Boolean cutter outside the view layer returns False and raises nothing, in the
+    panel and in the bake (measured). The README's sentence on a red row is true as written, "if no mesh has its name".
+  - Not worth a fix (AGENTS.md, Keep it simple): the mesh lists sorted case first; "Skipped because unticked" listing a
+    collection twice when two excluded parents hold it.
+  - Unspecified, for the user (step 8): whether the README names the stop for a Texture Size that the dropdown doesn't
+    offer, which its message explains.
+- **Not verified:** none.
+- **Resolutions assessed:** BAK-71: holds, but for the follow-up below.
+- **Findings:** 9 Low: BAK-72 to BAK-79 and TST-170. More than the round needs to look converged (step 7): the
+  developer fixes them, with the user's change of Detail Boost to the mesh object, and a Sonnet round reviews the fixes.
+  The longest chain still growing: generation 2.
+- **Decided by the lead:** TST-170 touches docs alone, so the lead fixed it.
+- **Checked and found fine:** the list against what the bake takes, through one `taken()`; `open_eyes` not changing it;
+  the field refusing a name not offered; the menus' registration; no patterns left; Texture Size's enum reading a size
+  saved as a number, its `set_transform`, and the stop for a size it doesn't offer; the ranges against the old
+  refusals; the padding by size, 16, 16, 16 and 24 px; each new test failing without what it guards; the 256 to 512
+  move, with no tolerance widened; the clipboard rule and DECISIONS.md's wording, and their pins; the pictures.
+
+### 2026-12-08: the fifty-first round's fixes and steps 13 to 15, fifty-second round, Sonnet
+
+- **Scope:** `git diff 6d99a5b 4db6eb0 -- . ':(exclude)PLAN.md'`: the fixes of BAK-72 to BAK-79, with Detail Boost
+  holding the mesh object; step 13, Texture Names empty; step 14, Suffix in File Names; step 15, the reset icons,
+  Reset All Settings and a deleted mesh's red row.
+- **How:** two reviewers on Sonnet, each told to read its file and AGENTS.md from disk: the code; the tests and the
+  docs. Their briefs pointed to a copy of the steps as the user approved them, with their later words. No reviewer ran
+  a test. An analyst read Blender 5.3's source, the `blender-v5.3-release` branch, for BAK-81; the lead settled the
+  others by reading, BAK-82 in Blender 5.3.0's installed `_bpy_types.py`.
+  - Notes: BAK-73's resolution names the deleted mesh's case under the wrong test, a note under it. Older resolved
+    entries, BAK-23, BAK-25 and BAK-71, name tests renamed or removed since; they are history. A boost of exactly 1
+    falls through to the maker's row, where the README says "a mesh without a row".
+  - Settled as wrong: a drop from the Outliner and a paste on a row's field reach the poll only through the list, which
+    starts from the first object, so the set is rebuilt first (`interface_dropboxes.cc`, `interface_handlers.cc`).
+  - Not worth a fix (AGENTS.md, Keep it simple): the setting names typed `str`, where a `Literal` of 37 names would add
+    little the tests don't check; Blender's own fuzzy match, which can put a look-alike name in place of a refused drop.
+- **Not verified:** none.
+- **Resolutions assessed:** BAK-72 to BAK-79: all hold, but for the follow-ups below.
+- **Findings:** 10 Low: BAK-80 to BAK-88 and PLG-25. More than the round needs to look converged (step 7): the
+  developer fixes them, with the user's later words on steps 10 and 15 (the red rows, the dot, the shared reset), and a
+  Sonnet round reviews the fixes. The longest chain still growing: generation 2.
+- **Checked and found fine:** Suffix in File Names through every place a file's name is decided or checked; Texture
+  Names empty, with no default rows left; `differs`, `default` and `reset` for each kind of setting; Reset All and its
+  confirmation; the operators' options; the panel's draw writing nothing; the rows' check by object, inside
+  `open_eyes`; every new test failing without what it guards, by reading; the README against the code; the pictures,
+  aligned, the dropdown closed and nothing private; this record's figures.
+
+### 2026-12-08: the fifty-second round's fixes, fifty-third round, Sonnet
+
+- **Scope:** `git diff 6c21944 065d0fd -- . ':(exclude)PLAN.md'`: the fixes of BAK-80 to BAK-88 and PLG-25, with the
+  resets shared by every job (`plugin/kve_automation/shared/resets.py`), the small reset dot, the red rows of meshes
+  the bake doesn't take, and a stop per cause.
+- **How:** two reviewers on Sonnet, each told to read its file and AGENTS.md from disk: the code; the tests and the
+  docs. Their briefs pointed to a copy of the steps as the user approved them, with their later words. No reviewer ran
+  a test. The lead settled every suspicion by reading.
+  - Notes: a job whose settings group isn't on the Scene directly would make the reset operators fail on a dotted path;
+    a second job that forgets its `job_name` gets a blank confirmation; a vector or pointer setting isn't handled, as
+    `SettingsGroup`'s docstring limits a setting to one value, a list or a table. The geometry of the dot's column is
+    written in three comments.
+  - Not worth a fix (AGENTS.md, Keep it simple): two windows on different collections sharing the poll's cache.
+  - Unspecified, for the user (step 8): with no collection picked, every Detail Boost row with a mesh shows red, where
+    the bake stops first on the collection; and Blender's own Reset to Default Value on UV Padding gives 0.008 at every
+    size, where the plugin's dot gives the size's padding.
+- **Not verified:** none.
+- **Resolutions assessed:** BAK-80 to BAK-88 and PLG-25: all hold, but for the follow-ups below.
+- **Findings:** 5: BAK-91, Low-medium, and BAK-89, BAK-90, BAK-92 and PLG-26, Low. Above Low, so the round doesn't look
+  converged (step 7): the developer fixes them, and a Sonnet round reviews the fixes. The longest chain still growing:
+  generation 2.
+- **Checked and found fine:** the handler's registration, its removal before a reload, and `persistent`; the resets for
+  each kind of setting and Reset All's order; the operators finding a job's settings; `SettingsGroup` never registered;
+  the red rows and the bake's stops from one set; each message of `left_out` reachable; the root README's Adding a job
+  against `resets.py`; `ResetsTest`'s simulated job and its clean-up; the moved test helpers; REVIEW.md's figures.
+
+### 2026-12-08: the fifty-third round's fixes, fifty-fourth round, Sonnet
+
+- **Scope:** `git diff 0aea5c5 9fdb186 -- . ':(exclude)PLAN.md'`: the fixes of BAK-89 to BAK-92 and PLG-26, the deletes
+  measured and described, and no red rows without a collection to bake.
+- **How:** one reviewer on Sonnet, told to read its file and AGENTS.md from disk, on the whole diff. It ran no test. The
+  lead settled its one suspicion by reading.
+  - Notes: PLG-26's resolution says `ResetsTest.dots()` checks align and emboss, where it checks emboss, a note under
+    PLG-26. The poll's cache now has five sources that forget it; no hole a person would hit is left, and a cache
+    without events couldn't see hiding or moving.
+  - Not verified by the reviewer, who had no window: the Outliner's deletes and the field's X and Backspace running its
+    `update`, which rest on the developer's measurements in a window.
+- **Not verified:** none.
+- **Resolutions assessed:** BAK-89 to BAK-92 and PLG-26: all hold.
+- **Findings:** 1 Low: AGT-133. The round looks converged (step 7): the lead fixed it, a sentence alone, and an Opus
+  round reviews the entire branch next. The longest chain still growing: generation 2.
+- **Decided by the lead:** AGT-133 narrows a sentence of a skill, so the lead fixed it.
+- **Checked and found fine:** the field's `update` and its cost; each new test failing without what it guards, by
+  reading; the README's deletes against the comment that records them; the red rows with and without a collection; the
+  skill's count; no wait or silenced diagnostic added.
+
+### 2026-12-08: the entire branch `plugin`, fifty-fifth round, Opus
+
+- **Scope:** `git diff main...plugin -- . ':(exclude)PLAN.md' ':(exclude)REVIEW.md'` at ad69dad: the plugin KVE
+  Automation and Collection Bake, with steps 9 to 15 since the fiftieth round, their tests, the tooling, the build
+  script, the docs and the instructions.
+- **How:** five reviewers on Opus, the lead passing `model: opus`, each told to read its file and AGENTS.md from disk:
+  the plugin's shell and `shared/`; Collection Bake's code; its tests; the tooling and the build; the docs and the
+  instructions. Their briefs pointed to a copy of the steps as the user approved them, with their later words and the
+  lead's decisions. No reviewer ran a test. The lead settled every suspicion by reading, BAK-93 with the Mac's disk
+  telling no capitals from small letters, as `check_settings` already says.
+  - Notes: the reviewer of the code ended a read-only command with a redirect to `/tmp`, which was refused and wrote
+    nothing. A future job's enum with items from a function, or a flag enum, may have no default the shared resets can
+    give. ROADMAP.md's header still says "these scripts". Four test names don't say all they check. The old texts of
+    the README and of `outliner.py`'s hint on a hidden collection, from `main`, were left as they are.
+  - Settled as wrong: a hidden mesh's row is red only while Include Hidden is off, as the user's answer was to that
+    case (two reviewers raised it).
+  - Not worth a fix (AGENTS.md, Keep it simple): README.md's list of the tooling's tests; test helpers left in
+    `sys.modules` by a test of `run_tests.py`.
+  - Unspecified, for the user (step 8): an Output Folder typed without `//` resolves against Blender's working folder,
+    as the old script's did.
+- **Not verified:** none.
+- **Resolutions assessed:** every finding since the fiftieth round, BAK-68 to BAK-92, PLG-23 to PLG-26, TST-168 to
+  TST-170 and AGT-133: all hold, but for the follow-ups below.
+- **Findings:** 8: BAK-93, Low-medium, and BAK-94 to BAK-97, PLG-27, TST-171 and TST-172, Low. Above Low, so the round
+  doesn't look converged (step 7): the developer fixes them, an Opus round reviews the fixes, then an Opus round the
+  entire branch again. The longest chain still growing: generation 2.
+- **Checked and found fine:** the move of the script against `main`, function by function; every step's code and its
+  tests; the shell, the report and the shared resets; Detail Boost's poll and its cache against every change; the normal
+  maps through the bake, the save, the packing and Replace; the build and the upload; the READMEs, the pictures and
+  every pointer; nothing pointing into PLAN.md; DECISIONS.md's wording and its pin.
+
+### 2026-12-08: the fifty-fifth round's fixes and step 16, fifty-sixth round, Opus
+
+- **Scope:** `git diff 0811ffe c19ddca -- . ':(exclude)PLAN.md'`: the fixes of BAK-93 to BAK-97, PLG-27, TST-171 and
+  TST-172, and step 16, Clear Report beside Copy Report, with its tests, the README and its picture.
+- **How:** two reviewers on Opus, the lead passing `model: opus`, each told to read its file and AGENTS.md from disk:
+  the plugin's part of the diff, with step 16's text as the user approved it and their later words; the tooling's and
+  the records' part. No reviewer ran a test. The lead settled every suspicion by reading.
+  - Notes: ROADMAP.md item 1's account of how long the report lasts leaves out a file opened with Load UI, which the
+    job's README covers. It records the user's decisions, and was so before this diff.
+  - Not worth a fix (AGENTS.md, Keep it simple): `files.py`'s `bpy.path.abspath(image.filepath)` without the image's
+    library, so an image linked from another .blend resolves against this .blend's folder: very rare, and a failed
+    packing ends with a warning.
+  - Unspecified, for the user (step 8): Clear Report asks nothing and can't be undone, and the README doesn't say so;
+    Ctrl+Z after a click undoes the last Undo step, often the bake, and the report doesn't come back.
+  - The developer's notes, settled by the lead: `must` in both `plugin/tests/plugin_test_case.py` and
+    `shared/data.py`, three lines the tests' module keeps of its own, as it loads the plugin from a path: not worth a
+    fix (AGENTS.md, Keep it simple). `tests/test_review.py`'s `_git` and the shared `git`: the new test tests `git`
+    itself, so it imports it: no defect.
+- **Not verified:** none.
+- **Resolutions assessed:** BAK-93 to BAK-97, PLG-27, TST-171 and TST-172: all hold, but for the follow-ups below.
+- **Findings:** 6, all Low: BAK-98 (two reviewers), TST-173 to TST-177. The round looks converged (step 7): the
+  developer fixes them in one batch, then an Opus round reviews the entire branch. The longest chain still growing:
+  generation 3, BAK-98.
+- **Checked and found fine:** `KVE_PG_report.write` in place of `Report.show`, every caller and no stale name; the
+  `ReportButton` Protocol; `CLASSES`' order; the operator's options; the report's tests updated from a button to a row,
+  `assertCopies` and `press`; step 16's text against the code, the README, ROADMAP.md item 1 and the picture; nothing
+  of the tests reaching GitHub; REVIEW.md's counts, Total and Status; the skill's count of 204 tests.
+
+### 2026-12-08: the entire branch `plugin`, fifty-seventh round, Opus
+
+- **Scope:** `git diff main...plugin -- . ':(exclude)PLAN.md' ':(exclude)REVIEW.md'` at 0de65dc: the plugin KVE
+  Automation and Collection Bake, with steps 16 to 18 since the fifty-fifth round, their tests, the tooling, the build
+  script, the docs and the instructions.
+- **How:** five reviewers on Opus, the lead passing `model: opus`, each told to read its file and AGENTS.md from disk:
+  the plugin's shell and `shared/`; Collection Bake's code; its tests; the tooling and the build; the docs and the
+  instructions. Their briefs pointed to a copy of the steps as the user approved them, with their later words and the
+  lead's decisions. No reviewer ran a test. A runner probed in Blender 5.3.0 the copies of a hidden mesh by each kind of
+  instance, a picked collection hidden, and mypy's time; the lead settled the rest by reading.
+  - Settled as wrong: the README's "The collection you bake is baked even when it is hidden" (the probe baked a picked
+    `Hero` hidden by its eye, monitor or camera; Blender moves the active collection away when one is hidden by its eye
+    or monitor, which `outliner.py`'s message on a hidden collection covers); `pytest.ini`'s "about 34 times the
+    slowest test's 3.55 s, mypy's (measured 2026-12-07)" (mypy took 3.7 s, three runs, each from an empty cache:
+    about 32 times, and the figure is dated).
+  - Notes: the developer's measurement of step 18 found a hidden child collection baked before, with Include Hidden
+    off. README.md line 105 is unwrapped.
+  - Unspecified, for the user (step 8): step 18's text says every child collection is baked unless unticked, where the
+    code, the README and the tests leave out one hidden by its eye, monitor or camera too, as the step's title and the
+    user's "what you see is what you get" say (three reviewers); the copies of a mesh in a child collection whose
+    camera is off are still baked, as only the mesh's own camera counts (`find_instances`).
+- **Not verified:** none.
+- **Resolutions assessed:** BAK-93 to BAK-98, PLG-27, TST-171 to TST-177: all hold, but for the follow-ups below.
+- **Findings:** 6, all Low: BAK-99 (three reviewers, measured), BAK-100 (two reviewers), TST-178 (three reviewers),
+  TST-179, TST-180, AGT-134. The round looks converged (step 7): the developer fixes them in one batch, and the reviews
+  converge. The longest chain still growing: generation 3, TST-180.
+- **Checked and found fine:** the shell's registering, the report and Clear Report, the shared resets and their
+  32-bit comparison, `outliner.py`; the job's code against steps 16 to 18, `taken`, `taken_layers` and `left_out`,
+  BAK-93 to BAK-98's fixes; each new test failing on the old code, by reading; the build script, nothing of the tests
+  reaching GitHub, the configs; the READMEs and both pictures against the code; no leftover of Include Hidden,
+  Include Child Collections or What to Bake outside REVIEW.md and PLAN.md.
+
+### 2026-12-08: the fifty-seventh round's fixes and step 19, fifty-eighth round, Opus
+
+- **Scope:** `git diff 872636e a3f55bc -- . ':(exclude)PLAN.md'`: the fixes of BAK-99, BAK-100, TST-178 to TST-180
+  and AGT-134, and step 19, the run button shown busy with the wait cursor, shared by every job.
+- **How:** two reviewers on Opus, the lead passing `model: opus`, each told to read its file and AGENTS.md from disk:
+  the plugin's part, with step 19's text as the user approved it; the tooling's, the docs' and the records' part. No
+  reviewer ran a test. The lead settled the suspicions by reading. At the user's word, the loop stops once this
+  round's findings are written (2026-12-08: "lets stop the loop after reviewers report their findings and write them
+  in review"), so no developer fixes them yet.
+  - Settled as wrong: macOS's spinning wheel taking the place of the wait cursor during a long bake: the user checked
+    it, "the busy cursor show like a timer, is good enough, the button works as expected".
+  - Not worth a fix (AGENTS.md, Keep it simple): another add-on's timer event, sent in the click's own turn, starting
+    the job before the busy button is drawn, which then only doesn't show once; a second main window showing the
+    panel isn't redrawn at the end.
+  - Settled by a runner's probe in a window, on 2026-12-11, when the loop went on: clicks on the frozen "Busy…"
+    button, which macOS keeps until the job ends, press the button drawn again and start a second run when a mouse
+    move comes with them (PLG-29, measured). The probe's clicks, posted into that Blender's own queue, brought its
+    window to the front, where it took a few of the user's keys.
+  - Notes: a stop's popup now opens from the modal; the developer's check in a window showed it. Since the
+    forty-sixth round, the logs' Resolutions assessed lines didn't name which entry was questioned by which, as
+    TEMPLATE.md asks; this round's does.
+  - Unspecified, for the user (step 8): Repeat Last and Adjust Last Operation run a bake without the busy button and
+    the wait cursor; a script's `INVOKE_DEFAULT` call in a window returns before the bake runs.
+- **Not verified:** none.
+- **Resolutions assessed:** BAK-99, BAK-100, TST-178, TST-179, TST-180 and AGT-134: all hold. Questioned: BAK-99
+  (BAK-101), BAK-100 (BAK-102).
+- **Findings:** 7: 1 Low-medium, PLG-29; 6 Low, BAK-101, BAK-102, PLG-28, TST-181 to TST-183. The longest chain
+  still growing: generation 2.
+- **Checked and found fine:** every way out of the modal, a finish, a stop and an error, and the timer removed
+  before the job; one Undo step at a finish and none at a stop; without a window, the job at once; `busy` reset
+  between tests; the run button's tests failing on the old code; the `STAYS` entry; README.md's Adding a job and the
+  job's README against step 19; round 57's records, counts, Total and Status.
+
 ---
 
+### 2026-12-11: the fifty-eighth round's fixes, fifty-ninth round, Opus
+
+- **Scope:** `git diff efc2f24 b2676b7 -- . ':(exclude)PLAN.md'`: the fixes of BAK-101, BAK-102, PLG-28, PLG-29 and
+  TST-181 to TST-183, and the records of round 58.
+- **How:** two reviewers on Opus, the lead passing `model: opus`: the plugin's part, with step 19's text as the user
+  approved it; the tooling's, the docs' and the records' part. No reviewer ran a test. Meanwhile a runner checked in a
+  window, with simulated clicks only, what the developer's report left to a person: one Undo still removes a bake run
+  through the button, and Redo brings it back; a job's error still shows as Blender's error popup, and the button comes
+  back. The lead settled the suspicions by reading and by that check.
+  - Settled by the lead: the records reviewer rated AGT-135 Low-medium. The lead rates it Low: the skill describes no
+    such clicks, and only a probe of clicks queued during a job would post them.
+  - Not worth a fix (AGENTS.md, Keep it simple): a timer of another add-on, made after the click, firing in the job's
+    own turn and ending the run before the queued clicks come; the wait cursor that Blender's `progress_end` may
+    restore at the bake loop's end, as the user checked the cursor during a real bake (step 19); a click in a second
+    main window, an extension of round 58's item.
+  - Notes: the lead's brief gave generation 1 to a finding questioning an unmarked entry; the plugin's reviewer used
+    generation 2, as `.claude/agents/reviewer.md` says, and the findings keep it.
+- **Not verified:** none.
+- **Resolutions assessed:** BAK-101, BAK-102, PLG-28, PLG-29, TST-181, TST-182 and TST-183: all hold. Questioned:
+  PLG-28 (TST-184), PLG-29 (BAK-103, TST-184).
+- **Findings:** 3, all Low: BAK-103, TST-184, AGT-135. The longest chain still growing: generation 2.
+- **Checked and found fine:** every way out of a run, a finish, a stop, an error and a file loaded before the job or
+  after it, and the error reaching Blender; each new test failing without its change; `STAYS` counting the two
+  timers; BAK-101 against `check_boost_rows` and `poll_row_mesh`; BAK-102 against `taken_layers`; round 58's records,
+  counts, Total and Status.
+
+### 2026-12-11: the entire branch `plugin`, sixtieth round, Opus
+
+- **Scope:** `git diff main...plugin -- . ':(exclude)PLAN.md' ':(exclude)REVIEW.md'` at 8e7687d: the plugin KVE
+  Automation and Collection Bake, with step 19 and the fifty-eighth and fifty-ninth rounds' fixes since the
+  fifty-seventh round, their tests, the tooling, the build script, the docs and the instructions.
+- **How:** five reviewers on Opus, the lead passing `model: opus`: the plugin's shell and `shared/`; Collection Bake's
+  code; its tests; the tooling and the build; the docs and the instructions. Their briefs pointed to a copy of the
+  steps as the user approved them, with their later words and the lead's decisions. No reviewer ran a test. An analyst
+  read PyPI, and a runner probed the stop's popup in a window, with simulated events only; the lead settled the rest
+  by reading.
+  - Settled as wrong: the type stubs pinned at `fake-bpy-module-5.2` though a 5.3 package is out (PyPI has no
+    `fake-bpy-module-5.3`, and 20260730 is 5.2's latest, read on 2026-12-11); the stop's popup holding back the run's
+    second timer, so that "Busy…" stays under it (the probe: `busy` False at the second timer call, the popup still
+    open at the fiftieth); the `blender-check` skill's paragraph on posted clicks reading as leave to post them (the
+    question whether a check may post them waits for the user, before the merge).
+  - Not worth a fix (AGENTS.md, Keep it simple): the implicit `Any` of `vars()` and `re.findall` in two lines of the
+    job's tests, at generation 3 after TST-178, which changes no result; `scripts/review_lookup.py` not finding BAK-9
+    to BAK-15, which stay in `PLAN_SHAPE_KEYS_AND_MODIFIERS.md` until its branch moves them into REVIEW.md (AGENTS.md).
+  - Unspecified, for the user (step 8): whether a check in a window may post clicks into its Blender's own Cocoa
+    queue, which takes the focus and the user's keys; with Replace, the bake adopts a collection of the user's named
+    like the result, such as `Hero_baked`, tagging it and linking the result into it, and it renames other data named
+    like the result with `.001` (`bake.py`), where the README speaks only of an earlier result.
+- **Not verified:** none.
+- **Resolutions assessed:** BAK-103, TST-184 and AGT-135: all hold.
+- **Findings:** 4, all Low: BAK-104, BAK-105, BAK-106, PLG-30. The round looks converged (step 7): the developer fixes
+  them in one batch, and the reviews converge. The longest chain still growing: generation 2, BAK-105.
+- **Checked and found fine:** every way out of a run and the order of its events; step 19 against its text and
+  README.md's Adding a job; the job's code against steps 3 and 7 to 19, every stop's cleanup, and the one Undo step;
+  each step's promised tests, and each guard failing without its change, by reading; the build script and its checks
+  before any change on GitHub, with nothing of the tests reaching GitHub; `STAYS`; the READMEs against the code, and
+  both pictures still true; the rules' `paths:`; the names in `PLAN_SHAPE_KEYS_AND_MODIFIERS.md`.
+
+### 2026-12-11: steps 22 to 24, sixty-first round, Opus
+
+- **Scope:** `git diff 01b8c4b 11deab7 -- . ':(exclude)PLAN.md'`: step 22, the two rules of the workflow, the code kept
+  for an earlier version's .blend removed and the rule on backward compatibility in AGENTS.md; step 23, Output Folder
+  picked, not typed, through `shared/folder.py`; step 24, `scripts/build_plugin.py --release`.
+- **How:** one reviewer on Opus, the lead passing `model: opus`, and no other round: the user, 2026-12-11, "for these
+  changes just make an opus reviewer review them bypassing sonnet and not run a full branch review again". Its brief
+  pointed to a copy of the three steps as the user approved them, and gave AGENTS.md's two new lines. No reviewer ran
+  a test. The lead settled the suspicions by reading.
+  - Settled as wrong: an old release `latest`, left by `--upload`, that no step removes: `gh release view latest`
+    said "release not found" before step 24 (the lead, 2026-12-11).
+  - Notes: the build script's tests never failed first, as against the old script they could only fail on names that
+    didn't exist yet; the reviewer read each against what it guards, and found S1. README.md line 169 and a docstring
+    line of `tests/test_build_plugin.py` are unwrapped.
+  - Not worth a fix (AGENTS.md, Keep it simple), raised by the developer of TST-186: a Ctrl-C during the release's push
+    or its `gh release create`, each about a second long against Blender's build of several, leaves a version commit
+    not pushed, or pushed with no release.
+  - Unspecified, for the user (step 8): README.md's install link gives nothing until the first versioned release, so
+    between the merge's push and step 27's release the public README links to nothing.
+- **Not verified:** none.
+- **Resolutions assessed:** none in scope.
+- **Findings:** 5, all Low: TST-185 to TST-188, BAK-109. The round looks converged. The longest chain still growing:
+  generation 2, TST-187.
+- **Checked and found fine:** the release's order and what each failure leaves and says; no test reaching GitHub, the
+  real `origin` or a real release; each other build test failing without its piece, by reading; the folder picker's
+  `invoke` and `execute`, the reset dot, Collection Bake's README and both pictures against the panel; step 22's
+  removals and its pinned rules; AGENTS.md within its budget; no silenced diagnostic and no measured wait.
+
+### 2026-12-11: step 25, sixty-second round, Opus
+
+- **Scope:** `git diff 0f50a3a c089666 -- . ':(exclude)PLAN.md'`: step 25, a line before Colour Maps and the three
+  kinds of map in boxes, with the `Layout` stand-in's `box()` and `separator()`, the README line and both pictures.
+- **How:** one reviewer on Opus, the lead passing `model: opus`, as the user asked for the changes made that day. Its
+  brief gave the step as the user approved it, and AGENTS.md's new paragraph. No reviewer ran a test. The lead settled
+  the suspicion by reading.
+  - Notes: README.md's "under a line that sets them apart from the settings above" reads against the panel, not the
+    README's bullets above it; not raised. The new test came in the same commit as the code; read against the code, it
+    fails without the change.
+- **Not verified:** none.
+- **Resolutions assessed:** none in scope.
+- **Findings:** 1, Low: BAK-110, fixed by the lead. The round looks converged.
+- **Checked and found fine:** the step against its text; the stand-in's `box()` and `separator()` against the
+  developer's measurements and Blender; every test that walks the panel still seeing each setting once with its dot;
+  the new test failing without the line, with a wrong box or out of order; both pictures against the code.
+
+### 2026-12-11: step 26, sixty-third round, Opus
+
+- **Scope:** `git diff 37d9117 f291d9d -- . ':(exclude)PLAN.md'`: step 26, the `blender-check` skill's end of a window
+  check, `os._exit` in place of `bpy.ops.wm.quit_blender()`, and its test.
+- **How:** one reviewer on Opus, the lead passing `model: opus`, as the user asked for the changes made that day. Its
+  brief gave the step as the user approved it. No reviewer ran a test. The lead settled the suspicions by reading:
+  Python's documentation says `os._exit` exits "without calling cleanup handlers, flushing stdio buffers, etc."
+  - Notes: `run_tests.py` ends with `sys.exit`, so "the test suites keep Blender's own quit" reads as "they don't take
+    `os._exit`"; not raised.
+- **Not verified:** none.
+- **Resolutions assessed:** none in scope.
+- **Findings:** 2, Low: AGT-136, AGT-137, fixed by the lead. The round looks converged.
+- **Checked and found fine:** the bullet against the step's measurements; no other doc, skill or agent file telling a
+  window check to end with `quit_blender`; the test failing without the rule's text.
+
 ## High
+
+- [x] **PLG-1 · Blender's Uninstall, or Remove Repository & Files, deletes the plugin's source in the checkout added as a local repository** · `plugin/` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** The plugin is worked on with the checkout's `plugin/` added in Blender as a local extensions
+    repository. Blender 5.3.0's ▾ menu of an extension in a repository whose Source isn't System has Uninstall
+    (`addons_core/bl_pkg/bl_extension_ui.py:2050-2058`), which deletes `<repository>/<id>`, here
+    `plugin/kve_automation/` (`uninstall_packages`, `cli/blender_ext.py`). Its Preferences offer Remove Repository &
+    Files for such a repository too (`startup/bl_ui/space_userpref.py:2322-2330`), which deletes every extension in
+    it. Either also leaves `plugin/.blender_ext/`, which `.gitignore` doesn't name.
+  - **Scenario.** To try the zip, the user uninstalls the extension that works from the checkout, and loses
+    `plugin/kve_automation/` with every edit not committed.
+  - **Fix.** The steps that set the repository up set its Source to System, for which Blender's Uninstall cancels and
+    Remove Repository & Files isn't offered (`package_uninstall_system` in `bl_extension_ops.py`, and
+    `space_userpref.py:2322`). `.gitignore` names `plugin/.blender_ext/`.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `tests/test_docs.py::test_working_on_the_plugin_keeps_its_folder_out_of_blenders_uninstall` failed
+      with an IndexError, as README.md had no such section. It checks that the section sets **Source** to
+      **System**, that its command gives `--source SYSTEM`, and that `.gitignore` names `plugin/.blender_ext/`.
+    - **Measured** in Blender 5.3.0, on copies of `plugin/` in folders of its own:
+      - on a System repository, Uninstall runs `extensions.package_uninstall_system`, whose poll refuses, and
+        `extension_repo_remove(remove_files=True)` warns and keeps the files;
+      - on a User repository, `extensions.package_uninstall` deletes `kve_automation/` and leaves `.blender_ext/`;
+      - called from Python, `extensions.package_uninstall` deletes the folder of a System repository too.
+    - **Cause:** a local repository's Source is User unless set so, and for User, Blender's Uninstall and Remove
+      Repository & Files delete the extension's folder, here the checkout's.
+    - **Fix:** README.md's new section, Working on the plugin, sets the repository up in five steps. The second sets
+      Source to System, and says what User would risk and what a script can still delete. The section gives steps 1
+      and 2 as one command too, `extension repo-add` with `--source SYSTEM`. `.gitignore` names
+      `plugin/.blender_ext/`.
+    - **Also covered:** no other doc sets a local repository up or removes one. The developer searched for "Local
+      Repository", `repo-add` and `.blender_ext`.
+    - **Decided by the developer:** the repository's name in the command, `kve_dev`, shown as "KVE dev".
+  - Questioned by PLG-12, PLG-13 (2026-12-07).
 
 ## Medium-high
 
@@ -1713,6 +2647,253 @@ The lead's own share isn't in the figures. A cleanup empties the table (the `cle
   - Note (2026-12-07): no defect after all. The tooling suite refuses two modules of one name already, which
     the lead didn't check before settling this finding (TST-122).
   - Questioned by TST-122 (2026-12-07).
+- [x] **PLG-2 · The manifest's exclusions replace Blender's own, so the zip takes hidden files such as `.DS_Store`** · `plugin/kve_automation/blender_manifest.toml:24` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `paths_exclude_pattern = ["__pycache__/", "tests/", "examples/", "README.md"]`. Blender 5.3.0 uses its
+    own list, `__pycache__/`, `.*`, `/*.zip` and `*.blend[1-9]`, only for a manifest with no `[build]` table
+    (`cli/blender_ext.py:4910-4920`).
+  - **Scenario.** Finder leaves a `.DS_Store` in `plugin/kve_automation/`, and the zip the user installs holds it, with
+    any other hidden file or backup `.blend`.
+  - **Fix.** The list names Blender's four too, and its comment says a `[build]` list replaces them.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `test_the_zip_holds_the_plugins_code_and_nothing_else` builds the zip with Blender's `extension
+      build`, from a copy that holds `.DS_Store` files, a zip, a `.blend1`, a `__pycache__`, and the tests, examples
+      and READMEs of the plugin and of a job. It failed: the zip held `.DS_Store` and `scene.blend1`.
+    - **Cause:** with a `[build]` table, Blender takes only the manifest's list, and none of its own four patterns.
+    - **Fix:** the manifest's list names Blender's four patterns too. Its comment says that a list of its own
+      replaces them.
+    - **Also covered:** the test checks the tests, examples and READMEs of a job too, not only those at the top.
+  - Questioned by PLG-9, PLG-11 (2026-12-07).
+
+- [x] **BAK-18 · The Output Folder's folder button writes an absolute path, and its default `//baked_textures` will show red** · `plugin/kve_automation/jobs/collection_bake/settings.py:170-175` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `output_folder` is a `StringProperty(subtype="DIR_PATH")` without
+    `options={"PATH_SUPPORTS_BLEND_RELATIVE"}`. In Blender 5.3.0, the folder button then always writes an absolute path
+    and hides the file browser's Relative Path checkbox, and a value that starts with `//` draws red with a warning that
+    `//` isn't supported (`buttons_ops.cc:188-199, 242-270`, `interface_layout.cc:1221-1226`, read at the tag v5.3.0).
+    Assigning such a value from Python warns too (`bpy_rna.cc:1910-1920`), as the tests do with `//baked`. The bake
+    still reads `//` through `bpy.path.abspath`.
+  - **Scenario.** Once the panel draws the setting, its default shows red, and a folder picked with the button is stored
+    absolute, so the .blend moved to another computer bakes into the old path. The setting's description says `//` is
+    the folder of the .blend.
+  - **Fix.** The option on the property, and a test that measures it, such as no warning when `//` is assigned.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `Settings.test_the_output_folder_takes_a_path_in_the_folder_of_the_blend` gives the folder `//baked` and
+      expects no warning. It failed with `KVE_PG_collection_bake.output_folder: does not support blend relative "//"
+      prefix`.
+    - **Cause:** a `DIR_PATH` property without `PATH_SUPPORTS_BLEND_RELATIVE`.
+    - **Fix:** the option on `output_folder`, with a comment that says what it changes.
+    - **Also covered:** `output_folder` is the job's only path property.
+
+- [x] **BAK-24 · Two maps given one file name in Texture Names end the bake with a Python error after the whole bake, and one map is lost** · `plugin/kve_automation/jobs/collection_bake/files.py:56-79` (`save_images`) · measured · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `save_images` writes each texture to `<path>.part`, then renames it. Two maps with the same ending share
+    one `.part` file: the second overwrites the first, and its rename finds no file. The error handler then packs an
+    image whose file is gone, which raises again. Nothing checks the endings before the bake. The old script did the
+    same; the panel's table now makes two equal endings a few clicks away.
+  - **Scenario.** Probe: Metallic and Roughness both named `X`, the .blend saved, the bake through the operator (Blender
+    5.3.0). The bake ran to its end, then `RuntimeError: Error: Unable to pack file, source path
+    '.../Hero_baked_X.png.part' not found`. The folder held `Hero_baked_X.png`, Roughness's map; Metallic's was lost.
+    The .blend was cleaned up.
+  - **Fix.** A stop before the bake that names the maps sharing an ending (`.claude/rules/blender-scripts.md`, Nothing
+    goes wrong silently).
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `Files.test_two_maps_with_one_file_name_stop_before_the_bake`: Metallic and Roughness both named `X`,
+      Metallic named `Roughness`, another map's own ending, and `rough` against `Rough`. Each must stop before the bake,
+      with nothing written. It failed with the finding's errors, the bake having run to its end.
+    - **Cause:** nothing checked the endings before the bake, and each texture's `.part` file is named by its ending.
+    - **Fix:** `check_settings` stops the bake when two maps share an ending, capitals aside, as the Mac's disk doesn't
+      tell them apart: "Texture Names gives several maps one file name. Give each map an ending of its own:", then a
+      line per ending, such as `Metallic and Roughness end with "X"`.
+    - **Also covered:** `delete_result` finds the previous result's images by their endings too, which the same stop
+      protects.
+    - **Decided by the developer:** the check takes all 31 maps, not only those the bake will bake, so it may stop a
+      setting that would never have collided.
+  - Questioned by BAK-31 (2026-12-07).
+
+- [x] **TST-156 · With a tag `latest` left without its release, the upload makes the new release on the old tag and commit, and says it succeeded · follows TST-152, generation 2** · `scripts/build_plugin.py:119-143` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** When `gh release view latest` finds no release, the script runs `gh release create latest <zip> --target
+    <commit>`. GitHub's API uses `target_commitish` only when the tag doesn't exist yet. A release deleted on GitHub's
+    site, or without `--cleanup-tag`, or by TST-152's partial failure, leaves its tag.
+  - **Scenario.** The release `latest` was deleted on GitHub's site. The upload makes a release on the old tag: its
+    Source code (zip) is the old commit's, while its notes say "built from <new commit>", and the script prints its
+    success.
+  - **Fix.** When no release is found, the script asks for the tag before any change, and stops naming it, or deletes
+    it, with a test through the fake `gh`.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** the stop test's case of a tag `refs/tags/latest` left without its release failed "DID NOT RAISE", and
+      the first upload's test failed, as no tag was asked for; both pass, with no delete or create made.
+    - **Cause:** when `view` failed, the upload created the release with `--target`, which GitHub ignores when the tag
+      exists (its documentation of `target_commitish`).
+    - **Fix:** `_release_found`: when `view` says the release isn't found, the script asks GitHub for the tags matching
+      `latest` (`gh api .../git/matching-refs/tags/latest`), and stops before any change when the tag is there, giving
+      the command that deletes it.
+    - **Also covered:** a tag that only starts with `latest` doesn't count; a failure of `gh api` stops with its words;
+      both docstrings say it.
+    - **Decided by the developer:** the script stops and gives the command, rather than deleting the tag itself.
+  - Questioned by TST-166 (2026-12-08).
+- [x] **TST-157 · ROADMAP.md's item 7 leaves out the user's choice of PNG or EXR for the height map, which only PLAN.md holds** · `ROADMAP.md:106` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** Item 7 says "a grayscale map of 16 bit". The user chose "height map as png or exr" (2026-12-08),
+    recorded in PLAN.md's step 7 and question 8, which the branch's last commit deletes.
+  - **Scenario.** Item 7 is built later as a PNG only, and the user's EXR is lost.
+  - **Fix.** Item 7 says PNG of 16 bit or EXR.
+  - **Resolution: done** (2026-12-08). Docs alone, so the lead fixed it.
+    - **Test:** none: a row's sentence. The docs tests pass.
+    - **Fix:** item 7: "a grayscale map saved as a PNG of 16 bit or an EXR, as chosen in step 7 of the plugin's branch,
+      where each kind of map got its format".
+
+  - Questioned by TST-167 (2026-12-08).
+- [x] **PLG-22 · The test of the dropdown's menus counts the job's Add menus, and fails** · `plugin/tests/test_kve_automation.py:161-165`, `plugin/tests/plugin_test_case.py:372-375` · confirmed · found 2026-12-08 by two reviewers (Sonnet)
+  - **Defect.** `menus = self.added(Menu)` takes every menu the plugin registered, and Collection Bake now registers
+    `KVE_MT_collection_bake_add_texture_names` and `..._bit_depth_per_map`: 5 menus against the 1 + 2 expected. The
+    comment "the dropdown's, and a submenu for each group" is false with them.
+  - **Scenario.** The final check's Blender suite fails `test_typing_in_every_menu_of_the_dropdown_searches_it`.
+  - **Fix.** Count the dropdown's own menus, the names that start with `KVE_MT_jobs`, and pin `SEARCH_ON_KEY_PRESS` on
+    the two Add menus too, in this test's loop or the job's tests, as their docstring promises "Type to search".
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_typing_in_every_menu_of_the_dropdown_searches_it` failed with `5 != 3`, and passes.
+    - **Fix:** a `dropdown_menus()` helper keeps the menus named `KVE_MT_jobs`, also for the untranslated test;
+      `test_add_opens_a_menu_of_the_maps_a_table_lacks_and_adds_the_one_picked` pins `SEARCH_ON_KEY_PRESS` on both Add
+      menus.
+    - **Also covered:** the other uses of `added(` count panels or draw the panel.
+- [x] **BAK-55 · The test of bumps from a Displacement node still looks for the map `Normal`, and fails** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:383` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `self.assertIn("Normal", self.baked_maps(...))`: `baked_maps` keys the material's images by the end of
+    their names, which is now `Normal_GL`.
+  - **Scenario.** The final check's Blender suite fails `test_bumps_made_with_a_displacement_node`.
+  - **Fix.** `Normal_GL`, and every other test that reads a normal map by its old name, if any.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_bumps_made_with_a_displacement_node` failed with `'Normal' not found`, and passes.
+    - **Fix:** it looks for `Normal_GL`.
+    - **Also covered:** no other test reads a normal map by its old name.
+- [x] **BAK-56 · Replace removes an earlier result's `_DX` image whoever uses it, and crashes when the result's material uses it** · `plugin/kve_automation/jobs/collection_bake/result.py:38-47` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** The check of who uses an image runs on the images of the old result's material, then removes each one's
+    `_DX` copy unchecked. When that material also has a node on `_DX`, both are in the set, and the second visited was
+    already removed: `user_map` on a removed image raises `ReferenceError`, which is no `BakeError`.
+  - **Scenario.** A copy of `Hero_baked` the user kept with its own material, whose Normal Map node uses `_DX`: Replace
+    removes `_DX`, and the copy shows pink, though the README says copies keep their own textures. Or a node on `_DX`
+    in the result's own material: the bake raises after the old result is half removed.
+  - **Fix.** The same check of users on the `_DX` image before removing it, and no image removed twice.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_replace_keeps_a_directx_normal_map_that_a_copys_own_material_uses` failed with
+      `'Hero_baked_Normal_DX' != 'Hero_baked_Normal_DX.001'`, the copy's node moved to the new map;
+      `test_replace_when_the_results_own_material_uses_its_directx_normal_map` crashed Blender 5.3.0, exit 139, in
+      `bpy_user_map` on the removed image, worse than the entry said. Both pass.
+    - **Fix:** `result.py` decides every stale image before removing any: an image no material uses, and a `_DX` copy
+      only when its OpenGL map is stale and no material uses the copy, in a set, so none is removed twice.
+    - **Also covered:** the old result's materials, removed one by one from the slots, the same defect: BAK-65.
+  - Questioned by BAK-67 (2026-12-08).
+  - Note (2026-12-08): `test_replace_when_the_results_own_material_uses_its_directx_normal_map` fails without the
+    fix only when the set of images visits `_GL` first, about half the runs: with `_DX` first, the old code removed
+    it alone, and Blender clears `_GL`'s property pointing to it (Blender 5.3's `BKE_id_delete`, read by an
+    analyst). `test_replace_keeps_a_directx_normal_map_that_a_copys_own_material_uses` guards the unchecked removal on
+    every run. A test of a fixed order would need more scenery than it is worth (the forty-ninth round's log).
+
+- [x] **BAK-91 · Detail Boost's poll keeps its list when another row's mesh changes, so the eyedropper refuses a mesh just freed, and empties the row · follows BAK-81, generation 2** · `plugin/kve_automation/jobs/collection_bake/settings.py:164-183, 193-206, 221-227` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** The cache is forgotten by events (the handler, two settings' `update`, the table's operator), and the
+    `mesh` field has no `update`: a row's mesh cleared with the field's X, reset, or set from Python forgets nothing.
+  - **Scenario.** Rows A, Head, and B, Body. A's list opened, then B cleared with its X: Body is free, but the
+    eyedropper on A's field refuses Body, from the old list, and empties A's row without a word.
+  - **Fix.** `update=forget_listed` on the `mesh` field, or the cache keyed on the other rows' meshes, with a test that
+    clears a row and asks the poll of another.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_a_detail_boost_rows_field_takes_a_mesh_that_another_row_let_go_of`: a row's mesh changed from
+      Python, with no scene update, then the poll of another row; it failed on the old list, and passes.
+    - **Fix:** `update=forget_listed` on the row's `mesh` field; in a window, the field's X and Backspace run it, and a
+      Python assignment does (measured in Blender 5.3.0).
+    - **Also covered:** every way a row's mesh changes goes through that field or the table's operator, which forgets
+      too; a delete that empties a row changes the scene, so the handler forgets then.
+
+- [x] **BAK-93 · Replace overwrites the user's own texture without storing it inside the .blend when its name differs from the bake's in capitals alone** · `plugin/kve_automation/jobs/collection_bake/files.py:140-153` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `keep_other_textures` compares paths letter for letter, where the Mac's disk tells no capitals from
+    small letters (`bake.py`'s `check_settings` says so), so an image of the .blend that reads the same file under other
+    capitals isn't packed before `os.replace` overwrites it.
+  - **Scenario.** Suffix in File Names off, Replace, collection `Hero`, and a material of the user's reading
+    `//baked_textures/hero_basecolor.png`: the bake writes over that file, and the user's texture is lost from the disk
+    and from the .blend.
+  - **Fix.** The same file found as the disk finds it, such as `os.path.samefile` for a file that exists, with a test.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_replace_keeps_inside_the_blend_an_image_that_reads_the_file_under_other_capitals` loads
+      `hero_basecolor.png`, then bakes again with Replace and the suffix off: it failed with the image not packed, and
+      passes. It asserts the disk tells no case, which the tests' temporary folder doesn't (APFS, measured).
+    - **Fix:** `keep_other_textures` finds the file as the disk does, `os.path.samefile` against the target files that
+      exist.
+    - **Also covered:** no other path comparison in the plugin; Stop asks the disk with `os.path.exists`.
+
+- [x] **PLG-29 · A click on the "Busy…" button while a job blocks Blender starts the job again once it ends** · `plugin/kve_automation/shared/run.py:51-65` · measured · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** macOS keeps the clicks made while the job blocks Blender until Blender's next turn. `modal` resets
+    `busy` in the job's own turn, so Blender draws the button enabled before that next turn. A mouse move among those
+    clicks highlights the button, and the press after it runs the job again. Collection Bake's README says the button
+    can't be pressed while it bakes (line 23).
+  - **Scenario.** Measured on 2026-12-11 in Blender 5.3.0, in a window, by a runner's probe on a copy of HEAD: a
+    scratch job deriving from `RunOperator` blocked Blender for 5 s. Two clicks posted into that Blender's own Cocoa
+    queue during the block, each after a small move, started a second run once it ended, in both tries. Two clicks
+    with no move started none. For a user, a click during a bake of minutes bakes it all again.
+  - **Fix.** `modal` runs the job at the first timer's event, then keeps `busy` and the wait cursor, adds a timer of no
+    time and goes on taking every other event. At that timer's event it ends as now. The probe measured this: the
+    clicks reached `modal` before the second timer's event and it took them, one run; a later click still started a
+    run. The same for a job that finishes, stops or fails, with a test through the click's stand-ins.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** `test_a_click_made_while_the_job_runs_doesnt_run_it_again`, for a job that finishes, stops and fails:
+      after the job's timer event, `modal` returns RUNNING_MODAL, takes a mouse move and a click, and the button stays
+      "Busy…" with the wait cursor and one timer; the next timer's event returns the result or raises the error, then
+      the button, the cursor and the timers are as before; each job ran once. At HEAD, the job's timer event returned
+      FINISHED or CANCELLED, and the failing job raised at once. The first run button test and the Bake click test
+      now send two timer events, and failed at HEAD the same way. The test of a stop or a failure is merged into it,
+      with all its assertions.
+    - **Fix:** `modal` runs the job at the first timer's event and keeps its result or error in `outcome`. It replaces
+      the timer by a new one of no time and goes on taking every other event. At that timer's event, `cancel` ends
+      the run, and `modal` returns the result or raises the error. `run.py`'s docstrings give the probe's measurement.
+    - **Also covered:** Collection Bake's README, "can't be pressed", and README.md's Adding a job still hold.
+      `tests/test_lint.py`'s `STAYS` counts the second timer.
+    - **Decided by the developer:** the error is kept and raised a turn later, after the button comes back, so
+      Blender still shows it; `BaseException` is caught, as the old `finally` covered it. Any timer event ends a wait,
+      as before and as Blender's template does: `Event` doesn't say which timer sent it.
+  - Questioned by BAK-103 (2026-12-11).
+  - Questioned by TST-184 (2026-12-11).
+  - Note (2026-12-11, TST-184): the failures at HEAD, before the fix, came from the tests with a stand-in `cancel`
+    put in `Click` for that one run. On the code before the fix, the committed tests stop at `AttributeError` in
+    `Click.__init__`, as `Click` reads the operator's `cancel`. HEAD, and the Scenario's copy of HEAD, meant efc2f24.
+
+- [x] **BAK-107 · A node group's vector input of two floats, left unlinked, makes the bake fail with a Python error** · `plugin/kve_automation/jobs/collection_bake/materials.py:80, 139, 170` · measured · found 2026-12-11 by the developer (Opus)
+  - **Defect.** `fit` takes a group input's default as it is, cut to three: `tuple(float(v) for v in value)[:3]`. A
+    node group's vector input can hold two floats, with its `dimensions` at 2, so `fit` gives a colour of two floats.
+    `connect` then sets `(*color, 1.0)`, three items, on a socket of four, and `as_number` takes `np.dot` of two floats
+    with three weights.
+  - **Scenario.** Measured on 2026-12-11 in Blender 5.3.0, without a window, by the developer's probe on
+    `BakeTestCase`. A material's node group has a vector input of two floats, left unlinked. Inside the group it feeds
+    Base Color: `ValueError: … sequences of dimension 0 should contain 4 items, not 3`, in `connect`. It feeds Roughness:
+    `ValueError: shapes (2,) and (3,) not aligned`, in `as_number`. A four-float input is cut to three.
+  - **Fix.** `fit` gives a group input's vector the value that Blender's own conversion gives it, as a colour or as a
+    number, measured first for vectors of two, three and four floats. Every `Color` then holds three floats, and
+    PLG-30's narrowing holds. A test bakes each case.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** `test_a_node_groups_vector_of_two_floats_bakes_into_a_colour_as_blender_takes_it` failed with the
+      `ValueError` of four items, and passes with Base Color (0.2, 0.6, 0.0, 1.0).
+      `test_a_node_groups_vector_of_two_floats_bakes_into_a_number_as_blender_takes_it` failed with the `ValueError` of
+      shapes, then with the brightness (BAK-108), and passes at 0.8 / 3.
+    - **Fix:** `three()` gives every colour or vector value three floats, as Blender takes it into a colour: (x, y)
+      gives (x, y, 0), and a fourth float goes. A dated comment beside it gives the measurement.
+    - **Also covered:** the four other places that built colours (`scaled`, `mix`, Add Shader, `times`) build three
+      floats through `rgb`.
+
+- [x] **BAK-108 · A node group's vector input feeding a number input bakes as the vector's brightness, where Blender takes its average** · `plugin/kve_automation/jobs/collection_bake/materials.py:80, 151-155` · measured · found 2026-12-11 by the developer (Opus)
+  - **Defect.** `value`'s branch for a group input turns an unlinked vector input into a colour, and `fit` turns that
+    colour into a number for a number input with `as_number`: `np.dot` with the brightness weights. Blender takes the
+    average of the vector's floats.
+  - **Scenario.** Measured on 2026-12-11 in Blender 5.3.0, without a window, by an EMIT bake of a plane, read back. A
+    group's vector input of (0.2, 0.6, 0.9), feeding an Emission's Strength, gave 0.5667, the average; an RGB node of
+    the same values gave 0.5366, the brightness. A vector of two floats gave (x + y + 0) / 3, and one of four the
+    average of its first three. So a material whose group feeds Roughness from such an input bakes 0.5366 where
+    Blender renders 0.5667, without a warning.
+  - **Fix.** The branch converts at that link as Blender does, from the outer socket's type to the inner one's: a
+    vector into a number gives the average of its three floats, and a colour keeps its brightness. A dated comment
+    gives the measurement. `test_a_vector_bakes_into_a_number_as_the_average_of_its_three_floats` fails today, with
+    0.5366 against 0.5667.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** `test_a_vector_bakes_into_a_number_as_the_average_of_its_three_floats`, a group's vector input of
+      (0.2, 0.6, 0.9) feeding Roughness, failed with 0.5366 against 0.5667, and passes.
+    - **Fix:** the group-input branch calls `fit` with `from_vector`, true when the outer socket is a vector: a vector
+      into a number gives the average of its three floats, and a colour keeps its brightness. A dated comment gives
+      the measurement.
+    - **Also covered:** `value`'s other branches give a number input no vector constant: an input's own default, a
+      Value node and an RGB node. Nested groups convert link by link, so only the last link counts.
 
 ## Low
 
@@ -5160,3 +6341,2078 @@ The lead's own share isn't in the figures. A cleanup empties the table (the `cle
       after, in Blender 5.2.3.
     - **Fix:** `colors_in` returns `set[Rgb]`.
     - **Also covered:** the file's other `tuple[float, ...]` are inputs of 3 or 4 floats.
+- [x] **PLG-3 · No test checks what the dropdown and its group's submenu show, nor that adding a job leaves the panel as it is** · `plugin/tests/test_kve_automation.py:30-42` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** The tests read `JOBS` and the menus' labels, and call the operator. None runs `draw_jobs` or the
+    panel's `draw`, and none adds a job or a group. `plugin/kve_automation/__init__.py:4` says adding a job changes
+    nothing there.
+  - **Scenario.** A group's row goes missing from the dropdown, or a job lands in another group's submenu, and every
+    test passes.
+  - **Fix.** A test of what each menu draws, with a layout that records its calls, and one that adds a job in a new
+    group to a copy and checks its submenu, and that unregistering leaves nothing.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** three new tests, with a layout that records what is drawn in it:
+      - `test_the_dropdown_shows_collection_bake_then_a_group_whose_submenu_shows_two_fake_jobs`;
+      - `test_the_panel_shows_the_dropdown_with_the_chosen_job_then_its_body`;
+      - `test_a_job_added_in_a_new_group_shows_in_its_submenu_and_unregisters`.
+
+      They passed before any change, as the code was right. Each failed under a mutation of a copy: the group's
+      submenu row removed, every group opening the first group's submenu, or the panel drawing no body.
+    - **Also measured:** the chosen job doesn't outlive `read_factory_settings`, after which it reads `''` (Blender
+      5.3.0, without a window). This answers the thirty-sixth round's note: no test depends on the tests' order.
+  - Questioned by PLG-8, PLG-10 (2026-12-07).
+- [x] **PLG-4 · The list of jobs says a new job adds a line there, but it needs its import too** · `plugin/kve_automation/jobs/__init__.py:26-27` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** "A new job adds a line here, and its folder beside this file". The job's module is also named in
+    `from . import collection_bake, fake_job_a, fake_job_b`.
+  - **Scenario.** Someone adds the folder and the line, and the plugin fails to load with a `NameError`.
+  - **Fix.** The comment names both, or the list needs no import.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** PLG-3's new-job test adds a job as the comment says: its folder, its import and its line.
+    - **Fix:** the comment names the three.
+- [x] **PLG-5 · A job's name that isn't in the list is taken without a word, and nothing checks the list itself** · `plugin/kve_automation/__init__.py:49, 66-69, 89` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `kve.choose_job` stores any name and returns `FINISHED`; the panel then shows the first job. Nothing
+    checks that the jobs' names differ, that the list isn't empty (`JOBS[0][0]` raises at each redraw), or that a
+    group is `None` or a name (an empty string raises in `menu_name`).
+  - **Scenario.** A job is renamed, a script or an old key map still chooses the old name, and the panel shows
+    Collection Bake with no word of why.
+  - **Fix.** The operator reports a name it doesn't know and cancels, and a test checks the list: names that differ, at
+    least one job, each group `None` or a name.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `test_choosing_a_job_that_isnt_in_the_list_says_so_and_changes_nothing` failed with "RuntimeError not
+      raised". `test_every_job_has_a_name_of_its_own_and_no_group_or_a_named_one` passes on today's list, and failed
+      under two mutations: two jobs of the same name, and a group of `""`.
+    - **Cause:** the operator stored any name, and `chosen_job` then fell back to the first job without a word.
+    - **Fix:** `BY_NAME` maps each job's name to the job. The operator reports `There is no job called "<name>", so
+      the panel shows the same job` and cancels, and `chosen_job` reads `BY_NAME`.
+    - **Measured:** through `bpy.ops` without a window, an operator's ERROR report raises a `RuntimeError` (Blender
+      5.3.0).
+- [x] **PLG-6 · Two facts about Blender and mypy in comments say neither when nor where they were found** · `plugin/kve_automation/__init__.py:11-12`, `ruff.toml:32-33` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** "Reload Scripts unregisters the plugin before" and "Blender reads a class's `bl_options` once, as it
+    registers it ... mypy refuses the `ClassVar` and the `frozenset`" have no date and no source, unlike the plugin's
+    other facts.
+  - **Scenario.** A later Blender changes how it reloads, and nobody can tell which version the comment was true of.
+  - **Fix.** Each says its date and where it was read or measured: Blender 5.3.0's `bpy/utils/__init__.py`
+    (`load_scripts`), and the stub's `Menu.bl_options` in `fake-bpy-module-5.2`.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** none: comments only.
+    - **Fix:** the reload comment cites Cycles' `__init__.py`, whose `if "bpy" in locals():` it follows, and
+      `load_scripts` in `bpy/utils/__init__.py`, both read 2026-12-07 in Blender 5.3.0. `ruff.toml`'s comment says
+      what was measured that day. An operator kept `INTERNAL` after its class's set changed, and mypy refuses
+      `ClassVar` and `frozenset` against `fake-bpy-module-5.2`.
+- [x] **PLG-7 · The test's `ChooseJob` returns `set[str]` where the operator's result type is known** · `plugin/tests/plugin_test_case.py:43` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `def __call__(self, *, job: str) -> set[str]`, where the plugin itself uses `OperatorReturnItems`.
+  - **Scenario.** A test that compares the result with a misspelt state gets no help from mypy.
+  - **Fix.** `set[OperatorReturnItems]`, imported under `TYPE_CHECKING` as the plugin does (`.claude/rules/python.md`,
+    Typing).
+  - **Resolution: done** (2026-12-07).
+    - **Test:** mypy, through `tests/test_types.py`, which passes. The choosing test asserts `{"FINISHED"}`.
+    - **Fix:** `ChooseJob.__call__` and `choose()` return `set[OperatorReturnItems]`, imported under `TYPE_CHECKING`.
+- [x] **PLG-8 · The new-job test checks only the dropdown's first row, so a group that opens another group's submenu passes it · follows PLG-3, generation 2** · `plugin/tests/test_kve_automation.py:101` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `self.assertEqual(self.dropdown()[0], ("New Group", [("New Job", "New Job")]))`. The other dropdown
+    test has one group, so it can't tell one group's submenu from another's. PLG-3's resolution says the new-job test
+    fails when every group opens the first group's submenu, but there "New Group" is first, so its row opens its own
+    submenu either way.
+  - **Scenario.** `draw_jobs` opens `menu_name(GROUPS[0])` for every group (`plugin/kve_automation/__init__.py:99`).
+    The Fake Group row then opens New Group's submenu, and both dropdown tests pass.
+  - **Fix.** The new-job test asserts the whole dropdown: New Group, Collection Bake, then Fake Group with its two
+    jobs.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `test_a_job_added_in_a_new_group_shows_in_its_submenu_and_unregisters`. With the finding's mutation in
+      a copy, `draw_jobs` opening `menu_name(GROUPS[0])` for every group, all 11 tests passed against the old test,
+      and the new one fails.
+    - **Cause:** the test checked one row, and its new group came first, so that row opened its own submenu whatever
+      `draw_jobs` did.
+    - **Fix:** the test takes the dropdown of the checkout's plugin first, then loads the copy with the new job, and
+      asserts the whole dropdown: New Group's row, then every row from before. So Fake Group's row must open its own
+      submenu, and the test holds once the fake jobs go.
+    - **Also covered:** the other dropdown test checks its whole list, and no other test takes part of `dropdown()`.
+- [x] **PLG-9 · The zip test takes its expected files from the checkout, so a `.DS_Store` or a job's README there fails it while the zip is right · follows PLG-2, generation 2** · `plugin/tests/test_kve_automation.py:119-120` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `code` lists every file of the copied `plugin/kve_automation/`, which `copy()` takes whole but for
+    `__pycache__`, before the test adds the files to leave out. A file there that the manifest leaves out is expected
+    in the zip.
+  - **Scenario.** Finder leaves a `.DS_Store` in `plugin/kve_automation/`, as it did in `plugin/`, or the next step
+    gives Collection Bake its README and tests. The test fails, and the zip is right.
+  - **Fix.** The expected list leaves out what the manifest leaves out, from a copy without those files or from the
+    files git tracks.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `test_the_zip_holds_the_plugins_code_and_nothing_else`, with its files to leave out written before
+      the expected list is read, failed: the expected list held `.DS_Store`, `README.md` and the others, and the zip
+      was right.
+    - **Cause:** the expected list was every file of the copied `plugin/kve_automation/`.
+    - **Fix:** the expected list is the plugin's code: `blender_manifest.toml` and every `.py` file outside a `tests`
+      or `examples` folder. With a `.DS_Store` and a job's README.md in the checkout's folder, the 11 tests pass. With
+      Blender's four patterns taken out of the manifest, the test still fails.
+    - **Also covered:** no other test compares a list of files.
+    - **Decided by the developer:** a file of the plugin's that isn't Python, such as an icon, joins that definition
+      when it comes.
+- [x] **PLG-10 · `Row.kind` is a `str` where it is one of three names · follows PLG-3, generation 2** · `plugin/tests/plugin_test_case.py:65` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `kind: str`. `Layout` writes only `"operator"`, `"menu"` and `"label"`, and `dropdown()` compares
+    with them.
+  - **Scenario.** A test that compares a row's kind with `"menus"` gets no help from mypy.
+  - **Fix.** `Literal["operator", "menu", "label"]` (`.claude/rules/python.md`, Typing).
+  - **Resolution: done** (2026-12-07).
+    - **Test:** mypy, through `tests/test_types.py`. A scratch line comparing `Row(...).kind == "menus"` passed mypy
+      with `kind: str`, and fails with the `Literal` (`comparison-overlap`).
+    - **Fix:** `kind: Literal["operator", "menu", "label"]`.
+    - **Also covered:** `Row`'s other fields hold open sets, operators' and menus' names and texts, and no other field
+      of the test helpers holds one of a few names.
+- [x] **PLG-11 · The manifest's comment says Blender's exclusions apply to a manifest without a list of its own, but they apply only without a `[build]` table · follows PLG-2, generation 2** · `plugin/kve_automation/blender_manifest.toml:22-25` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** Blender 5.3.0 makes its four patterns only when the manifest has no `[build]` table
+    (`cli/blender_ext.py:4882-4919`). A `[build]` table without `paths_exclude_pattern` gets none of them (`:359-368`).
+  - **Scenario.** Someone keeps the `[build]` table but drops the list, trusting the comment, and the zip takes
+    `.DS_Store` again.
+  - **Fix.** The comment says "without a `[build]` table".
+  - **Resolution: done** (2026-12-07). Trivial, so the lead fixed it.
+    - **Test:** none: a comment.
+    - **Fix:** the comment says that Blender leaves those files out "only for a manifest without a `[build]` table".
+- [x] **PLG-12 · README.md says Blender's interface refuses to uninstall from a System repository, but only the extension's Uninstall was measured · follows PLG-1, generation 2** · `README.md:63-64` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** "With System, Blender's interface refuses to uninstall it". The measurement covers the extension's
+    Uninstall and the removal of the repository. Uninstall Marked, which Experimental > Extensions Debug adds to the
+    same menu, reads no Source (`bl_extension_ops.py:2669-2760`), and wasn't measured.
+  - **Scenario.** A developer with that flag on trusts the sentence and runs Uninstall Marked.
+  - **Fix.** The sentence says what was measured: the Uninstall in the extension's menu.
+  - **Resolution: done** (2026-12-07). Trivial, so the lead fixed it.
+    - **Test:** none: a sentence narrowed. PLG-1's docs test passes.
+    - **Fix:** "With System, Blender refuses the Uninstall in the extension's menu, and removing the repository keeps
+      its files."
+- [x] **PLG-13 · The README's docs test is named for what Blender's Uninstall does, but checks only the README's words and `.gitignore` · follows PLG-1, generation 2** · `tests/test_docs.py:374-379` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `test_working_on_the_plugin_keeps_its_folder_out_of_blenders_uninstall`, with a comment on what
+    Blender's Uninstall deletes, asserts that the section holds `**Source** to **System**` and `--source SYSTEM`,
+    and that `.gitignore` names `plugin/.blender_ext/`.
+  - **Scenario.** A later Blender changes what Uninstall does in a System repository, and the test, by its name a
+    guard of that, still passes.
+  - **Fix.** The test's name and comment say what it checks: the section sets the repository's Source to System, and
+    `.gitignore` names `.blender_ext/`. The measurement stays in PLG-1's resolution (AGENTS.md, Keep it simple).
+  - **Resolution: done** (2026-12-07).
+    - **Test:** the renamed test passed before and after the rename.
+    - **Fix:** the test is `test_the_readme_sets_the_plugins_repository_to_system_and_gitignore_names_blender_ext`.
+      Its comment points to README.md's Working on the plugin, step 2, for why Source must be System. The
+      measurement stays in PLG-1's resolution.
+    - **Also covered:** no other test reads that section of README.md or `.gitignore`.
+- [x] **BAK-19 · No test bakes with Auto Bake Padding off, so the padding in pixels that the split added is unguarded** · `plugin/kve_automation/jobs/collection_bake/settings.py:378` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `settings.bake_padding_px = "AUTO" if group.bake_padding_auto else group.bake_padding_px`. The tests set
+    `bake_padding_auto` only to True, and the default of `bake_padding_px`, 32, is pinned nowhere. The split of one
+    setting into two properties is new code.
+  - **Scenario.** The pixel value stops reaching `padding_px`, or its default changes, and every test passes.
+  - **Fix.** A test of `load` with Auto off and a pixel value, and the default in the test of the defaults.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `Uvs.test_bake_padding_in_pixels_with_auto_off` bakes with Auto Bake Padding on, which gives 4 px at 256
+      px, and off with 7 px, which gives 7 px. The test of the defaults pins Auto on and 32 px. Both passed at once, as
+      the finding was a missing test, and both failed when `load` always gave Auto and the default was 16.
+    - **Fix:** the tests.
+- [x] **BAK-20 · No test saves and reopens a default table the user emptied, which the code says stays empty** · `plugin/kve_automation/jobs/collection_bake/settings.py` (`fill_defaults`) · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `fill_defaults`'s comment says a table stays empty once emptied, "in the .blend saved too (measured
+    2026-12-07 in Blender 5.3.0)". `test_a_table_holds_todays_rows_until_it_changes` checks the session only, and
+    `test_the_blend_saves_the_settings` saves `never_bake`, a table with no default rows.
+  - **Scenario.** Always Bake or Texture Names emptied, saved and reopened. If the claim fails, today's rows come back
+    without a word, and no test sees it.
+  - **Fix.** An emptied default table in the test of the saved settings.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `test_the_blend_saves_the_settings` empties Always Bake, saves the file and opens it again, and `load`
+      reads it empty. It passed at once, and failed with `['Base Color'] != []` when `load` counted the rows instead of
+      asking whether the table was set.
+    - **Fix:** the test.
+    - **Also covered:** Texture Names, the other table with default rows, is read the same way, and the panel's test
+      changes it.
+- [x] **BAK-21 · The job's README sets the settings from Python by their panel labels, which the dropdowns and tables don't take** · `plugin/kve_automation/jobs/collection_bake/README.md:26-27` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** It says the settings are set in Python, as `bpy.context.scene.kve_collection_bake.texture_size = 4096`,
+    then names them by their labels, and the dropdowns' values by theirs (OpenGL/DirectX, Replace/Stop). Python takes
+    the identifiers (`"DIRECTX"`, `"STOP"`), and Detail Boost and Bit Depth per Map are tables that need `.add()`.
+  - **Scenario.** Someone types `normal_format = "DirectX"` and gets Blender's TypeError, or can't set a table at all.
+  - **Fix.** The README describes the settings in the panel, once its second part draws them.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** the panel's tests and the pictures of step 3's second part show what the README now says.
+    - **Fix:** the README describes the settings in the panel: its sections, the lists to tick, the tables with their
+      buttons, the button that names the collection, and the reason under it when none is picked. The line that set a
+      setting from Python is gone.
+  - Questioned by BAK-22 (2026-12-07).
+  - Questioned by BAK-23, BAK-33 (2026-12-07).
+- [x] **PLG-14 · The manifest declares no permission to write files, though the job writes the baked textures** · `plugin/kve_automation/blender_manifest.toml` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** No `[permissions]` table. Blender's validator takes `files` as an add-on's permission and shows it when
+    installing (`cli/blender_ext.py:81-96`).
+  - **Scenario.** A person installing the zip isn't told that the plugin writes files beside the .blend.
+  - **Fix.** `[permissions]` with `files` and its reason, validated by `extension validate`.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `PluginTest.test_the_manifest_says_that_the_plugin_writes_files` expects the permissions `["files"]`. It
+      failed with `[]`.
+    - **Fix:** `[permissions]` with `files = "Saves the baked textures, beside the .blend by default"`, at most 64
+      characters as Blender 5.3.0 asks. `extension validate` exits 0.
+    - **Also covered:** the plugin uses neither the network nor the clipboard, the other permissions.
+- [x] **TST-142 · The moved ignores of B905 and RUF005 reach the job's tests and examples again, which TST-103 had narrowed** · `ruff.toml:26` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `"plugin/kve_automation/jobs/collection_bake/*.py" = ["B905", "RUF005"]`. Ruff's `*` crosses `/`, as
+    TST-103's entry measured, so the key takes `tests/` and `examples/` too. TST-103 keyed the ignores to the script
+    alone, so that what ruff reports in the tests and examples is fixed, not ignored.
+  - **Scenario.** A `zip` without `strict=` in a test goes unreported. Nothing is hidden today.
+  - **Fix.** The key takes only the job's modules that need each ignore (`.claude/rules/python.md`, Never silence a
+    diagnostic).
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `tests/test_lint.py::test_ruff_reports_in_a_jobs_tests_and_examples_what_it_ignores_in_its_modules`
+      gives ruff a file with a bare `zip` and a list joined with `+`, in the job's `tests` and `examples`. It failed
+      with "All checks passed!" in both.
+    - **Cause:** the key `jobs/collection_bake/*.py`, whose `*` crosses `/`.
+    - **Fix:** B905 is ignored only in `clone_materials.py`, `clone_objects.py`, `materials.py` and `shape_keys.py`, and
+      RUF005 only in `uvs.py`, the one module whose `+` is numpy's addition.
+    - **Also covered:** the narrower keys showed two joins that aren't numpy's, in `bake.py` and `materials.py`, now
+      written as unpacking.
+- [x] **TST-143 · A comment of the types' test names the script's folder, which the move removed** · `tests/test_types.py:143-146` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** It says the probes are `counted_reads` and "`collection_bake`, the script's folder", and writes
+    `collection_bake/collection_bake.py`. Neither exists, and the job's modules are named otherwise.
+  - **Scenario.** A maintainer reads the comment as what the probe stands for, and looks for a folder that is gone.
+  - **Fix.** The comment says what the probe stands for now, or the probe takes a job's path.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** none: a comment.
+    - **Fix:** the comment says the probes stand for a file of the tooling and a module of a job, and that the other
+      test refuses any section of `mypy.ini`.
+  - Questioned by TST-147 (2026-12-07).
+- [x] **TST-144 · README.md's Adding a script asks for an E402 ignore in `ruff.toml`, which the move removed** · `README.md:126-128` · confirmed · found 2026-12-07 by two reviewers (Sonnet)
+  - **Defect.** "Add the script's file to `ruff.toml` for E402". The move removed the only E402 ignore, as a job's
+    imports come first.
+  - **Scenario.** Someone adding a job adds an ignore that loosens a check no job needs.
+  - **Fix.** Step 4 asks only for the `tests` folder in `mypy.ini` and the rule's `paths:`.
+  - **Resolution: done** (2026-12-07). Trivial, so the lead fixed it.
+    - **Test:** none: a sentence. The docs tests pass.
+    - **Fix:** step 4 asks for the `tests` folder in `mypy.ini`'s `mypy_path` and a glob in the rule's `paths:`.
+  - Questioned by TST-148 (2026-12-07).
+  - Questioned by TST-149 (2026-12-07).
+- [x] **TST-145 · `PLAN_SHAPE_KEYS_AND_MODIFIERS.md` names a setting by its old variable, and the rule's `paths:` as they were** · `PLAN_SHAPE_KEYS_AND_MODIFIERS.md:280, 341-342` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** "It already exists as `KEEP_SHAPE_KEYS = False`", and "its `paths:` and its test take only
+    `<folder>/<folder>.py`". The setting is the property Keep Shape Keys, and the `paths:` take a job's modules and the
+    shared ones.
+  - **Scenario.** The shape key branch starts from this plan and looks for a variable and a pattern that are gone.
+  - **Fix.** Both say what is there now.
+  - **Resolution: done** (2026-12-07). Trivial, so the lead fixed it.
+    - **Test:** none: two sentences. The docs tests pass.
+    - **Fix:** "It already exists as Keep Shape Keys turned off", and the `paths:` "take a job's modules and the shared
+      ones, not an `examples/` folder".
+  - Questioned by TST-164 (2026-12-08).
+- [x] **TST-146 · ROADMAP.md names a test's old path, and an item after a file that is gone** · `ROADMAP.md:100, 105` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** Item 1 names `collection_bake/tests/bake_test_case.py`, and item 2 is "Shape keys and modifiers in
+    `collection_bake.py`". The docs test leaves ROADMAP.md's paths out, as an old item may name one that moved since.
+  - **Scenario.** Someone follows the path, or looks for the file, and finds neither.
+  - **Fix.** The path and the title name what is there now.
+  - **Resolution: done** (2026-12-07). Trivial, so the lead fixed it.
+    - **Test:** none: a path and a title. The docs tests pass.
+    - **Fix:** item 1 names `plugin/kve_automation/jobs/collection_bake/tests/bake_test_case.py`, and item 2 is "Shape
+      keys and modifiers in Collection Bake".
+- [x] **AGT-127 · `python.md` names Blender 5.2 as the source of the Python version** · `.claude/rules/python.md:51` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** "One Python: 3.13, Blender 5.2's own." The plugin is for Blender 5.3.0, whose Python is 3.13.13
+    (measured 2026-12-07).
+  - **Scenario.** An agent upgrading the tooling checks the Python of the wrong Blender.
+  - **Fix.** "Blender 5.3's own".
+  - **Resolution: done** (2026-12-07). Trivial, so the lead fixed it.
+    - **Test:** none: a version in a sentence. The lint and docs tests pass.
+    - **Fix:** "One Python: 3.13, Blender 5.3's own."
+- [x] **BAK-22 · The job's README says each setting has a tooltip, but the lists to tick and the tables show their setting's description nowhere · follows BAK-21, generation 2** · `plugin/kve_automation/jobs/collection_bake/README.md:30`, `plugin/kve_automation/jobs/collection_bake/panel.py` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** "Each setting has a tooltip that explains it." Always Bake, Never Bake, Texture Names, Bit Depth per Map
+    and Detail Boost are drawn under a plain label (`section`, `draw_table`), and their buttons' tooltips say only "Tick
+    this map, or untick it", "Add a row" or "Remove this row". Their properties' descriptions, such as Detail Boost's
+    `*` and Never Bake's advice for game engines, show nowhere, and the README doesn't explain them either.
+  - **Scenario.** A person hovers Detail Boost to learn what a name may hold, and learns nothing.
+  - **Fix.** The lists' and tables' buttons show their setting's description in their tooltip, with a test, or the
+    README narrows its sentence and explains those settings.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `Body.test_the_buttons_of_a_list_or_a_table_explain_its_setting` asks each of the nine buttons the panel
+      draws for its tooltip, and expects its setting's description in it. It failed with "Tick this map, or untick it"
+      alone.
+    - **Cause:** the tables' operator said only what its action does.
+    - **Fix:** the tooltip is the action's text, then the setting's label and description, read from its property. The
+      README says that a list's or a table's tooltip is its buttons'.
+    - **Also covered:** these five settings are the only ones drawn without a field of their own.
+- [x] **BAK-23 · The README and a tooltip call Texture Names' default rows "today's", and any table's button fills them, not only Texture Names'** · `plugin/kve_automation/jobs/collection_bake/README.md:36`, `plugin/kve_automation/jobs/collection_bake/operators.py:22, 84` · confirmed · found 2026-12-07 by two reviewers (Sonnet)
+  - **Defect.** "Until you change Texture Names, its rows are today's: a click on one makes them fields", and the
+    tooltip "Change today's rows of the table". "Today's" is the move's word for the script's defaults, and reads as a
+    date; the README names neither those rows nor Always Bake's. Every table button runs `fill_defaults`, which writes
+    the default rows of every unchanged table.
+  - **Scenario.** A tick in Never Bake turns Texture Names into fields, though the person didn't change it, and the
+    README said it wouldn't.
+  - **Fix.** A button fills only its own table, and the README and the tooltip say "the default rows" and name them.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `Body.test_a_button_writes_the_default_rows_of_its_own_table_only`: a tick in Never Bake and an Add in
+      Detail Boost leave Always Bake and Texture Names as they were. It failed with `['always_bake', 'texture_names'] !=
+      []`.
+    - **Cause:** `fill_defaults` wrote the default rows of every table never changed.
+    - **Fix:** `fill_defaults` takes the table's name, and the operator passes its own. The README and the tooltip say
+      "the default rows" and name them: Always Bake ticks Base Color, and Texture Names has Base Color as BaseColor and
+      Specular IOR Level as Specular.
+    - **Also covered:** "today's" is gone from every docstring and comment of the job.
+  - Note (2026-12-07): it follows BAK-21, generation 2, as its README half came with BAK-21's fix (the fortieth round's log).
+  - Questioned by BAK-29 (2026-12-07).
+- [x] **BAK-25 · The panel draws map names and endings with Blender's translation on, so another language shows names the bake doesn't write** · `plugin/kve_automation/jobs/collection_bake/panel.py:75-105` · measured · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** The tick boxes, the table buttons and the lists' titles pass data as text with `translate` on. The
+    plugin's dropdown passes `translate=False` for the same reason (`plugin/kve_automation/__init__.py:95`).
+  - **Scenario.** Probe: Blender 5.3.0 in French translates "Base Color" to "Couleur de base", "Specular IOR Level" to
+    "Niveau IDR de spéculaire", "Specular" to "Spéculaire". A default Texture Names button then reads "Spéculaire",
+    while the bake writes `_Specular`.
+  - **Fix.** `translate=False` wherever the text is data: a map's name, an ending, a collection's name.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `Body.test_names_and_endings_show_untranslated`: the Bake button, every tick and default row's button,
+      and the lists' titles have translation off. The recording layout now records `translate`. It failed with the texts
+      drawn translated.
+    - **Cause:** these texts were drawn with Blender's translation on.
+    - **Fix:** `translate=False` for every button but Add, whose word is the interface's, for the lists' titles, and for
+      the Bake button and its reason.
+    - **Also covered:** the section titles and Add stay translated, being the interface's own words; the tables' fields
+      show what was typed.
+  - Questioned by BAK-30 (2026-12-07).
+  - Questioned by PLG-17 (2026-12-07).
+- [x] **BAK-26 · The Bake button can name an original collection that the click then says is gone** · `plugin/kve_automation/jobs/collection_bake/source.py:22-41` · confirmed · found 2026-12-07 by two reviewers (Sonnet)
+  - **Defect.** `baked_name` returns the original's name from a result's tag without looking the collection up, while
+    `find_source` looks it up and stops when it is gone, not in the scene, or unticked. The two read the tag
+    differently.
+  - **Scenario.** `Hero` baked, then renamed `Knight`, and `Hero_baked` picked: the button reads `Bake "Hero"`, and the
+    click stops with `"Hero_baked" is already a baked result, and its original collection "Hero" is gone`.
+  - **Fix.** One function gives the collection a bake would bake, or the reason it can't, and the button and the bake
+    both use it.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `Body.test_the_bake_button_names_the_collection_it_bakes_or_says_why_it_is_disabled` adds a result whose
+      original is out of the scene, and one whose original was renamed: each shows "Bake" with the reason, and the Bake
+      operator's poll refuses. It failed with `Bake "Hero"`.
+    - **Cause:** the button read the result's tag without the checks `find_source` makes.
+    - **Fix:** `source_of` gives the collection a bake would bake, or the reason it can't, with `find_source`'s own
+      messages. `find_source`, the button and the Bake operator's poll use it.
+    - **Also covered:** a result whose original is unticked now disables the button, where the click used to stop:
+      `test_unticked_collection` follows. The README lists the button's reasons.
+    - **Decided by the developer:** the button is disabled whenever a bake would only stop, which goes beyond "enabled
+      only when a collection is picked".
+  - Questioned by BAK-32, BAK-34 (2026-12-07).
+- [x] **BAK-27 · Three things the panel does have no test: Bake Padding greyed out under Auto, a table drawn once, and the table buttons' tooltip** · `plugin/kve_automation/jobs/collection_bake/panel.py:71`, `plugin/kve_automation/jobs/collection_bake/operators.py:79-81`, `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:1267-1279` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `row.active = not (name == "bake_padding_px" and group.bake_padding_auto)` is read by no test.
+    `test_every_setting_shows_once_in_the_section_of_its_group` counts a property drawn twice, but holds a section's
+    tables as a set, so a table drawn twice isn't seen. No test reaches the `description` classmethod, whose wrong key
+    would raise only when a person hovers.
+  - **Scenario.** The greying is removed or inverted, a table is drawn twice, or a tooltip raises, and every test
+    passes.
+  - **Fix.** The tests read the row's `active` with Auto on and off, count the tables' rows as a list, and call
+    `description` for each action.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `Body.test_bake_padding_in_pixels_is_greyed_out_while_auto_is_on` reads the row's `active` with Auto on
+      and off, the recording layout recording it. `test_every_setting_shows_once_in_the_section_of_its_group` counts
+      each setting as a list. BAK-22's test calls every action's tooltip. The first two passed at once, as the finding
+      was missing tests, and failed with the row always active and with a table drawn twice.
+    - **Fix:** the tests.
+- [x] **BAK-28 · A table's name, a button's action and an icon are typed `str`, where each is one of a few names** · `plugin/kve_automation/jobs/collection_bake/operators.py:18, 53, 68`, `plugin/kve_automation/jobs/collection_bake/panel.py:86, 99, 120`, `plugin/kve_automation/jobs/collection_bake/settings.py:408`, `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:1248-1260`, `plugin/tests/plugin_test_case.py:77` · confirmed · found 2026-12-07 by two reviewers (Sonnet)
+  - **Defect.** The five tables' names, the four actions (`Action` exists) and an icon (`IconItems`) are `str` in the
+    operator, the panel, `ticked` and the tests' helpers, and `ACTIONS` is `list[tuple[str, str, str]]`.
+  - **Scenario.** A misspelt table or action passes mypy and fails only when the button is pressed.
+  - **Fix.** `Literal` types for the tables and the lists, `Action` in `ACTIONS` and the tests, `IconItems` for the icon
+    (`.claude/rules/python.md`, Typing).
+  - **Resolution: done** (2026-12-07).
+    - **Test:** mypy, through `tests/test_types.py`.
+    - **Fix:** `settings.py` has `TickList`, `TableName` and `Rows` as `Literal` types, with guards the panel dispatches
+      on without a cast. The operator's table is an enum of the five settings, `ACTIONS` is typed with `Action`, the
+      recording layout's icons are `IconItems`, and the tests' helpers take the same types.
+    - **Also covered:** the type is `TableName`, so that it isn't taken for `shared/arrays.Table`.
+- [x] **TST-147 · The types' test still says its second probe is named as the job's folder, which it doesn't stand for · follows TST-143, generation 2** · `tests/test_types.py:143-146` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** The probe `collection_bake/collection_bake.py` is named `collection_bake` by mypy from its file's name,
+    as its folder has no `__init__.py`. No module of the job is named so: they are
+    `plugin.kve_automation.jobs.collection_bake.*`.
+  - **Scenario.** A maintainer reads the probe as guarding the job's modules, which it doesn't.
+  - **Fix.** The comment says only what the probe is, a file in a folder of its own, without "as the job's folder is
+    named": the claim narrows, and no check is added.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** none: a comment narrowed, as its generation asks.
+    - **Fix:** the comment calls the probe a file in a folder of its own, which mypy names from the file, as the folder
+      has no `__init__.py`.
+- [x] **TST-148 · README.md's Adding a script still starts with a folder for a script, while its step 4 is for a job · follows TST-144, generation 2** · `README.md:121-125` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** "1. Make a folder named after the script, with the `.py` file and a `README.md` in it." A job is a
+    folder of modules in `plugin/kve_automation/jobs/`, named in the list of `jobs/__init__.py`, and step 4 already
+    names the jobs' glob.
+  - **Scenario.** Someone adds a folder at the repository's root, whose job never shows in the panel.
+  - **Fix.** Step 1 asks for the job's folder in `plugin/kve_automation/jobs/`, and its line in the list of jobs.
+  - **Resolution: done** (2026-12-07). Trivial, so the lead fixed it.
+    - **Test:** none: a sentence. The docs tests pass.
+    - **Fix:** step 1 says to make a folder for the job in `plugin/kve_automation/jobs/`, with its modules and a
+      `README.md`, and to add the job to the list in `plugin/kve_automation/jobs/__init__.py`, as its comment says. The
+      full rewrite of the section comes with the step on the rules and docs.
+  - Questioned by TST-149 (2026-12-07).
+- [x] **BAK-29 · Two docstrings of the settings say the default rows come from `fill_defaults`, which only the buttons call · follows BAK-23, generation 3** · `plugin/kve_automation/jobs/collection_bake/settings.py:65-66, 456` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `load`: "A table that never changed gives its default rows (`fill_defaults`)"; the class's docstring
+    says the same. `load` reads them through `ticked` and `endings`, from `DEFAULT_ALWAYS_BAKE` and
+    `DEFAULT_TEXTURE_NAMES`, and `fill_defaults` writes them into the scene, called only by the table's buttons.
+  - **Scenario.** A maintainer reads `load` as writing rows into the scene when a bake starts.
+  - **Fix.** Each docstring names what it relies on: `ticked` and `endings`, and the two defaults that `fill_defaults`
+    writes in. A claim narrowed, as its generation asks.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** none: two docstrings narrowed, as the generation asks.
+    - **Fix:** the class's docstring says a table never changed holds its default rows in code, in `DEFAULT_ALWAYS_BAKE`
+      and `DEFAULT_TEXTURE_NAMES`, which a bake reads through `ticked` and `endings`, and a button of the table writes
+      in before it changes it (`fill_defaults`). `load`'s says it reads them in code and writes nothing into the scene.
+- [x] **BAK-30 · The table button's docstring says its text shows untranslated, but Add's is translated · follows BAK-25, generation 2** · `plugin/kve_automation/jobs/collection_bake/panel.py:105-108` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** "Its text shows as it is, untranslated, as it is a map's name or an ending", while the code passes
+    `translate=action == "ADD"`, and only REVIEW.md says why.
+  - **Scenario.** A maintainer makes Add untranslated to match the docstring.
+  - **Fix.** The docstring says Add's word is the interface's, and stays translated.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** none: a docstring.
+    - **Fix:** `button`'s docstring says that only Add's word is the interface's, and shows translated.
+- [x] **BAK-31 · Texture Names' description doesn't say that each map needs an ending of its own · follows BAK-24, generation 2** · `plugin/kve_automation/jobs/collection_bake/settings.py:200-205` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** "The end of each texture's file name, by map. A map not listed ends with its name without spaces." The
+    bake now stops when two maps share an ending, capitals aside, and the setting's description is where a setting's
+    rule goes (`.claude/rules/docs.md`).
+  - **Scenario.** A person gives two maps one ending, and learns the rule only from the stop.
+  - **Fix.** A sentence in the description: each map needs an ending of its own, capitals aside.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `Files.test_two_maps_with_one_file_name_stop_before_the_bake` also checks that Texture Names'
+      description holds "Each map needs an ending of its own, capitals aside". It failed with the old description.
+    - **Cause:** the description didn't say the rule that BAK-24's stop enforces.
+    - **Fix:** that sentence in the description of `texture_names`.
+    - **Also covered:** no other setting has a rule that a stop enforces without its description saying so; Detail
+      Boost's states its range.
+- [x] **BAK-32 · The longer reasons under the disabled Bake button are cut off at the sidebar's usual width · follows BAK-26, generation 2** · `plugin/kve_automation/shared/layout.py:33` (`run_button`) · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** Each reason is one label, and Blender clips a label that doesn't fit, as this repository measured for
+    the dropdown's label. The reasons BAK-26 added run to about 85 characters, such as `"Hero_baked" is already a baked
+    result, and its original collection "Hero" is gone.`, where the sidebar shows about 40.
+  - **Scenario.** The end of the reason, the part that says what is wrong, is cut away. The disabled button's tooltip
+    still holds it whole.
+  - **Fix.** `run_button` draws a long reason over as many lines as it needs, with a test.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `Body.test_the_bake_button_names_the_collection_it_bakes_or_says_why_it_is_disabled` expects each reason
+      over several lines, such as `"Hero_baked" is already a baked` / `result, and its original collection` / `"Hero" is
+      gone.`. It failed with the reason as one label.
+    - **Measured** in a window at the sidebar's usual width, 280 px (Blender 5.3.0): a reason of 41 characters with an
+      icon showed whole, one of 55 was cut in the middle.
+    - **Cause:** each line of a reason was one label, which Blender cuts when it doesn't fit.
+    - **Fix:** `run_button` wraps each line of a reason at 36 characters, the measurement in a comment. A picture at 280
+      px showed both wrapped reasons whole.
+    - **Also covered:** the other messages with several lines go to popups, which size to their text.
+    - **Decided by the developer:** 36 characters a line, from the 41 measured whole.
+- [x] **BAK-33 · The job's README says each input of the Principled BSDF has a box to tick, and Emission besides · follows BAK-21, generation 2** · `plugin/kve_automation/jobs/collection_bake/README.md:34` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** "one box for each input of the Principled BSDF, and Emission". Weight, Tangent, Emission Color and
+    Emission Strength have no box, and Emission stands for the last two.
+  - **Scenario.** A person looks for a box for Emission Strength, and thinks a map is missing.
+  - **Fix.** The README says one box for each map, and that Emission is one box for both.
+  - **Resolution: done** (2026-12-07). Trivial, so the lead fixed it.
+    - **Test:** none: a sentence. The docs tests pass.
+    - **Fix:** "one box for each map of the Principled BSDF. Emission is one box for Emission Color and Emission
+      Strength."
+- [x] **BAK-34 · The job's README says the Bake button is disabled when there is nothing to bake, wider than its list of reasons · follows BAK-26, generation 2** · `plugin/kve_automation/jobs/collection_bake/README.md:16-17` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** "When there is nothing to bake, the button says **Bake**". A collection without meshes is nothing to
+    bake, and its button stays enabled, the click then stopping with its message.
+  - **Scenario.** A person reads an enabled button as a collection with something to bake.
+  - **Fix.** The lead-in says what the list after it holds. A claim narrowed.
+  - **Resolution: done** (2026-12-07). Trivial, so the lead fixed it.
+    - **Test:** none: a sentence. The docs tests pass.
+    - **Fix:** "When a bake can't start from the button, the button says **Bake**".
+- [x] **PLG-15 · No test checks that the plugin's dropdown draws the jobs' names untranslated** · `plugin/kve_automation/__init__.py:95, 99, 145`, `plugin/tests/plugin_test_case.py` (`Layout.menu`) · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** The dropdown and its rows pass `translate=False`, as the jobs' names are data. The recording layout's
+    `menu` drops `translate`, and no test reads it on the rows' operators.
+  - **Scenario.** Someone removes a `translate=False`, and a job's name shows translated in another language.
+  - **Fix.** The recording layout records `translate` in `menu` too, and the dropdown's test checks it.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `PluginTest.test_the_dropdown_shows_the_jobs_and_groups_names_untranslated` draws the dropdown and every
+      menu, and checks that no row is drawn translated, among rows of both kinds. It passed at once, as the finding was
+      a missing test, and failed with `translate=False` taken from the dropdown's button.
+    - **Fix:** the recording layout's `menu` records `translate`, as `operator` and `label` do.
+- [x] **TST-149 · README.md's Adding a script asks for a glob in the rule's `paths:` that is already there · follows TST-144, TST-148, generation 3** · `README.md:126-128` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** "Add a glob of its Python files, as `plugin/kve_automation/jobs/*/*.py` is, to the `paths:` of
+    `.claude/rules/blender-scripts.md`." The `paths:` hold that glob, which takes every job.
+  - **Scenario.** Someone adding a job writes the glob in a second time.
+  - **Fix.** The sentence goes. A claim narrowed, as its generation asks.
+  - **Resolution: done** (2026-12-07). Trivial, so the lead fixed it.
+    - **Test:** none: a sentence removed. The docs tests pass.
+    - **Fix:** step 4 asks only for the `tests` folder in `mypy.ini`'s `mypy_path`. The rule's own sentence on a new
+      script's `paths:` waits for the step on the rules, as a rule takes the user's word.
+- [x] **BAK-35 · The Copy tests never read what Copy Report puts on the clipboard** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:1581-1599` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `assertCopies` compares the report's `text()` with the expected text, and checks that the button runs
+    and prints "Copied the report to the clipboard". No test reads the operator's one effect, `window_manager.clipboard
+    = kept(...).text()` (`plugin/kve_automation/shared/report.py:111`), as the clipboard stays empty without a window.
+    Its docstring says the test reads the text the button copies.
+  - **Scenario.** Copy Report puts only the result line on the clipboard, and every test passes.
+  - **Fix.** The test runs the operator's `execute` with a stand-in window manager and reads what it wrote, or the
+    docstring and the test's name say only what they measure.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `test_copy_puts_the_whole_report_on_the_clipboard` and
+      `test_a_stop_replaces_the_report_with_why_and_the_status_bar_says_it_too`, through `assertCopies`. Both failed
+      with Copy putting only the result line on the clipboard.
+    - **Cause:** the tests compared the report's text, and never read what the operator wrote, as Blender's clipboard is
+      empty without a window and the user's own in one.
+    - **Fix:** `copied(button)` in `plugin/tests/plugin_test_case.py` runs the Copy operator's `execute` with a stand-in
+      window manager that holds the report the button names, and the test reads what it wrote.
+    - **Also covered:** the other operators' effects are read: the tables' rows, the chosen job, the bake's result.
+- [x] **PLG-16 · The warnings' list's reset, its guard and its number of rows are in no test** · `plugin/kve_automation/shared/report.py:186, 214-218`, `plugin/tests/plugin_test_case.py:133-147` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `show` sets `active_warning` to 0, `draw` shows the selected warning only when `active_warning` is below
+    the number of warnings, and the list draws `min(len(warnings), 5)` rows. The tests select warnings but never bake
+    again with a later one selected, and the recording layout drops `rows`.
+  - **Scenario.** Without the reset, a new report opens on its third warning; with one warning and the third selected,
+    the text under the list goes, or, without the guard, the panel's `draw` raises at every redraw.
+  - **Fix.** A test that selects the third warning and bakes again with one, and the recording layout records `rows`.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `test_a_new_report_selects_its_first_warning_and_shows_a_row_for_each` selects the third of three
+      warnings and bakes again with one: one row, and its warning shows whole.
+      `test_the_list_shows_five_rows_at_most_and_no_text_for_a_selection_past_its_end` shows seven warnings in five
+      rows, and a selection past the end draws no text. Each failed on a version without the reset, without the guard,
+      or with another number of rows.
+    - **Fix:** the tests, and the recording layout records `rows`. The code was right.
+- [x] **BAK-36 · No test reads that the report is drawn under the Bake button, before the settings** · `plugin/kve_automation/jobs/collection_bake/panel.py:73-74`, `plugin/kve_automation/jobs/collection_bake/README.md:30, 43` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** The README says the report shows under the Bake button, and the settings under the button and the
+    report. The tests find the report's column by its Copy button, and the Bake button by its name, so their order is
+    read nowhere.
+  - **Scenario.** The report is drawn after the settings' sections, and every test passes.
+  - **Fix.** A test reads the order of the panel's rows: the Bake button's, the report's, then the sections.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `test_the_report_shows_under_the_bake_button_and_above_the_settings` reads the panel's rows: the
+      dropdown, the Bake button, the report, then the sections in the README's order. It failed with the report drawn
+      after the sections, and with two sections swapped.
+    - **Fix:** the test.
+    - **Also covered:** the sections' order, which the README lists and no test read, as the other test compares dicts.
+- [x] **BAK-37 · `assertShown` types the report's icon `str`, where it is one of Blender's icons** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:1511` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `icon: str`, while the recording layout's `Row.icon` is `IconItems`, and the callers pass "NONE",
+    "CHECKMARK" and "CANCEL".
+  - **Scenario.** A misspelt icon passes mypy, and the test fails with a less clear message.
+  - **Fix.** `IconItems`, imported under `TYPE_CHECKING` as `plugin_test_case.py` does (`.claude/rules/python.md`,
+    Typing).
+  - **Resolution: done** (2026-12-07).
+    - **Test:** mypy, through `tests/test_types.py`: a misspelt icon passed with `str`, and fails with `IconItems`.
+    - **Fix:** `icon: "IconItems"`, imported under `TYPE_CHECKING`.
+    - **Also covered:** no other icon of the tests is typed `str`.
+  - Questioned by BAK-50 (2026-12-08).
+- [x] **BAK-38 · The README and a docstring say a file opened shows no report, which holds only when its UI is loaded** · `plugin/kve_automation/jobs/collection_bake/README.md:30-31`, `plugin/kve_automation/shared/report.py:33-34` · measured · found 2026-12-07 by two reviewers (Sonnet)
+  - **Defect.** "when you open a file, the panel shows no report", and "a file opened starts without a report". The test
+    opens a file with Load UI on, Blender's default.
+  - **Scenario.** Probe (Blender 5.3.0, without a window): after a bake, `open_mainfile(load_ui=False)` kept the
+    report's result, "Done: Hero_baked, no warnings", and so did a revert after it; an open with Load UI on emptied it.
+  - **Fix.** Both sentences say the report goes with Load UI on, and stays with it off. No handler clears it on a load,
+    as the step says the report lasts until the next bake.
+  - **Resolution: done** (2026-12-07). Trivial, so the lead fixed it.
+    - **Test:** none: two sentences narrowed. The docs tests pass, and the test of an open with Load UI on still holds.
+    - **Fix:** the README says a file opened with Load UI on, Blender's default, shows no report, and one opened with
+      Load UI off shows the report of the file left; `KVE_PG_report`'s docstring says the same, both measured.
+  - Questioned by BAK-51 (2026-12-08).
+- [x] **PLG-17 · The popup of a stop draws its lines translated, though they hold names · follows BAK-25, generation 2** · `plugin/kve_automation/shared/report.py:236` (`show_message`) · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `label(text=line)` keeps Blender's translation on, while the lines of a stop name collections, maps and
+    endings. BAK-25 measured that Blender translates such names, and its fix took `translate` off for the panel's data
+    but not here.
+  - **Scenario.** In Blender set to French, a stop's popup reads "Couleur de base" where the report and the settings say
+    "Base Color". The whole sentences, not in Blender's dictionary, stay English.
+  - **Fix.** `translate=False` on the popup's lines.
+  - **Resolution: done** (2026-12-07).
+    - **Test:** `test_the_popup_of_a_stop_says_why_untranslated` draws a stop's popup in the recording layout, through a
+      stand-in for the window, and makes the bake stop on two maps given one file name. It failed with both lines
+      translated.
+    - **Cause:** `show_message` drew its lines with Blender's translation on; BAK-25's fix missed it.
+    - **Fix:** `translate=False` on the popup's lines, and the docstring says why.
+    - **Also covered:** every `label` and `text=` of the plugin: the data is untranslated, and the interface's own
+      words, such as Copy Report, stay translated.
+- [x] **AGT-128 · Six instructions still say "the Blender scripts", and the test of the scripts' words checks nine phrases** · `.claude/rules/python.md:20, 24, 55`, `.claude/agents/reviewer.md:65, 69`, `.claude/agents/analyst.md:46`, `tests/test_docs.py:153-174` · confirmed · found 2026-12-07 by two reviewers (Sonnet)
+  - **Defect.** "the Blender scripts included", "The Blender scripts run on Blender's", "the scripts support" and the
+    like mean the plugin's code, which no file calls scripts any more.
+    `test_no_instruction_speaks_of_the_scripts_the_plugin_replaced` checks nine phrases, and these pass it; the tests'
+    own names and comments say "a script's tests" too (`tests/test_types.py:96-97, 161`, `tests/test_run_tests.py:1,
+    51`).
+  - **Scenario.** An agent reads "the Blender scripts" and looks for files that are gone.
+  - **Fix.** Each says the plugin, or its code; the tests' names and comments follow; the test's name says what it
+    checks.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_no_instruction_uses_a_phrase_of_the_scripts_the_plugin_replaced`, renamed for what it checks, with
+      "blender script", "the scripts support" and "a script's" added to its phrases. It failed on `analyst.md`,
+      `reviewer.md` and `python.md`.
+    - **Cause:** step 5 renamed the scripts' own phrases, but not "the Blender scripts" for the plugin's code.
+    - **Fix:** the instructions say the plugin, its code or a job; the tests' names, comments and docstrings follow.
+    - **Also covered:** a search of the repository, records aside, finds only the phrase list. DECISIONS.md's "any
+      defect in a script" waits for the user's word.
+- [x] **AGT-129 · The rule of `shared/` leaves out the user's "only if it makes sense", and README.md restates two rules** · `.claude/rules/blender-scripts.md:16`, `README.md:132-136` · confirmed · found 2026-12-07 by two reviewers (Sonnet)
+  - **Defect.** "what more than one job can use is in `plugin/kve_automation/shared/`" makes a duty of what the user
+    asked "of course only if it makes sense" (2026-12-07). README.md's Adding a job restates that sentence, and that a
+    job's settings are properties on the Scene, both the rule's.
+  - **Scenario.** A developer moves every generic helper to `shared/` with no second job to use it, and no sentence lets
+    a reviewer say otherwise; the two copies then drift.
+  - **Fix.** The rule says what goes to `shared/` when moving it there makes sense, as the user said, with a pin;
+    README.md points to the rule instead of restating it.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_what_jobs_share_goes_in_shared_only_if_it_makes_sense`, and
+      `test_adding_a_job_names_the_places_listed_here_and_restates_no_rule`, which asserts README.md's pointer and that
+      the section no longer restates the rule. Both failed before the fix.
+    - **Cause:** the rule made a duty of the user's "of course only if it makes sense", and README.md copied two of its
+      sentences.
+    - **Fix:** the rule: "What more than one job can use goes in `plugin/kve_automation/shared/`, only if moving it
+      there makes sense." README.md's Adding a job points to the rule for what a job shares and how it keeps its
+      settings.
+    - **Also covered:** no other doc restates the rule.
+  - Questioned by TST-161 (2026-12-08).
+- [x] **AGT-130 · The `blender-check` skill tells a probe to load the plugin, which a probe on `BakeTestCase` does already** · `.claude/skills/blender-check/SKILL.md:107-113` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** "A probe of Collection Bake can use `BakeTestCase`", then: a probe of the plugin puts `plugin` on
+    `sys.path`, imports `kve_automation` and calls its `register`. `BakeTestCase`'s `setUp` loads it already
+    (`plugin/tests/plugin_test_case.py:249-265`).
+  - **Scenario.** A probe on `BakeTestCase` that follows both registers every class twice, and Blender refuses.
+  - **Fix.** The second says a `PluginTestCase` loads the plugin in its `setUp`.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_a_probe_and_a_check_in_a_window_load_the_plugin_from_the_checkout` asserts the new sentence. It
+      failed before the fix.
+    - **Cause:** the skill told every probe of the plugin to load it, one on `BakeTestCase` included.
+    - **Fix:** a probe on `PluginTestCase`, or on `BakeTestCase`, gets the plugin from that class's `setUp`, and loads
+      it no other way; another probe loads it from the checkout.
+    - **Also covered:** the window check loads the plugin in its own script, which no test case runs.
+- [x] **TST-150 · README.md's Adding a job leaves out three places a job touches** · `README.md:127-144` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** The plugin's dropdown tests list today's rows by hand (`plugin/tests/test_kve_automation.py:49` and its
+    neighbours); the manifest's `[permissions]` give reasons that name Collection Bake's uses, which Blender shows at
+    install; and the tests of every job load by their file's name from one `sys.path`, so two jobs' `test_settings.py`
+    would clash.
+  - **Scenario.** Someone adds Clone as the section says, and the dropdown's tests fail, the install says the plugin
+    saves only the baked textures, or a test file of the new job hides another's.
+  - **Fix.** Adding a job names the three: the dropdown's tests to follow, the permissions' reasons, and test files
+    named apart from every other job's.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_adding_a_job_names_the_places_listed_here_and_restates_no_rule` requires the dropdown's tests,
+      `[permissions]` and test files named apart. It failed before the fix.
+    - **Measured** (2026-12-08): `find_tests`, given two jobs that each hold a `test_settings.py`, loaded the first's
+      twice and the second's never; mypy, with both folders on `mypy_path`, reported `Duplicate module named
+      "test_settings"` and exited 2, which fails `tests/test_types.py`.
+    - **Cause:** the section listed only the files a job itself touches.
+    - **Fix:** Adding a job has eight steps: the dropdown's tests in `plugin/tests/test_kve_automation.py`, the
+      manifest's permissions and their reasons, and test files named apart from every other job's, as mypy otherwise
+      fails.
+- [x] **TST-151 · Two pin tests of README.md claim the whole section in their names, and check a phrase** · `tests/test_docs.py:177-196` · confirmed · found 2026-12-07 by a reviewer (Sonnet)
+  - **Defect.** `test_the_readme_says_how_to_install_the_plugin_from_its_zip` checks the one clause "choose **Install
+    from Disk...** and pick the plugin's zip", and `test_adding_a_job_names_every_place_a_job_goes` checks nine phrases.
+  - **Scenario.** Step 1 of Installing the plugin is deleted, or a place a job goes is left out, as TST-150's are, and
+    the tests pass.
+  - **Fix.** Their names say what they check. A claim narrowed, no check added.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none: two names narrowed, as the finding asks.
+    - **Fix:** `test_installing_the_plugin_says_to_install_its_zip_from_disk` and
+      `test_adding_a_job_names_the_places_listed_here_and_restates_no_rule`.
+  - Questioned by TST-161 (2026-12-08).
+- [x] **BAK-39 · The Targa stop tells a person to set Bit Depth to 8 when the 16 is in Bit Depth per Map** · `plugin/kve_automation/jobs/collection_bake/bake.py:28-31` · confirmed · found 2026-12-08 by the developer (Opus)
+  - **Defect.** The check stops a bake when File Format is Targa and 16 is in Bit Depth or in any row of Bit Depth per
+    Map, with one message: "Targa files cannot be 16 bit. Use PNG or TIFF, or a Bit Depth of 8." It names neither Bit
+    Depth per Map nor the map whose row says 16.
+  - **Scenario.** Bit Depth is 8, and Normal's row of Bit Depth per Map says 16, as its first Add gives. The bake stops,
+    telling the person to set to 8 what is already 8.
+  - **Fix.** The message says which setting holds the 16: Bit Depth, or Bit Depth per Map and its map, with a test of
+    each.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none of its own: the stop and its test went with Targa, as step 7, at the user's word, keeps PNG and
+      JPEG only.
+    - **Fix:** step 7 removed Targa, the stop and its message, and the Targa greying of step 6's commit. No setting can
+      now ask for a bit depth its format can't hold: a JPEG is always saved at 8 bit, a colour row of Bit Depth per Map
+      doesn't apply while colour maps are JPEG, and every other map is PNG, at 8 or 16 bit.
+- [x] **TST-152 · The upload's failure messages say what became of the release as if each `gh` step were all or nothing** · `scripts/build_plugin.py:106-137` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** "gh could not delete the release %s, so it is as it was", and "gh deleted the release %s, then could not
+    create it again: run the upload again." `gh release create` with a file makes a draft, uploads the file and
+    publishes it, in separate requests (`gh`'s manual, 2.106.1); `delete --cleanup-tag` removes the release, then its
+    tag.
+  - **Scenario.** The upload of the zip fails after the delete: a draft `latest` stays, which the message doesn't name.
+    Or the tag's removal fails after the release's: the message says the release is as it was, and a run again puts the
+    new release on the old tag.
+  - **Fix.** Each message names the step that failed, and asks to look at the repository's releases and tags before
+    running again. A claim narrowed.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `tests/test_build_plugin.py::test_a_failure_of_gh_names_its_step_and_what_it_may_have_left`, the old
+      test with its expected words changed, as the claim narrows. It failed in its three cases on the old messages.
+    - **Cause:** each message stated one outcome per step, while `gh release delete --cleanup-tag` deletes the release,
+      then its tag (`gh`'s source, `pkg/cmd/release/delete/delete.go`), and `gh release create` with a file makes a
+      draft, uploads, then publishes, in separate requests (`gh`'s manual), both read 2026-12-08.
+    - **Fix:** each message names the step that failed and what it may have left, a release and its tag, its tag alone,
+      or a draft, and asks to look at the repository's releases and tags before running again.
+    - **Also covered:** no other wording of the script or the docs states one outcome per step.
+  - Questioned by TST-156, TST-158 (2026-12-08).
+- [x] **TST-153 · The build script's docstring says the zip is the commit's code, while git's ignored files escape its guard** · `scripts/build_plugin.py:98` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** The guard asks `git status` for changes in `plugin/` and LICENSE, which hides the files git ignores, the
+    person's own git-ignore included; the zip takes every file the manifest doesn't leave out.
+  - **Scenario.** A file that a person's git-ignore hides, such as a merge's `.orig`, reaches the zip of a clean, pushed
+    commit.
+  - **Fix.** The docstring says the zip holds the commit's files and any untracked one git ignores, very unlikely in
+    `plugin/`. A claim narrowed; no check added (the round's log).
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none: a claim narrowed, as the finding asks.
+    - **Fix:** the docstring says the zip holds the commit's files, and any file in `plugin/` that git ignores and the
+      manifest doesn't leave out, very unlikely there.
+    - **Also covered:** the manifest's `[build]` comment narrows the same way, to the files of the plugin's folder its
+      list doesn't leave out.
+- [x] **TST-154 · Some behaviours the build script and README.md state have no test** · `scripts/build_plugin.py:17`, `README.md` (Installing the plugin, Building the zip) · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** No test reaches `main`'s exit 1 with its message, or 2 for a bad argument, nor `_run`'s message when
+    `gh` or `git` can't be run, nor that `main` hands the newest Blender to the build. Nothing ties README.md's `dist/`,
+    which git ignores, to `.gitignore`, nor its release `latest` to the script's; and the release's title is the zip's
+    name, which README.md doesn't say.
+  - **Scenario.** One of them changes, and every test passes.
+  - **Fix.** A small test of each, or the sentence narrowed; README.md says the release is tagged `latest`.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_the_script_says_why_it_cant_build_and_exits_1`, `test_the_script_exits_2_for_a_bad_argument`,
+      `test_a_program_that_cant_be_run_stops_the_upload_and_is_named`, the upload's test also checking that `main` hands
+      the newest Blender to the build, and
+      `tests/test_docs.py::test_readme_names_the_build_scripts_release_and_folder_which_git_ignores`, which ties
+      README.md to the script's `RELEASE` and `DIST` and `.gitignore`. Each passed at once, as the finding was missing
+      tests, and failed with its behaviour broken in a copy of the script; the README's failed first on the missing
+      sentence.
+    - **Fix:** the tests, the script's loader moved to `tests/build_script.py` for both, and README.md says the release
+      is tagged `latest`, its title the zip's name.
+    - **Also covered:** the script's `extension validate` has no test of its own outcome, as `extension build` runs the
+      same checks, and only a test of the route could tell, which guards nothing.
+  - Questioned by TST-187 (2026-12-11).
+- [x] **BAK-40 · Every map is saved with the colour maps' JPEG quality, and the README's PNG compression and JPEG's 16 px blocks have no test** · `plugin/kve_automation/jobs/collection_bake/files.py:102-104`, `plugin/kve_automation/jobs/collection_bake/README.md:65, 104-106` · confirmed · found 2026-12-08 by two reviewers (Sonnet)
+  - **Defect.** `image.save(quality=settings.color_quality)` for data and normal PNGs too, on the one measurement that a
+    PNG ignores it. The README's "PNG files are saved at Blender's own compression" and "JPEG keeps the colours of
+    blocks of 16 px together", which sets the warning's threshold, rest on comments of one measurement, at one quality.
+  - **Scenario.** A Blender that lets `quality` set a PNG's compression, or a JPEG quality at which Blender stops
+    sampling colour at half size: the PNGs change with the colour maps' quality, or the warning's threshold is wrong,
+    and no test fails.
+  - **Fix.** `quality` only for a JPEG's save; a test of JPEG's colour sampling at several qualities, read from the file
+    as `saved_as` reads it, or the README's sentences narrowed.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_a_jpeg_is_saved_at_its_quality_with_its_colours_in_blocks_of_16_px` bakes at qualities 5 and 100
+      and reads each file's quality and colour sampling; the test of JPEG colour maps expects the 16 px blocks too. No
+      test can see the quality passed to a PNG, as Blender wrote the same PNG bytes at any quality (measured).
+    - **Cause:** the save passed the colour maps' quality to every map, and the README's 16 px blocks rested on one
+      measurement.
+    - **Fix:** the quality goes only to a JPEG's save. Measured at every quality from 1 to 100 in Blender 5.3.0: colour
+      is sampled at half size, 4:2:0, so the 16 px holds at every quality. The README says PNG has no compression
+      setting, Blender saving at its own.
+    - **Also covered:** `image.save` is called nowhere else; BAK-47, found on the way.
+- [x] **BAK-41 · Picking the colour maps' format they already have resets their options** · `plugin/kve_automation/jobs/collection_bake/settings.py:66-70, 179` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `reset_color_options` is the property's update, which Blender calls on every set, the same value
+    included; the step says a kind's options reset when its format changes. The developer's report says a re-pick resets
+    them too.
+  - **Scenario.** Colour maps at PNG with their Bit Depth at 16: the dropdown re-opened and PNG picked again sets the
+    Bit Depth to 8, without a word.
+  - **Fix.** The options reset only when the format really changes, with a test.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_picking_the_colour_maps_format_they_have_keeps_their_options` failed before the fix with `'8' !=
+      '16'`.
+    - **Cause:** a property's `update` runs on every set, the same value included, and can't see the value it replaces
+      (measured).
+    - **Fix:** the reset moves to the property's `set_transform`, which Blender gives the stored value on every set, so
+      the options reset only when the format changes; `is_property_set` and `property_unset` still work, which a
+      `get`/`set` pair would have broken (measured).
+    - **Also covered:** the plugin has no other `update` or setter.
+- [x] **BAK-42 · If Result Exists' Replace says it overwrites the earlier files, but leaves those of another format, and no test puts a JPEG in the way of Stop** · `plugin/kve_automation/jobs/collection_bake/settings.py:136`, `plugin/kve_automation/jobs/collection_bake/README.md:80, 111`, `plugin/kve_automation/jobs/collection_bake/files.py:59` · confirmed · found 2026-12-08 by two reviewers (Sonnet)
+  - **Defect.** Replace is "Delete the previous result, overwrite its files and bake again". A bake in the other format
+    writes `.jpg` where `.png` was, and the `.png` stays, as only the result's data is deleted. The only test of Stop
+    over an existing file uses PNG.
+  - **Scenario.** Colour maps baked as PNG, then as JPEG with Replace: the folder holds `Hero_baked_BaseColor.png` and
+    `.jpg`, and a game's import sees two of one name. Or `check_files` looks at `.png` for every map, and a JPEG bake in
+    Stop overwrites another .blend's `.jpg`, with every test passing.
+  - **Fix.** The description and the README say an earlier bake's files in another format stay, to delete by hand; a
+    test of Stop over an existing `.jpg`, and one of what Replace leaves when the format changes.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_stop_does_not_overwrite_a_jpeg_of_another_blend` and
+      `test_replace_leaves_the_files_of_an_earlier_bake_in_another_format` passed at once, as the code already did what
+      the docs now say; the first failed with `check_files` looking only for `.png`.
+    - **Cause:** Replace's description said it overwrites its files, and Stop was tested over a PNG only.
+    - **Fix:** Replace's description, README.md's row and a Good to know bullet say a file of an earlier bake in another
+      format stays, to delete by hand, as it may be someone else's.
+    - **Also covered:** `check_files`' message names files of the same names, and stays true.
+- [x] **BAK-43 · A .blend never saved stores its colour maps as PNG while the report warns that they are JPEG** · `plugin/kve_automation/jobs/collection_bake/files.py:92-124`, `plugin/kve_automation/jobs/collection_bake/bake.py:126` · measured · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `save_images` sets each image's format and quality only when it saves to disk; otherwise the images are
+    packed as Blender made them. `warn_of_jpeg_blocks` runs before, whatever is saved.
+  - **Scenario.** Probe (Blender 5.3.0): a .blend never saved, Output Folder `//baked`, colour maps JPEG at 256 px: the
+    Base Color image packed as PNG (`89 50 4e 47`), and the report warned "Colour Maps are JPEG, and the bake's padding
+    is 4 px..." beside "The .blend was never saved...".
+  - **Fix.** The colour maps are packed in their format when nothing is saved, or the JPEG warning comes only when a
+    JPEG is written, with a test.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_blend_that_was_never_saved` bakes the colour maps as JPEG: the packed Base Color is a PNG, "never
+      saved" is warned, and no warning names JPEG. It failed with the JPEG warning.
+    - **Cause:** the warning came whatever was saved; and Blender packs an 8-bit image it made as PNG whatever its
+      `file_format` (measured), so packing as JPEG would need a temporary file.
+    - **Fix:** the JPEG warning comes only when the bake saves to disk; its docstring and README.md say why.
+    - **Also covered:** a failed save still warns, as its colour maps may be packed from the JPEGs written.
+  - Questioned by BAK-53 (2026-12-08).
+- [x] **BAK-44 · `Settings` types the formats of data and normal maps `FileFormat`, where each is only PNG** · `plugin/kve_automation/jobs/collection_bake/settings.py:487-489` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** The properties are `Literal["PNG"]`, a dropdown of one value, and `Settings` widens them to PNG or JPEG.
+  - **Scenario.** A test or a change that gives data maps JPEG passes mypy.
+  - **Fix.** `Literal["PNG"]` for both on `Settings` (`.claude/rules/python.md`, Typing).
+  - **Resolution: done** (2026-12-08).
+    - **Test:** mypy: a scratch file giving data and normal maps JPEG passed before, and failed after with
+      `[assignment]`.
+    - **Fix:** `Literal["PNG"]` for both on `Settings`, and on the `FileFormats` Protocol, which had the same widening.
+    - **Also covered:** no other field of `Settings` is wider than its property.
+- [x] **BAK-45 · The JPEG warning, with Auto Bake Padding, sends the person to a larger Texture Size only** · `plugin/kve_automation/jobs/collection_bake/files.py:74-78` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** "Use PNG, or a larger Texture Size, as Auto Bake Padding grows with it." Auto's padding is UV Padding
+    times Texture Size, so a larger UV Padding fixes it too.
+  - **Scenario.** At 4096 px with a UV Padding of 0.002, the warning sends the person to 8192 px, four times the bake
+    and the files, where a UV Padding of 0.004 would do.
+  - **Fix.** The message names a larger UV Padding too.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_colour_maps_as_jpeg_warn_when_the_padding_is_under_16_px` expects "PNG, or a larger Texture Size
+      or UV Padding". It failed before the fix.
+    - **Fix:** with Auto, the warning names a larger Texture Size or UV Padding, as Auto Bake Padding grows with both;
+      README.md says the same.
+    - **Also covered:** no other message advises a larger texture alone.
+- [x] **BAK-46 · No test bakes colour maps at 16 bit through their own Bit Depth, and two comments are garbled** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:871-874`, `plugin/kve_automation/jobs/collection_bake/settings.py:374-375` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** Colour maps reach 16 bit in the tests only through a row of Bit Depth per Map, as the test of each
+    kind's bit depth sets `color_bit_depth` to 8. "Base Color's row of Bit Depth per Map applies to Roughness's only"
+    and "In Blender 5.3, which a test reads them from" say other than they mean.
+  - **Scenario.** `bit_depth` ignores `color_bit_depth`, and every test passes; a reader of the comment thinks Base
+    Color's row applies to Roughness.
+  - **Fix.** A test with colour maps at 16 bit and a Base Color row at 8, which also shows a row can lower a kind; the
+    two comments say what they mean.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_the_bit_depth_of_each_kind_of_map_and_its_exceptions` sets colour maps at 16 bit through their own
+      Bit Depth, with rows lowering Emission to 8 and raising Roughness to 16. It passed at once, as the code was right,
+      and failed with `bit_depth` ignoring `color_bit_depth`.
+    - **Fix:** the test, and the garbled comments of the test, `COLOR_MAPS` and `MAPS` say what they mean.
+    - **Decided by the developer:** the lowered row is Emission's, not Base Color's, so that a 16-bit colour map with a
+      colour stays to check.
+  - Questioned by BAK-48 (2026-12-08).
+- [x] **PLG-18 · The recording layout's comment says a child of a disabled layout starts disabled, which was measured only for `active`** · `plugin/tests/plugin_test_case.py:116-123` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** "A child layout starts as its parent... and so for a disabled one": the measurement cited, in a window
+    of Blender 5.3.0, was of `active`. No panel draws a child in a disabled layout, and no test reads it.
+  - **Scenario.** Someone relies on the recording layout for a disabled parent's child, which Blender may draw
+    otherwise.
+  - **Fix.** The comment says only what was measured, or the measurement is made.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none: a comment.
+    - **Fix:** the comment says a child layout starts active as its parent, which was seen in a window, and enabled the
+      same way, which nothing measured, as no panel draws in a disabled layout.
+- [x] **BAK-47 · A JPEG Quality of 1 to 9 is written at quality 90** · `plugin/kve_automation/jobs/collection_bake/settings.py` (`color_quality`) · measured · found 2026-12-08 by the developer (Opus)
+  - **Defect.** JPEG Quality took 1 to 100, and Blender 5.3.0's `Image.save` writes a quality of 1 to 9 at 90.
+  - **Scenario.** Measured at every quality from 1 to 100: a bake at JPEG Quality 5 wrote a JPEG of quality 90, with no
+    word.
+  - **Fix.** JPEG Quality's minimum is 10.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_a_jpeg_is_saved_at_its_quality_with_its_colours_in_blocks_of_16_px` failed with a quality of 5
+      written as 90.
+    - **Fix:** `min=10` on JPEG Quality, with the measurement in a comment.
+- [x] **PLG-19 · The zip test leaves out a job's pictures but not the plugin's own, which the manifest's comment names too** · `plugin/tests/test_kve_automation.py:138-148`, `plugin/kve_automation/blender_manifest.toml:33` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** The comment says the zip leaves out "the READMEs and the pictures they show, of the plugin and of its
+    jobs"; the test's list has `jobs/collection_bake/pictures/x.png` only.
+  - **Scenario.** A pattern that leaves out a job's pictures and keeps the plugin's own passes the test.
+  - **Fix.** A picture at the plugin's top in the test's list.
+  - **Resolution: done** (2026-12-08). Trivial, so the lead fixed it.
+    - **Test:** the zip test, with `pictures/x.png` added, passes (`run_tests.py -- build_script`, OK).
+    - **Fix:** the line in the test's list of files the zip leaves out.
+- [x] **TST-155 · The docs test of the pictures is named for showing them, and counts a plain link** · `tests/test_docs.py:466-476` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `test_the_readme_and_each_jobs_readme_show_every_picture_beside_them` takes every link target, a plain
+    link as well as an image.
+  - **Scenario.** `[the panel](pictures/panel.png)` passes, though no picture shows.
+  - **Fix.** The name says what it checks. A claim narrowed.
+  - **Resolution: done** (2026-12-08). Trivial, so the lead fixed it.
+    - **Test:** the docs tests pass.
+    - **Fix:** `test_the_readme_and_each_jobs_readme_link_every_picture_beside_them`.
+- [x] **BAK-48 · No test bakes data maps at 16 bit through their own Bit Depth · follows BAK-46, generation 2** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:875-895` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** Data maps are at 8 bit in every test, but through a row of Bit Depth per Map; `data_bit_depth` is set to
+    16 nowhere. BAK-46 closed the same gap for colour maps.
+  - **Scenario.** `bit_depth` stops reading `data_bit_depth`, and a person who sets Data Maps to 16 gets 8-bit
+    Roughness, with every test passing.
+  - **Fix.** The test of each kind's bit depth sets data maps at 16 through their own Bit Depth, keeping a row that
+    lowers and one that raises.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** the test of each kind's bit depth bakes a second time, data maps at 16 through their own Bit Depth, with
+      rows raising and lowering both colour and data maps. It passed at once, as the finding was a missing test, and
+      failed with `bit_depth` reading 8 for data maps.
+    - **Fix:** the test.
+- [x] **BAK-49 · A table's rows are read untyped in the panel and the table's operator** · `plugin/kve_automation/jobs/collection_bake/panel.py:174`, `plugin/kve_automation/jobs/collection_bake/operators.py:112, 129` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `enumerate(getattr(group, name))` gives an implicit `Any`, and the operator types its rows as the base
+    `PropertyGroup` with a `cast` after, which says no more.
+  - **Scenario.** A misspelt attribute of a row passes mypy and fails only when the panel draws.
+  - **Fix.** The rows' true types, a union of the row classes, or one typed accessor beside `ticked`
+    (`.claude/rules/python.md`, Typing).
+  - **Resolution: done** (2026-12-08).
+    - **Test:** mypy: a misspelt attribute of a row passed before, and is refused after.
+    - **Fix:** `SettingRow`, the union of the row classes, and `rows_of` in `settings.py`, used by the panel and the
+      table's operator, which narrows with `isinstance` instead of a `cast`; `ticked` reads its two lists by name.
+    - **Also covered:** the tests' helpers use `rows_of`.
+  - Questioned by BAK-54 (2026-12-08).
+- [x] **BAK-50 · The popup's stand-in in a test types its icon `str` · follows BAK-37, generation 2** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:1847, 1850` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `popup_menu(draw, *, title: str, icon: str)` and its list, where `show_message` passes `icon="ERROR"`;
+    BAK-37's Also covered says no other icon of the tests is typed `str`.
+  - **Scenario.** A misspelt icon in that test passes mypy.
+  - **Fix.** `IconItems`, imported under `TYPE_CHECKING`.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** mypy: a misspelt icon passed before, and is refused after.
+    - **Fix:** the popup's stand-in types its icon `IconItems`.
+    - **Also covered:** no other icon is typed `str`.
+- [x] **BAK-51 · A test's name and a comment of the plugin still say a file opened starts without the window manager's data · follows BAK-38, generation 2** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:1921`, `plugin/kve_automation/__init__.py:31-34` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `test_opening_a_file_starts_without_a_report_as_the_blend_doesnt_save_it`, and the comment on `CHOSEN`:
+    "a file opened ... shows the first job again". BAK-38 measured that a file opened with Load UI off keeps the window
+    manager, its report and so its chosen job.
+  - **Scenario.** A reader believes the report and the job never outlive an open.
+  - **Fix.** Both say a file opened with Load UI on. A claim narrowed.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none: a name and a comment narrowed. The renamed test opens with `load_ui=True`, and passes.
+    - **Fix:** `test_opening_a_file_with_load_ui_on_starts_without_a_report`, and the comment on `CHOSEN`: "a file
+      opened with Load UI on ... shows the first job again".
+- [x] **BAK-52 · The test that no message names a setting as the script did no longer looks for three of the script's names** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:1369-1381` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** It takes the names from `TODAY`, which step 7 rid of `file_format` and `bit_depth`; `SOURCE_COLLECTION`
+    was never in it. `FILE_FORMAT`, `BIT_DEPTH` and `SOURCE_COLLECTION` are no longer looked for.
+  - **Scenario.** A message naming `FILE_FORMAT` as the script did passes the test. None does today.
+  - **Fix.** The test looks for the old script's names, or its name says the current settings.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** the test looks for the old script's names too; a module holding "Set FILE_FORMAT, BIT_DEPTH or
+      SOURCE_COLLECTION" passed the old test and fails the new one.
+    - **Fix:** `SOURCE_COLLECTION`, `FILE_FORMAT` and `BIT_DEPTH` added to the names looked for.
+- [x] **BAK-53 · The job's README and a docstring say a .blend never saved gets no JPEG warning, which holds only with an Output Folder starting with `//` · follows BAK-43, generation 2** · `plugin/kve_automation/jobs/collection_bake/README.md:118-119`, `plugin/kve_automation/jobs/collection_bake/files.py:70-72` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** The warning is off when nothing saves to disk, `saves_to_disk()` being false only for a .blend never
+    saved and an Output Folder starting with `//`.
+  - **Scenario.** In a .blend never saved, an absolute Output Folder: the JPEGs are written and warned of, as the README
+    says they aren't.
+  - **Fix.** Both sentences name the Output Folder starting with `//`.
+  - **Resolution: done** (2026-12-08). Docs alone, so the lead fixed it.
+    - **Test:** none: two sentences narrowed. The docs and lint tests pass.
+    - **Fix:** "A `.blend` never saved, with an Output Folder that starts with `//`, saves no file and stores its colour
+      maps inside it as PNG", and the docstring the same.
+- [x] **PLG-20 · The warnings' list's `draw_item` types `data` and `active_data` as `object`** · `plugin/kve_automation/shared/report.py:78, 81` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** Both are always the report, `KVE_PG_report`, or None, and the stubs accept the narrower type, as for
+    `item`.
+  - **Scenario.** A use of either later goes unchecked.
+  - **Fix.** `KVE_PG_report | None` for both (`.claude/rules/python.md`, Typing).
+  - **Resolution: done** (2026-12-08).
+    - **Test:** mypy.
+    - **Fix:** `KVE_PG_report | None` for `data` and `active_data`.
+    - **Also covered:** the plugin's only `draw_item`.
+  - Questioned by PLG-23 (2026-12-08).
+- [x] **TST-158 · The upload's message says `gh release view` found no release whenever it failed · follows TST-152, generation 2** · `scripts/build_plugin.py:145-152` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "`gh release view` found no release latest", whatever made `view` fail; only `create`'s words are shown.
+  - **Scenario.** `gh` isn't logged in: `view` fails, then `create`, and the message states a missing release and a
+    possible draft, neither of which it knows.
+  - **Fix.** The message says `view` failed, with its words, or the script tells a missing release from another failure.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** the stop test's case of a `view` that fails otherwise failed "DID NOT RAISE"; it passes, with the
+      message and only the `view` call.
+    - **Cause:** every failure of `view` was read as a missing release.
+    - **Fix:** `_release_found` tells `gh`'s own "release not found" (`ErrReleaseNotFound` in `gh`'s source) from any
+      other failure, which stops: "`gh release view` failed, and the upload changed nothing on GitHub. gh said: ...".
+    - **Also covered:** the message after a failed `create` says the release wasn't found only when `view` said so.
+  - Note (2026-12-08): its stop test checks the message and that no `release delete` or `release create` ran, but
+    not that `gh api` didn't run, as the resolution's "only the `view` call" says. At generation 3, no check is
+    added (the forty-seventh round's log).
+- [x] **TST-159 · Parsed JSON and TOML go on as an implicit `Any` in the build script's tests and the plugin's** · `tests/test_build_plugin.py:54-59`, `plugin/tests/test_kve_automation.py:129, 166` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `json.loads` and `tomllib.load` give `Any`, which the tests pass on as typed lists and dicts.
+  - **Scenario.** A wrong key or shape of the fake `gh`'s log or the manifest passes mypy.
+  - **Fix.** `object`, narrowed with `isinstance` (`.claude/rules/python.md`, Typing, 6).
+  - **Resolution: done** (2026-12-08).
+    - **Test:** mypy: a wrong key of the fake `gh`'s log and of the manifest passed before, and is refused after.
+    - **Fix:** the fake `gh`'s log narrowed to `list[str]` through `_strings`, and the manifest read as `dict[str,
+      object]`, its permissions narrowed with `isinstance`.
+    - **Also covered:** every other `json.loads` and `tomllib.load` is already narrowed.
+- [x] **TST-160 · The test of README.md's list of jobs is weaker than `main`'s: a job without a README passes** · `tests/test_docs.py:454-476` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `main`'s test took the scripts from their code. `test_the_readme_lists_every_job_with_a_readme` and the
+    pictures' test take only the jobs that have a README, so a job with none, no row and no picture passes, while Adding
+    a job asks all three. The fake jobs have no README.
+  - **Scenario.** A new job comes without a README, and every test passes.
+  - **Fix.** The tests take the jobs from `plugin/kve_automation/jobs/*/__init__.py`, once the fake jobs go.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** the tests of README.md's list of jobs and of the pictures take every job from
+      `plugin/kve_automation/jobs/*/__init__.py`; they failed on the fake jobs, which had no README, and pass now.
+    - **Fix:** `_jobs`, and the fake jobs gone from the plugin at the user's word (2026-12-08), the tests of the
+      dropdown simulating three jobs in two groups in a copy of the plugin; PLG-8's and PLG-15's mutations still fail
+      them.
+  - Questioned by PLG-21 (2026-12-08).
+- [x] **TST-161 · A pin test's name says Adding a job restates no rule, and it checks two phrases · follows TST-151, AGT-129, generation 2** · `tests/test_docs.py:197-220` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `test_adding_a_job_names_the_places_listed_here_and_restates_no_rule` checks "properties on the Scene"
+    and "more than one job".
+  - **Scenario.** Another rule restated passes it.
+  - **Fix.** Its name says the two rules it checks. A claim narrowed.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none: a name narrowed.
+    - **Fix:**
+      `test_adding_a_job_names_the_places_listed_here_and_restates_neither_where_settings_go_nor_what_jobs_share`.
+- [x] **TST-162 · ROADMAP.md's item 4 reads Example 9's measured gap as an error** · `ROADMAP.md:76` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "a shirt was 0.045 off at half a key": the plan measured the shirt's gap to the body, 0.050 at rest and
+    0.045 at half a key, so the shirt kept it within about 0.005; no loose clothing was measured.
+  - **Scenario.** The user weighs a warning against an error the measurement doesn't show.
+  - **Fix.** The bullet says the shirt kept its gap, and that loose clothing isn't measured.
+  - **Resolution: done** (2026-12-08). Docs alone, so the lead fixed it.
+    - **Test:** none: a sentence. The docs tests pass.
+    - **Fix:** "may follow the body less exactly, which nothing measured: Example 9's shirt kept its gap to the body
+      within about 0.005, 0.050 at rest and 0.045 at half a key".
+- [x] **TST-163 · ROADMAP.md and the shape key plan say a Subdivision gives up to 8 bones, and Smooth raises a vertex's count** · `ROADMAP.md:84, 103`, `PLAN_SHAPE_KEYS_AND_MODIFIERS.md:135` · measured · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "up to 8 bones from two vertices of 4" and "Subdivision, Smooth and Data Transfer can raise a vertex's
+    count".
+  - **Scenario.** Probe (Blender 5.3.0): a quad whose 4 corners each hold 4 bones of their own, subdivided at level 1,
+    in Catmull-Clark or Simple: the centre vertex holds 16 groups, the edges' middles 8; Smooth, factor 1 and 10
+    repeats, changed no weight.
+  - **Fix.** The sentences say what was measured.
+  - **Resolution: done** (2026-12-08). Docs alone, so the lead fixed it.
+    - **Test:** none: three sentences. The docs tests pass.
+    - **Fix:** a Subdivision gives a new vertex the bones of the vertices it comes from, up to 8 at an edge's middle and
+      16 at a quad's centre, from corners of 4; Smooth changes no weight; both with the measurement's date.
+- [x] **TST-164 · The shape key plan cites line numbers of `collection_bake.py`, which the branch removed · follows TST-145, generation 2** · `PLAN_SHAPE_KEYS_AND_MODIFIERS.md:101-124` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `(:1049-1056, attach)`, `(:1053 against :1061)`, `(:1394-1403)`, `(:1128-1138)` and "The setting's
+    comment". TST-145 fixed two other stale names of the file.
+  - **Scenario.** The shape key branch takes this file as its plan and can't find the code it cites.
+  - **Fix.** Each names the module and the function.
+  - **Resolution: done** (2026-12-08). Docs alone, so the lead fixed it.
+    - **Test:** none: pointers. The docs tests pass.
+    - **Fix:** `clone_object` in `clone_objects.py`, `attach` in `result.py`, `make_baked_uvs` in `uvs.py`,
+      `prepare_clone` in `clone_objects.py`, and Apply Modifiers' description.
+- [x] **TST-165 · The shape key plan still says the bake makes the clothes' keys, which the job Copy shape keys does since** · `PLAN_SHAPE_KEYS_AND_MODIFIERS.md:19-21, 305-322` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "So the script makes the keys of the other meshes: the proposal ... is this branch's work", and the
+    proposal's list to decide still places the work in the bake. The next bullet, of 2026-12-07, gives it to the job
+    Copy shape keys.
+  - **Scenario.** The shape key branch builds the keys into Collection Bake, which ROADMAP.md's item 4 owns.
+  - **Fix.** The consequence follows the decision of 2026-12-07, and the proposal's list is that job's. The user's
+    quotes stay.
+  - **Resolution: done** (2026-12-08). Docs alone, so the lead fixed it.
+    - **Test:** none: two sentences. The docs tests pass.
+    - **Fix:** "So the other meshes get the main mesh's keys. Who makes them changed on 2026-12-07: the next bullet, a
+      job of its own"; the proposal's list is for that job to decide when it starts (ROADMAP.md, item 4).
+- [x] **AGT-131 · The `blender-check` skill's count of tests is stale** · `.claude/skills/blender-check/SKILL.md:63` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "144 tests (counted 2026-12-08)": step 8 added 4, and the Blender suite holds 148.
+  - **Scenario.** The final check's runner reads 148 against 144 and looks for a mismatch that isn't one.
+  - **Fix.** 148.
+  - **Resolution: done** (2026-12-08). Docs alone, so the lead fixed it.
+    - **Test:** none: a figure. The docs tests pass.
+    - **Fix:** "148 tests (counted 2026-12-08)".
+- [x] **PLG-21 · No test of the dropdown puts a job of no group after a group, so a group's submenu drawn after every such job passes · follows TST-160, generation 2** · `plugin/tests/test_kve_automation.py:29, 178-186`, `plugin/tests/plugin_test_case.py:246-259` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `draw_jobs`'s docstring says each group's submenu shows "at the place of the group's first job". Since
+    the fake jobs went, `add_jobs` adds its lines after Collection Bake's, and in every test each job of no group comes
+    before every group. Also, `add_jobs`'s docstring says README.md's Adding a job puts the line "at the end of
+    `JOBS`", which its step 3 doesn't say.
+  - **Scenario.** `draw_jobs` rewritten as two loops, the jobs of no group first, then each group's submenu: every
+    test of the dropdown passes. A second real job of no group, listed after a group, then shows above it.
+  - **Fix.** A job of no group between a group's jobs in `GROUPED_JOBS`, with the dropdown expected; `add_jobs`'s
+    docstring without the claim.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `DropdownTest.test_the_dropdown_shows_each_groups_submenu_with_its_jobs_at_the_place_of_its_first_job`.
+      On a two-loop `draw_jobs`, in a copy in the scratchpad, the old tests passed, 7 tests OK, and the new one fails:
+      "First differing element 1", Job D before Group A. It passes on the real code.
+    - **Fix:** `GROUPED_JOBS` holds Job D, of no group, between Group A's jobs, and the expected dropdown has Job D
+      between Group A's submenu and Group B's; `add_jobs` takes `str | None` for a group; its docstring says the new
+      lines go after the lines already in `JOBS`, in the order given. `draw_jobs` is unchanged.
+    - **Also covered:** a submenu drawn at its group's last job fails the new test too; the other tests of the dropdown
+      pass on the new data.
+- [x] **BAK-54 · A test helper still reads a table's rows as the base `PropertyGroup` · follows BAK-49, generation 2** · `plugin/kve_automation/jobs/collection_bake/tests/bake_test_case.py:195-203` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `set_property(group: PropertyGroup, ...)` and `rows: bpy_prop_collection_idprop[PropertyGroup]`, where
+    BAK-49's Also covered says the tests' helpers use `rows_of`. Its only caller passes the job's properties.
+  - **Scenario.** A misspelt attribute of a row added to the helper passes mypy.
+  - **Fix.** `group` typed as the job's `KVE_PG_collection_bake`, the rows as `SettingRow`'s.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** a change of types: mypy, and 13 Blender tests that go through `set_settings`, among them
+      `test_never_bake_and_always_bake` and `test_detail_boost`, pass before and after.
+    - **Fix:** `set_property(group: "KVE_PG_collection_bake", ...)` with
+      `rows: bpy_prop_collection_idprop[SettingRow]`, as `rows_of` types them; `rows_of` itself would make the helper
+      take the job's module, loaded per test.
+    - **Also covered:** no other helper of the tests types the job's properties or rows as the base class.
+- [x] **TST-166 · The upload's stop says GitHub would make the release at another commit, when the tag may be at the same one · follows TST-156, generation 3** · `scripts/build_plugin.py:126-130` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "it would make the new release at the tag's commit instead of <commit>": false when the tag `latest`
+    points at the commit being uploaded.
+  - **Scenario.** The release deleted on GitHub's site, its tag left at X, and X uploaded again: the stop says the
+    release would land elsewhere. Stopping is still safe.
+  - **Fix.** At generation 3, the claim narrowed only, with no check added: "which may not be <commit>".
+  - **Resolution: done** (2026-12-08).
+    - **Test:** the stop case of
+      `tests/test_build_plugin.py::test_the_upload_stops_before_any_change_when_gh_fails_or_the_tag_is_left_without_its_release`
+      failed on the old message and passes after.
+    - **Fix:** the stop message and `_release_found`'s docstring say "at the tag's commit, which may not be
+      <commit>".
+- [x] **AGT-132 · The rule on the pictures says every README picture shows the dropdown closed, which a render can't, and the user didn't ask** · `.claude/rules/docs.md:20-21`, `tests/test_agents.py:912` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "A README's pictures show the plugin's dropdown of jobs closed.", false of Collection Bake's
+    `before_and_after.png`, a render with no sidebar. The user said: "we dont need to show the top menu open in any
+    README for any job".
+  - **Scenario.** An agent writing a new job's README puts the sidebar in every picture.
+  - **Fix.** "No README's picture shows the plugin's dropdown of jobs open.", and its pin.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `tests/test_agents.py::test_a_change_of_what_a_jobs_pictures_show_retakes_them_and_no_picture_shows_the_dropdown_open`
+      failed on the old sentence and passes after.
+    - **Fix:** the new sentence; the next one says "How to take the pictures", as "them" could be read as the jobs.
+- [x] **BAK-57 · Reset to Default on a row's map dropdown makes the row Base Color, whatever the dropdown offers** · `plugin/kve_automation/jobs/collection_bake/settings.py:38-55` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `set_row_map(row, number)` writes `MAPS[number]` without checking that the dropdown offered it. Blender's
+    Reset to Default Value, from the right-click menu or Backspace over the button, calls it with the enum's default, 0,
+    unchecked: Blender 5.3.1's `RNA_property_reset`, `RNA_property_enum_get_default` and `bpy_prop_enum_set_fn`, and
+    the User Interface keymap's Backspace, read by an analyst.
+  - **Scenario.** Backspace over a Roughness row of Texture Names whose ending is `Rough`: the row becomes a second Base
+    Color row, and Base Color's files end with `Rough`. In Bit Depth per Map, the row becomes Base Color, and the bake
+    stops.
+  - **Fix.** `set_row_map` ignores a map that the row's dropdown doesn't offer.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_resetting_a_rows_map_to_its_default_leaves_the_row_as_it_was` calls the dropdown's setter with 0,
+      as Reset to Default does: it failed with `('Base Color', 'Rough') != ('Roughness', 'Rough')`, and passes.
+    - **Fix:** `set_row_map` leaves the row as it is when its dropdown doesn't offer the map, another row's included.
+    - **Also covered:** the rows of both tables, through the one setter.
+- [x] **BAK-58 · A table's Add opens an empty menu once the table has every map** · `plugin/kve_automation/jobs/collection_bake/panel.py:216` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `column.menu(ADD_MENU + name, text="Add", icon="ADD")` is drawn whatever `lacked()` returns.
+  - **Scenario.** Texture Names with all 31 maps: Add opens a popup with nothing in it.
+  - **Fix.** Add drawn disabled when the table lacks no map, as an option that doesn't apply shows (step 7).
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_add_is_disabled_once_its_table_has_every_map_it_takes` failed with both Adds enabled, and passes.
+    - **Fix:** `draw_table` draws Add in a row disabled when `lacked()` is empty.
+- [x] **BAK-59 · The Add of Texture Names and Bit Depth per Map no longer explains its setting** · `plugin/kve_automation/jobs/collection_bake/panel.py:152-168, 216`, `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:1764-1786` · confirmed · found 2026-12-08 by two reviewers (Sonnet)
+  - **Defect.** The button is now the menu's, whose tooltip is its docstring, "Add a row for a map that the table
+    lacks. Type to search the maps", without the setting's description. The README says each setting's tooltip, for a
+    table that of its buttons, explains it. `test_the_buttons_of_a_list_or_a_table_explain_its_setting` reads the
+    operator's description, not what the panel draws for these two.
+  - **Scenario.** Bit Depth per Map, empty by default, shows only Add: hovering it says nothing of the setting.
+  - **Fix.** Each Add menu's `bl_description` with the setting's label and description, and the test on the drawn menu.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_the_buttons_of_a_list_or_a_table_explain_its_setting` reads the two Add menus the panel draws: it
+      failed with no `bl_description`, and passes.
+    - **Fix:** each Add menu's `bl_description` is its action, then the table's label and description, from
+      `MAP_TABLE_TEXTS` in `settings.py`, which the properties take too: a PropertyGroup's labels are unknown before it
+      is registered, and the menus are made at import (measured in Blender 5.3.0).
+  - Questioned by BAK-66 (2026-12-08).
+- [x] **BAK-60 · In a .blend never saved, the 16-bit maps are stored inside it as EXR, where the README says PNG** · `plugin/kve_automation/jobs/collection_bake/files.py:131-137`, `plugin/kve_automation/jobs/collection_bake/README.md` · measured · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `image.pack()` on a float image, which a 16-bit map is, packs it as EXR, and the image's format becomes
+    `OPEN_EXR`. Normal maps are 16 bit by default, and only 8 bit was tested on this path.
+  - **Scenario.** Measured in Blender 5.3.0: a never-saved .blend, Output Folder `//baked`, Normal at 16 bit: both
+    images packed with the EXR signature, `file_format` `OPEN_EXR`, unpacked as `..._Normal_GL.exr` and `_DX.exr`;
+    the green exact. At 8 bit, PNGs of 8 bit.
+  - **Fix.** Say it in the README, and in the warning if it names PNG, with a test at 16 bit of what is stored.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_a_blend_never_saved_stores_its_8_bit_maps_as_png_and_its_16_bit_maps_as_exr` checks Base Color,
+      `Normal_GL` and `Normal_DX` packed as PNG at 8 bit and EXR at 16 bit. It passed before the fix, as the defect was
+      the README's claim.
+    - **Fix:** the README's sentence on a .blend never saved is a bullet of its own: each map is stored as PNG at 8 bit
+      and as EXR at 16 bit, whatever its format, so colour maps are no JPEG and get no JPEG warning. The warning names
+      no format, so it stays.
+- [x] **BAK-61 · The descriptions of Texture Names say an ending ends the file name, which `_GL` and `_DX` follow for normal maps** · `plugin/kve_automation/jobs/collection_bake/settings.py:74, 309-310` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** "The end of the file name of the map's texture", and "The end of each texture's file name, by map".
+  - **Scenario.** Someone types `Norm` for Normal and looks for `..._Norm.png`; the files are `_Norm_GL` and `_Norm_DX`.
+  - **Fix.** Both descriptions say that a normal map's two files end with `_GL` and `_DX` after it.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_coat_normal_is_saved_twice_too` checks both descriptions: it failed on the missing sentence, and
+      passes.
+    - **Fix:** "A normal map's two files end with _GL and _DX after it", in Texture Names' description and the row's
+      Ending.
+- [x] **BAK-62 · No test bakes with Pack into .blend on, so the `_DX` image's way through it is unguarded** · `plugin/kve_automation/jobs/collection_bake/files.py:133` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** Every test sets `pack_into_blend` False; `save_images` packs `images`, the `_DX` one now included, only
+    when the .blend is unsaved or the setting is on.
+  - **Scenario.** A change that leaves `_DX` out of the packing passes every test.
+  - **Fix.** A test that bakes a normal map in a saved .blend with the setting on, and checks both images packed.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_pack_into_blend_stores_both_normal_maps_inside_it` bakes in a saved .blend with the setting on,
+      and checks Base Color, `Normal_GL` and `Normal_DX` packed. It passed before, as the code packs `_DX`; with `_DX`
+      left out of the packing, it fails.
+    - **Fix:** the test.
+- [x] **BAK-63 · Three tests are weaker than their comments since the step's removals** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:1503-1507` and the JPEG and Bit Depth per Map tests · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `test_colour_maps_as_jpeg_at_their_quality_and_the_other_maps_as_png` lost the row asking 16 bit of a
+    JPEG, so nothing shows that a JPEG is saved at 8 whatever is asked, as its docstring says;
+    `test_bit_depth_per_map_offers_only_data_maps` says no colour row shows greyed out, but makes none;
+    `test_no_text_of_the_job_names_a_setting_as_the_script_did` no longer searches `NORMAL_FORMAT`, which left `TODAY`,
+    and still says three of the script's settings.
+  - **Scenario.** `bit_depth`'s JPEG branch removed: every test passes.
+  - **Fix.** `color_bit_depth="16"` in the JPEG test's bake; the comment narrowed; `NORMAL_FORMAT` added, and four.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** the JPEG test bakes with `color_bit_depth="16"`, and fails with `bit_depth`'s JPEG branch removed;
+      `NORMAL_FORMAT` is searched, and no text names it.
+    - **Fix:** that bake; the comment of `test_bit_depth_per_map_offers_only_data_maps` says only what it shows; four of
+      the script's settings.
+  - Note (2026-12-08): the comment it narrowed says a row of Bit Depth per Map always applies, where a colour or
+    normal row from an old .blend stops the bake. At generation 2, no check is added (the fiftieth round's log).
+- [x] **BAK-64 · New test helpers take a wider type than they are given** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:1671-1690` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `offered(self, data: object, ...)` always gets a row of a map table, and `add_menu`, `menu` and `add`
+    take `TableName`, where only the two tables of maps have menus: Detail Boost would raise `StopIteration`.
+  - **Scenario.** A call with Detail Boost passes mypy and fails at run time.
+  - **Fix.** `MapRow` and `MapTable`, under `TYPE_CHECKING` (`.claude/rules/python.md`, Typing).
+  - **Resolution: done** (2026-12-08).
+    - **Test:** mypy.
+    - **Fix:** `offered` takes a `MapRow`, and `add_menu`, `menu` and `add` a `MapTable`, under `TYPE_CHECKING`.
+    - **Also covered:** mypy then found a too-wide argument in the untranslated test, which passes the two rows by
+      name.
+- [x] **TST-167 · ROADMAP.md's item 7 cites a step of the branch's plan, and states a measurement that nothing shows · follows TST-157, generation 2** · `ROADMAP.md:108` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** "as chosen in step 7 of the plugin's branch, where each kind of map got its format": the plan goes with
+    the branch, and step 7 gave no map EXR, the user's choice for the height map came later. The sentence "Measured
+    2026-12-08 in Blender 5.3.0: `Image.save` writes an EXR at full float ..." has no test or code behind it.
+  - **Scenario.** After the merge, a reader looks for step 7 and finds no plan, and takes EXR as offered already.
+  - **Fix.** The user's choice of 2026-12-08 for the height map, without the step; the measurement said to be a probe's
+    that item 7 measures again, or removed.
+  - **Resolution: done** (2026-12-08). At generation 2, the fix narrows the claims.
+    - **Test:** none: the wording of a ROADMAP.md item. The docs tests pass.
+    - **Fix:** "the user's choice of 2026-12-08" for the EXR, without the step, and the measurement as "A probe of
+      2026-12-08 in Blender 5.3.0, not kept, found that ...: item 7 measures it again".
+- [x] **BAK-65 · Replace removes an earlier result's material once per slot, and raises when two slots hold it** · `plugin/kve_automation/jobs/collection_bake/result.py:25-37` · measured · found 2026-12-08 by the developer (Opus)
+  - **Defect.** The old result's materials were taken from `mesh.materials` as a list, and removed one by one: a
+    material in two slots was removed twice.
+  - **Scenario.** A result whose mesh has its material in a second slot: Replace raises `ReferenceError: StructRNA of
+    type Material has been removed` halfway, the old result half removed.
+  - **Fix.** The materials as a set.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_replace_when_the_result_has_its_material_twice` failed with that `ReferenceError`, and passes.
+    - **Fix:** the old result's materials are a set.
+    - **Also covered:** `delete_temporary` in `names.py` removes each item once.
+- [x] **BAK-66 · The texts of the tables of maps are typed as a dict of strings, where their keys are known · follows BAK-59, generation 2** · `plugin/kve_automation/jobs/collection_bake/settings.py:31-43` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `MAP_TABLE_TEXTS`, inferred as `dict[str, dict[str, str]]`: its keys are the two `MapTable`s, and each
+    value has exactly `name` and `description`.
+  - **Scenario.** A misspelt key read from it passes mypy.
+  - **Fix.** A `TypedDict` of `name` and `description`, and `dict[MapTable, ...]` (`.claude/rules/python.md`, Typing).
+  - **Resolution: done** (2026-12-08).
+    - **Test:** mypy: a scratch probe with the repository's `mypy.ini` passed `MAP_TABLE_TEXTS["texture_name"]` and a
+      `["label"]` before, and refuses both after; the nearest tests by name passed before and after.
+    - **Fix:** `MapTableTexts(TypedDict)` of `name` and `description`, and `MAP_TABLE_TEXTS: dict["MapTable",
+      MapTableTexts]`.
+    - **Also covered:** the `**` into `CollectionProperty` passes mypy with it, outside `TYPE_CHECKING`'s `else:` in the
+      probe; no other module-level dict of the plugin has values with known keys.
+- [x] **BAK-67 · Nothing shows that Replace moves an open view of an old texture to the new one, `_DX` included · follows BAK-56, generation 2** · `plugin/kve_automation/jobs/collection_bake/result.py:41-44` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `image.user_remap(new)  # an open Image Editor now shows the new texture`, run on each stale image,
+    `_GL` and `_DX` alike since BAK-56: no test has a user of the old images outside a material.
+  - **Scenario.** A wrong match of `_DX`'s ending leaves an open Image Editor on a removed image, and every test passes.
+  - **Fix.** A test where an Image Empty holds the old `_GL` and another the old `_DX`, each showing the new one after
+    Replace.
+  - **Resolution: done** (2026-12-08). A missing test.
+    - **Test:** `test_replace_moves_an_image_empty_from_each_old_normal_map_to_the_new_one`: two Image Empties show the
+      old `_GL` and `_DX`, and after Replace the new ones. It passes on the code; with the remap removed it fails with
+      `[None, None]`, and with the match skipping `_DX` with `[GL, None]`.
+    - **Fix:** the test. Blender 5.3.0 refuses `bpy.data.objects.new(name, image)`, so each empty is an empty with
+      display type Image and its `data` set.
+    - **Also covered:** a probe without a window: an area switched to the Image Editor shows the new image after
+      `user_remap`, and None without it, as the comment says.
+- [x] **BAK-68 · The tests' table of today's settings is typed `dict[str, object]`, where a union of its values' types is true** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:1430` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `TODAY: dict[str, object]`: its values are bools, numbers, strings, lists of strings and dicts of
+    strings, the types of the job's `Settings` fields. `.claude/rules/python.md`'s Typing takes a union before `object`.
+  - **Scenario.** A later reader of a value of `TODAY` gets no help from mypy.
+  - **Fix.** `dict[str, float | str | list[str] | dict[str, str]]`.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** mypy, and the tests that read `TODAY`, before and after.
+    - **Fix:** `TODAY: dict[str, float | str | list[str] | dict[str, str]]`.
+    - **Also covered:** no other table of the tests is typed `dict[str, object]`.
+- [x] **BAK-69 · Bake Padding takes a negative number, which the bake uses as 0 and the report states** · `plugin/kve_automation/jobs/collection_bake/settings.py:240-244` · measured · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `bake_padding_px` has no `min`, and `check_settings` doesn't check it, where the bake's `margin` has a
+    minimum of 0.
+  - **Scenario.** Measured in Blender 5.3.0: Auto Bake Padding off and Bake Padding -5: the bake finishes, its Base Color
+    equals a bake at 0 to the pixel, and the Details line says "BAKED at 256 px, -5 px padding". The JPEG warning gets the
+    negative margin too.
+  - **Fix.** `min=0` on the property, as the bake's own margin has.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_bake_padding_in_pixels_with_auto_off` bakes at 7 and at -5: it failed with the report's
+      `BAKED at 256 px, -5 px padding`, and passes with `0 px padding`.
+    - **Fix:** `min=0` on Bake Padding, which Blender 5.3.0 clamps -5 to when it is set.
+    - **Also covered:** Smart UV Angle, the same defect: `uv.smart_project`'s angle has a hard range of 0 to 90°, and an
+      angle outside it unwrapped as the nearer limit while the field showed -10° or 120° (measured in Blender 5.3.0). It
+      gets that range, and `test_smart_uv_angle_goes_from_0_to_90_degrees_as_smart_uv_project_does` failed with -10°
+      kept, and passes. The other number settings feed no operator out of range, or `check_settings` refuses it: BAK-71.
+- [x] **BAK-70 · The Principled BSDF's two dropdowns pass between functions as a dict of strings, where its keys and values are known** · `plugin/kve_automation/jobs/collection_bake/materials.py:385, 395, 402`, `plugin/kve_automation/jobs/collection_bake/maps.py:101` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `shader_modes(...) -> dict[str, str]` returns `distribution` and `subsurface_method` or nothing, and
+    `new_principled`, `list_channels` and `build_material` take it so, then `setattr` each.
+  - **Scenario.** A misspelt key, or a value of another dropdown, passes mypy and fails when a bake runs.
+  - **Fix.** A `TypedDict`, not total, of the two keys with the stubs' `Literal` types, set by name.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** mypy before and after, and the new
+      `test_the_result_keeps_the_distribution_and_subsurface_method_of_the_principled_bsdf`, which passes before and
+      after and fails with the setter removed.
+    - **Fix:** `ShaderModes(TypedDict, total=False)` with the stubs' `Literal`s, which Blender 5.3.0 offers; `new_principled`
+      sets each key by name.
+    - **Also covered:** the plugin's other `dict[str, str]` hold free names.
+- [x] **PLG-23 · The recording layout of the tests types Blender's data as `object`, where it is always a Blender struct · follows PLG-20, generation 2** · `plugin/tests/plugin_test_case.py:71, 104, 147, 166, 169` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `DrawItem`'s data, item and active data, `Row.data`, `Layout.prop`'s `data` and `template_list`'s two
+    pointers are `object`. Every caller passes the job's settings, a table's row or the report. PLG-20 narrowed the real
+    `draw_item`, of which `DrawItem` is the tests' copy.
+  - **Scenario.** None today: the values are compared, read with `getattr` and passed on. The rule asks for the
+    narrowest type that is true.
+  - **Fix.** `bpy_struct`, and `bpy_struct | None` for `Row.data`; `Row.given()` stays `object`.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** mypy, and `PluginTest`, `DropdownTest`, `Body`, `Report`, `Settings` and `Maps` by name, before and after.
+    - **Fix:** `bpy_struct` for `DrawItem`'s data, item and active data, `Layout.prop`'s `data` and `template_list`'s two
+      pointers; `bpy_struct | None` for `Row.data`, which `list_items` asserts set.
+- [x] **PLG-24 · "Reload Scripts (F3)" reads as if F3 reloaded the scripts, where it opens the search** · `plugin/kve_automation/__init__.py:9`, `README.md:82` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** In Blender 5.3.0's default keymap, F3 is `wm.search_menu`; Reload Scripts is in the Blender menu,
+    System, which the search finds.
+  - **Scenario.** Someone working on the plugin presses F3 for a reload and gets the search.
+  - **Fix.** Say how to reach it.
+  - **Resolution: done** (2026-12-08). Docs alone, so the lead fixed it.
+    - **Test:** none: a sentence and a comment. The docs tests pass.
+    - **Fix:** README.md: "run **Reload Scripts** to see it: in the Blender menu, System > Reload Scripts, or press F3
+      and type its name"; the comment says "Reload Scripts".
+- [x] **TST-168 · The shape key plan still lists the normal map in both conventions as work to do, which step 9 built** · `PLAN_SHAPE_KEYS_AND_MODIFIERS.md:86-87, 91-92` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "The normal map in both conventions: OpenGL, linked in the result's material, and DirectX ..." among the
+    design to build, and "the normal maps' conventions" among what an analyst checks first.
+  - **Scenario.** The shape key branch, taking this file as its plan, plans the two maps again.
+  - **Fix.** The bullet says it is built, and the check drops it.
+  - **Resolution: done** (2026-12-08). Docs alone, so the lead fixed it.
+    - **Test:** none: two sentences. The docs tests pass.
+    - **Fix:** "built on the plugin's branch on 2026-12-08. Collection Bake saves each normal map as `_GL`, OpenGL, which
+      the result's material links, and `_DX`, DirectX, its green flipped (the job's README, Good to know)"; the check
+      ends with how engines triangulate.
+- [x] **TST-169 · The upload's check of uncommitted files misses a new file in `plugin/` when git hides untracked files** · `scripts/build_plugin.py:140` · measured · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `git status --porcelain -- plugin LICENSE` obeys `status.showUntrackedFiles`.
+  - **Scenario.** Measured with git 2.50.1: with the setting at `no`, from `-c` or the repository's config, it prints
+    nothing for an untracked `plugin/b.py`; with `--untracked-files=all` it prints `?? plugin/b.py`. A person with the
+    setting uploads a zip holding a file that isn't in the commit, with no warning.
+  - **Fix.** `--untracked-files=all`, and the test's untracked case with the setting at `no` in its own repository.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_the_upload_refuses_a_plugin_whose_changes_are_not_committed` sets `status.showUntrackedFiles no` in
+      its own repository: its untracked case failed with `DID NOT RAISE CannotBuild`, and passes.
+    - **Fix:** `git status --porcelain --untracked-files=all -- plugin LICENSE`.
+    - **Also covered:** no other git call that decides anything depends on that setting.
+- [x] **BAK-71 · Six of the bake's refusals of a setting have no test** · `plugin/kve_automation/jobs/collection_bake/bake.py:28-37` · confirmed · found 2026-12-08 by the developer (Opus)
+  - **Defect.** `check_settings` stops on a UV Padding outside 0 to 0.2, a Detail Boost outside 0.05 to 20, an empty UV
+    Name or Suffix, a Texture Size under 16 and Samples under 1; no test sets one of them.
+  - **Scenario.** A change that drops one of these checks passes every test, and the bake runs on a value it can't use.
+  - **Fix.** A test of each refusal, or a range on the property where Blender clamps it, as BAK-69's fix did, and the
+    refusal gone where it can no longer happen.
+  - **Resolution: done** (2026-12-08), with steps 10 and 11.
+    - **Test:** `test_uv_padding_samples_and_boosts_stay_in_the_range_the_bake_takes` failed with a UV Padding of -0.1
+      kept, and passes; `test_an_empty_uv_name_or_suffix_stops_the_bake` passes, and failed with the refusals removed;
+      `test_a_texture_size_that_the_dropdown_does_not_offer_stops_the_bake` failed, the old code baking at 300, and passes.
+    - **Fix:** UV Padding 0 to 0.2, Detail Boost's boost 0.05 to 20 and Samples from 1 take a range on their property,
+      where Blender clamps them, and their refusals go; Texture Size, a dropdown of 512 to 4096 since step 11, can't be
+      under 16, and the bake stops instead on a size the dropdown doesn't offer, from a .blend saved before; an empty UV
+      Name or Suffix still stops the bake, now tested.
+    - **Also covered:** no other number of `check_settings` is left; Min UV Fill needs no range.
+  - Questioned by BAK-72 (2026-12-08).
+  - Note (2026-12-08): a range clamps a value when it is set; a value out of it, stored in a .blend saved before
+    the ranges, is read as it is. The plugin isn't released, so no check is added (the fifty-first round's log).
+- [x] **BAK-72 · Min UV Fill has no range, and the bake's docstring says the ranges keep every number it takes · follows BAK-71, generation 2** · `plugin/kve_automation/jobs/collection_bake/settings.py:408-413`, `plugin/kve_automation/jobs/collection_bake/bake.py:27-29` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** Min UV Fill, "0.35 is 35 %", takes any number; BAK-71's Also covered says it needs no range.
+    `check_settings`' docstring: "UV Padding, Samples and the boosts need no check here: Blender keeps each in the
+    range the bake takes", which holds for values set, not for values stored before.
+  - **Scenario.** Min UV Fill typed as 35: the islands never fill 35 times the texture, so the bake halves the padding
+    down to under 4 px, and the report blames many small islands.
+  - **Fix.** Min UV Fill from 0 to 1, with a test; the docstring says the ranges hold for values set in the panel or
+    from Python.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_uv_padding_min_uv_fill_samples_and_boosts_stay_in_the_range_the_bake_takes` failed with Min UV
+      Fill's -0.5 kept, and passes, 35 kept at 1.
+    - **Fix:** Min UV Fill from 0 to 1; `check_settings`' docstring says Blender keeps each range as a value is set, in
+      the panel or from Python.
+    - **Also covered:** every other number the bake reads unchecked has a range.
+- [x] **BAK-73 · Detail Boost's stop says no mesh is called the row's name, where the bake only leaves the mesh out, and says nothing to do** · `plugin/kve_automation/jobs/collection_bake/source.py:174-180` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `f'{label("detail_boost")}: no mesh is called "{name}". The meshes are: ...'`, raised for a row whose
+    mesh the bake doesn't take.
+  - **Scenario.** A row for a hidden mesh, then Include Hidden off: the bake says no mesh is called so, while one is,
+    and not to remove the row or pick another mesh.
+  - **Fix.** The message says the bake takes no such mesh, and what to do.
+  - **Resolution: done** (2026-12-08), with step 10's mesh object.
+    - **Test:** `test_a_detail_boost_row_whose_mesh_the_bake_does_not_take_stops_it` (a hidden mesh with Include Hidden
+      off, a mesh moved out, a collection instance's copy from outside, a mesh deleted that the row keeps) and
+      `test_a_detail_boost_row_without_a_mesh_stops_the_bake`, which failed on the old message.
+    - **Fix:** `check_boost_rows`: "a row has no mesh. Pick a mesh in it, or remove the row.", and "the bake doesn't take
+      "<mesh>" from "<collection>". Pick another mesh in its row, or remove the row."
+  - Note (2026-12-08): since step 15, the deleted mesh's case is in
+    `test_a_detail_boost_row_whose_mesh_was_deleted_stops_the_bake`, not in the test this resolution names (the
+    fifty-second round's log).
+  - Questioned by BAK-88 (2026-12-08).
+- [x] **BAK-74 · The README says a Detail Boost row boosts its own mesh only, where the copies that instances make of it are boosted too, and no test shows either** · `plugin/kve_automation/jobs/collection_bake/README.md:76`, `plugin/kve_automation/jobs/collection_bake/clone_objects.py:155-158` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** An instance takes its source's row, or its maker's: a collection instance inside the baked collection,
+    and the copies a mesh scatters by Geometry Nodes or particles.
+  - **Scenario.** Someone boosts a rock that a scatter copies, expecting the rock alone, and the copies take the space.
+  - **Fix.** The README says so, with a test of an instance taking its source's row and its maker's.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_a_detail_boost_row_reaches_the_copies_that_instances_make`: a row reaches the copies a scatter
+      makes of its mesh, and a scatter's row the copies of a mesh outside the collection; it fails without the maker's
+      row, and with the maker's row first.
+    - **Fix:** the README says a row boosts its mesh and the copies instances make of it, and a copy of a mesh without a
+      row takes the row of the mesh that makes it. Particles are not claimed: no test covers them.
+- [x] **BAK-75 · `meshes_lacked`'s docstring says it returns None with no collection to bake, where it returns an empty list** · `plugin/kve_automation/jobs/collection_bake/source.py:155-158` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** "None when there is no collection to bake", for a function typed `list[str]` that returns `[]`.
+  - **Scenario.** A caller tests for None and never sees the empty list.
+  - **Fix.** "Empty when there is no collection to bake".
+  - **Resolution: done** (2026-12-08), with step 10's mesh object.
+    - **Fix:** `meshes_lacked` went; its successor, `boost_meshes`, says "Empty when there is no collection to bake",
+      which the picker's test checks.
+- [x] **BAK-76 · No test picks a result collection for Detail Boost's list, which follows the collection the Bake button names** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:1948-1992` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** The list goes through `source_of`, which takes a result to its original; no test picks a result.
+  - **Scenario.** `picked_collection` in place of `source_of`: the list offers the result's one joined mesh, and every
+    test passes.
+  - **Fix.** The test picks `Hero_baked`, a result of `Hero`, and expects Hero's meshes; a result whose original is gone
+    gives an empty list.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_detail_boost_offers_the_meshes_of_the_original_while_its_result_is_picked`: with `Hero_baked`
+      picked, Add's menu and a row's field offer Hero's meshes, and nothing once the original is gone. It fails with
+      `picked_collection` in place of `source_of`.
+- [x] **BAK-77 · Three comments of the tests still say the Add menus are the tables of maps'** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:1742, 1831, 2063` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** "the menu of the Add of a table of maps", "The row of a table of maps' Add holds no field", "the Add
+    of a table of maps is the button of a menu" above a count of 3 menus: Detail Boost's is one.
+  - **Scenario.** A reader takes Detail Boost's Add for a plain button.
+  - **Fix.** "a table's Add".
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none: three comments.
+    - **Fix:** "a table's Add".
+- [x] **BAK-78 · The README's picture of a bake's texture shows the old default UV Padding** · `plugin/kve_automation/jobs/collection_bake/pictures/before_and_after.png` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** The picture's Base Color texture was baked at the scene's defaults, a UV Padding of 0.016 (the lead's
+    retake script sets none); step 11 made it 0.008, so a bake now packs the islands closer.
+  - **Scenario.** A reader compares a new bake with the picture and finds wider gaps there.
+  - **Fix.** Retake it at the new defaults (`.claude/rules/docs.md`, Keeping the docs current).
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none: a picture.
+    - **Fix:** retaken at the defaults, the bake's report saying "BAKED at 2048 px, 16 px padding"; the README's text
+      on it still holds.
+- [x] **BAK-79 · Detail Boost's fields walk the collection at every redraw, about 60 ms for 2000 meshes and 10 rows** · `plugin/kve_automation/jobs/collection_bake/settings.py:140-145`, `plugin/kve_automation/jobs/collection_bake/panel.py:229-231` · measured · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** Each row's search and Add's `enabled` call `taken()`, which walks every object of the collection and
+    its Boolean cutters.
+  - **Scenario.** Measured in Blender 5.3.0: one `taken()` is 0.5 ms for 200 meshes and 4.9 ms for 2000, two thirds of
+    it in `hidden_cutters`; with 10 rows, about 6 ms and 62 ms a redraw, by the comment that the search runs at each
+    redraw. The panel lags on a large collection.
+  - **Fix.** The user's change of 2026-12-08: a row holds the mesh object, whose field lists the meshes only when it
+    opens; what is left at each redraw stays one walk, for Add.
+  - **Resolution: done** (2026-12-08), with step 10's mesh object.
+    - **Test:** measured in Blender 5.3.0: a row's object field asks its poll only when its list opens, 0 times at a
+      redraw; one redraw of the job's body at 2000 meshes and 10 rows is 2.8 ms, 2.5 of them Add's `enabled`, and one
+      list of a row's field 3.1 ms.
+    - **Fix:** the rows hold the mesh object, whose poll reads a set built once per list.
+  - Questioned by BAK-82 (2026-12-08).
+- [x] **TST-170 · ROADMAP.md's items 8 and 9 state as their approach what the block above the table leaves to decide, and repeat its decisions** · `ROADMAP.md:132-133` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** Item 8 "saves one PNG of the name and bit depth picked" and item 9 "saved as PNG, and replaces the
+    files of the maps it holds ... through a Separate Color node", where the block lists the format, a packed map's own
+    file and the material's reading as open; the sizes and ratios said twice; "Blender has no tool that packs
+    channels", where its nodes can.
+  - **Scenario.** An agent starting item 9 takes an open question for a decision.
+  - **Fix.** The rows say what is decided, and point to the block for the rest.
+  - **Resolution: done** (2026-12-08). Docs alone, so the lead fixed it.
+    - **Test:** none: two rows of ROADMAP.md. The docs tests pass.
+    - **Fix:** item 8 "Blender packs channels only through nodes, with no one step that saves a packed texture", and its
+      approach points to the block; item 9 keeps ORM by default and ambient occlusion as a new map, and points to the
+      block for what is left.
+- [x] **BAK-80 · Two Detail Boost rows can hold one mesh, and the bake keeps the later row's boost without a word** · `plugin/kve_automation/jobs/collection_bake/settings.py:795`, `plugin/kve_automation/jobs/collection_bake/source.py:178-194` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `settings.detail_boost = {row.mesh: row.boost for row in group.detail_boost}` folds two rows of one
+    mesh into one key, and `check_boost_rows` sees only the dict. A Python assignment, or the table operator's ADD with
+    a mesh a row has, makes such rows; BAK-81 is a way from the panel.
+  - **Scenario.** Rows Head 2 and Head 0.5: the bake gives Head 0.5, and nothing says so.
+  - **Fix.** The bake stops on a mesh two rows hold, with a message to remove one.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_two_detail_boost_rows_of_one_mesh_stop_the_bake` failed with "the bake should have stopped".
+    - **Fix:** `settings.detail_boost` is a list of pairs, and `check_boost_rows` stops: 'Detail Boost: two rows hold
+      the mesh "Head". Remove one of them.'
+    - **Also covered:** `detail_boost()` and `uvs.py` read the list.
+- [x] **BAK-81 · The eyedropper asks a row's poll about one object, which the poll answers from the last list, or from none** · `plugin/kve_automation/jobs/collection_bake/settings.py:145-165` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `poll_row_mesh` rebuilds its set only when Blender asks about `bpy.data.objects[0]`. A click, typing,
+    a drop and a paste walk the list from that first object; the eyedropper (E over the field) asks about the object
+    under the cursor alone, and on a refusal sets the row to None without a warning (Blender 5.3's
+    `eyedropper_datablock.cc:166-224`, read by an analyst).
+  - **Scenario.** A session where no row's list was opened: E over a row's field and a click on a mesh the bake takes
+    empties the row. After a list, the eyedropper can give a row a mesh another row took since.
+  - **Fix.** The poll answers a single object rightly: its set rebuilt when the scene changed, or another way measured.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_a_detail_boost_row_takes_a_mesh_picked_with_the_eyedropper_as_its_list_would` failed with
+      `[False, False, False] != [True, False, True]`; in a window, the eyedropper left the row None before the fix, and
+      gave it the mesh after.
+    - **Fix:** the poll's cache holds the row it was found for, and is forgotten by a `depsgraph_update_post` handler, by
+      Include Hidden's and Include Child Collections' `update`, and by the table's operator; a list still finds the
+      meshes again at the first object. A list costs 3.3 ms at 2000 meshes and 10 rows.
+  - Questioned by BAK-89, BAK-91 (2026-12-08).
+  - Questioned by TST-179 (2026-12-08).
+- [x] **BAK-82 · The red row's check walks every collection's objects, for each Detail Boost row, at every redraw · follows BAK-79, generation 2** · `plugin/kve_automation/jobs/collection_bake/panel.py:266`, `plugin/kve_automation/jobs/collection_bake/source.py:172-175` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `deleted(ob)` reads `ob.users_collection`, which Blender 5.3.0 computes in Python by slicing the
+    objects of every collection (`_bpy_types.py:286-297`); BAK-79's resolution says a redraw is left with one walk.
+  - **Scenario.** A large file, with many collections and objects, and ten rows: each redraw makes ten such passes.
+  - **Fix.** A cheaper test, or the one the draw already makes for Add, measured.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** the red rows' test; measured at 2000 meshes, 10 rows and 200 more collections, a redraw is 3.1 ms, against
+      3.9 ms before.
+    - **Fix:** the red rows come from the one walk the draw makes for Add; `deleted()` and `users_collection` went.
+- [x] **BAK-83 · With Suffix in File Names off, a bake can overwrite the user's own texture files, which nothing says** · `plugin/kve_automation/jobs/collection_bake/settings.py:271-276`, `plugin/kve_automation/jobs/collection_bake/README.md:72-74, 159-160` · confirmed · found 2026-12-08 by two reviewers (Sonnet)
+  - **Defect.** Off, the files are named as exported textures often are, `Hero_BaseColor.png`; the setting's
+    description and the README speak only of the images in Blender, and If Result Exists, Replace by default,
+    overwrites a file of that name in the Output Folder.
+  - **Scenario.** An Output Folder that holds the user's `Hero_BaseColor.png`: the bake writes over it.
+  - **Fix.** The description and the README say so: Replace overwrites such a file, and Stop refuses.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none new: `test_replace_overwrites_the_files_named_without_the_suffix` and
+      `test_stop_looks_for_the_files_by_their_names_without_the_suffix_when_it_is_left_out` show what the docs now say.
+    - **Fix:** Suffix in File Names' description and the README: off, the files get a name exported textures often
+      have, which Replace overwrites and Stop stops on.
+  - Questioned by BAK-94 (2026-12-08).
+- [x] **BAK-84 · "Suffix cannot be empty." says neither why nor what to do** · `plugin/kve_automation/jobs/collection_bake/bake.py:32-33` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** The stop names the rule only, where its cause is that the suffix keeps the result apart from the
+    original, and someone who empties it to drop `_baked` from the files wants Suffix in File Names.
+  - **Scenario.** Someone empties Suffix to name the files `Hero_BaseColor.png`, and the stop doesn't point them on.
+  - **Fix.** The message says why, and to turn off Suffix in File Names for the files' names.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_an_empty_uv_name_or_suffix_stops_the_bake` failed on the old text, and passes.
+    - **Fix:** "Suffix cannot be empty, as it keeps the result's name apart from the original's in Blender. To leave it
+      out of the texture files' names, turn off Suffix in File Names."
+  - Questioned by BAK-105 (2026-12-11).
+- [x] **BAK-85 · UV Padding's reset and its icon ignore the size picked** · `plugin/kve_automation/jobs/collection_bake/settings.py:653-680` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** UV Padding's default is 2048's, 0.008: picking 4096 sets it to 0.006, so its reset icon shows though
+    the user didn't touch it, and a click sets 0.008 at 4096, not the padding step 11 suggests for the size.
+  - **Scenario.** Texture Size 4096: UV Padding shows changed, and its reset gives a padding meant for 2048.
+  - **Fix.** UV Padding differs from, and resets to, the padding the size picked suggests.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_uv_padding_differs_from_and_resets_to_the_padding_that_the_texture_size_suggests` failed, UV
+      Padding showing a reset at 4096, and passes.
+    - **Fix:** the job's `default("uv_padding")` is the size's padding (`TEXTURE_SIZES`), compared in 32 bits; Reset All
+      resets Texture Size first, in the properties' order.
+  - Questioned by BAK-90 (2026-12-08).
+- [x] **BAK-86 · The README says what a typed name and the field's X do, which no test shows** · `plugin/kve_automation/jobs/collection_bake/README.md:87-88` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** "A name that isn't in the list leaves the row as it was, and the field's X empties the row": Blender's
+    own field does that, measured once in a window; a test without a window can't show it.
+  - **Scenario.** A change of Blender's field makes the sentence false, and every test passes.
+  - **Fix.** The sentence says what the plugin's code shows, the list and its narrowing, or names the measurement.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none: a sentence.
+    - **Fix:** the README says the row's mesh is in Blender's own field of objects, whose click lists the meshes the bake
+      takes and no other row has, typing narrowing it; the sentence on a typed name and the X went.
+- [x] **BAK-87 · No test checks that a table's rows and its Add end with the reset icons' empty place** · `plugin/kve_automation/jobs/collection_bake/panel.py:265, 271`, `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `Body.ends()` reads the settings' rows, the lists' headers and the tables' titles; the rows of a table
+    and its Add are unchecked, and every picture shows the tables empty.
+  - **Scenario.** A table's row drawn with a plain `row()`: its fields end 16 px further right than the rest, and every
+    test passes, against the user's word that nothing misaligns.
+  - **Fix.** A test that each row of a table, and its Add, ends with the empty place.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_a_tables_rows_and_its_add_end_with_the_empty_place_of_the_reset_dot` passes, and fails with a
+      table's row drawn by a plain `row(align=True)`.
+    - **Fix:** the test.
+- [x] **BAK-88 · One stop message for every cause of a row whose mesh the bake doesn't take · follows BAK-73, generation 2** · `plugin/kve_automation/jobs/collection_bake/source.py:192-197` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** "the bake doesn't take ... Pick another mesh in its row, or remove the row" for a hidden mesh with
+    Include Hidden off, a mesh in a child collection left out, and a mesh moved out (`.claude/rules/docs.md`, Outcome
+    lines say what happened).
+  - **Scenario.** A row for a hidden mesh: the user removes the row, where turning on Include Hidden was the fix.
+  - **Fix.** Each cause its message, naming the setting that leaves the mesh out.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_a_detail_boost_row_whose_mesh_the_bake_does_not_take_stops_it_and_says_why` failed on the one
+      message, and passes.
+    - **Fix:** `left_out` says each cause: deleted, not in the collection, a child collection with Include Child
+      Collections off, a child collection unticked, not a mesh, a hidden cutter, hidden with Include Hidden off, and a
+      last line for any other.
+- [x] **PLG-25 · The tests' stand-in for a confirmation types its texts as `object`** · `plugin/tests/plugin_test_case.py:324-336` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `confirmation(...) -> dict[str, object]` and `invoke_confirm(..., **given: object)`, where the stubs
+    type `title`, `message` and `confirm_text` as `str`, and the rest as `str | bool | None` or a `Literal`.
+  - **Scenario.** A test reading a text as a number passes mypy.
+  - **Fix.** The narrower types (`.claude/rules/python.md`, Typing).
+  - **Resolution: done** (2026-12-08).
+    - **Test:** mypy on a scratch use: a misspelt key passed before, and is refused after.
+    - **Fix:** a `Confirmation` TypedDict, typed as the stubs type `invoke_confirm`.
+- [x] **BAK-89 · No test fails without the handler that forgets the poll's list after a change of the scene · follows BAK-81, generation 2** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:2262-2266`, `plugin/kve_automation/jobs/collection_bake/__init__.py:31` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** The test's "change of the scene" also sets Include Hidden, whose `update` forgets the list by itself.
+  - **Scenario.** The handler's registration removed: every test passes, and a mesh moved out of the collection stays in
+    the eyedropper's list.
+  - **Fix.** A test of a change of the scene alone, a mesh unlinked from the collection, then the poll.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** the eyedropper test's change of the scene is a mesh moved out of the collection alone; it fails with
+      the handler's registration removed.
+    - **Fix:** the test.
+- [x] **BAK-90 · UV Padding's default for a Texture Size the dropdown doesn't offer has no test, and the README calls the size's padding its default, which Blender's own reset doesn't give · follows BAK-85, generation 2** · `plugin/kve_automation/jobs/collection_bake/settings.py:544-549`, `plugin/kve_automation/jobs/collection_bake/README.md` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** `if name == "uv_padding" and self.texture_size:` keeps a stored size the dropdown lacks, which reads
+    "", from `int("")`; no test draws the panel in that state. Blender's Reset to Default Value, on the field, gives 0.008
+    at every size, where the README says UV Padding's default is the size's.
+  - **Scenario.** The guard dropped: the panel raises as it draws for a .blend with such a size, and every test passes.
+  - **Fix.** A test drawing the panel with a stored size of 300, its dots and their resets; the README says the size's
+    padding is what the plugin's dot and Reset All give.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_a_texture_size_that_the_dropdown_does_not_offer_shows_its_reset_dot`, a stored size of 300: both
+      dots show, and their resets and Reset All give 2048 and 0.008; it raises `ValueError` with the guard dropped.
+    - **Fix:** the test; the README says UV Padding's dot gives the padding the size picked suggests, no longer calling
+      it UV Padding's default.
+- [x] **BAK-92 · `forget_listed` types its two parameters as `object`, where the handler and the `update` give known types** · `plugin/kve_automation/jobs/collection_bake/settings.py:194` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** The handler gets a Scene and a Depsgraph, the `update` the job's settings and a Context.
+  - **Scenario.** None today: the parameters are unused. The rule asks for the narrowest type that is true.
+  - **Fix.** `Scene | KVE_PG_collection_bake | None` and `Depsgraph | Context | None` (`.claude/rules/python.md`,
+    Typing).
+  - **Resolution: done** (2026-12-08).
+    - **Test:** mypy, before and after.
+    - **Fix:** `"Scene | KVE_PG_collection_bake | KVE_PG_mesh_boost | None"` and `Depsgraph | Context | None`, a row
+      being an owner too since BAK-91.
+- [x] **PLG-26 · The README and `reset_dot` say a row's fields touch the dot, which no test can see** · `plugin/kve_automation/shared/resets.py:199`, `plugin/tests/plugin_test_case.py:171`, `README.md` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** The recording layout's `row(align=...)` drops `align`, and its `operator` drops `emboss`, so a row drawn
+    without `align=True`, or the dot drawn embossed, passes every test.
+  - **Scenario.** A row drawn with `layout.row()`: a gap opens between each field and its dot, against the user's word
+    that nothing misaligns.
+  - **Fix.** The recording layout records `align` and `emboss`, and the tests of the ends check them.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** the recording layout records `align` and `emboss`; `Body.ends()`, the table rows' test, `Body.resets()`
+      and `ResetsTest.dots()` check them, and fail with `setting_row` unaligned or the dot embossed.
+    - **Fix:** the recording layout, and the checks.
+  - Note (2026-12-08): `ResetsTest.dots()` checks the dot's `emboss`, not `align`; the job's rows are pinned in
+    Collection Bake's tests (the fifty-fourth round's log).
+- [x] **AGT-133 · The `blender-check` skill says a simulated E didn't start the eyedropper, which the keys' own place may explain** · `.claude/skills/blender-check/SKILL.md:168-171` · confirmed · found 2026-12-08 by a reviewer (Sonnet)
+  - **Defect.** "a simulated E didn't start it", measured before the finding, two bullets above it, that a simulated
+    key goes to its own `x` and `y`, the window's corner when left out, not to the mouse.
+  - **Scenario.** An agent told E can't be simulated takes the operator's way, which skips the key's binding.
+  - **Fix.** The sentence narrowed to what was measured.
+  - **Resolution: done** (2026-12-08). A sentence alone, so the lead fixed it.
+    - **Test:** none: the claim is narrowed. The docs tests pass.
+    - **Fix:** "a simulated E didn't start it, perhaps as it was sent without the mouse's place (above)".
+- [x] **BAK-94 · With Suffix in File Names off, Stop's message offers Replace to overwrite files that may be the user's own textures, and not the setting that avoids them · follows BAK-83, generation 2** · `plugin/kve_automation/jobs/collection_bake/files.py:70-76` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "They can belong to another .blend. Use another Output Folder, or set If Result Exists to Replace to
+    overwrite them.", where BAK-83 made the description and the README say the files may be the user's own textures.
+  - **Scenario.** The user's exported `Hero_BaseColor.png` in the folder: the popup offers to overwrite it.
+  - **Fix.** While the suffix is left out, the message says the files may be the user's own textures, and offers
+    turning on Suffix in File Names.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_stop_looks_for_the_files_named_without_the_suffix_and_says_they_can_be_your_own` checks the whole
+      message, and no Replace in it: it failed on the old message, and passes.
+    - **Fix:** while Suffix in File Names is off, Stop says the files can be your own textures, and to turn on Suffix in
+      File Names or use another Output Folder.
+  - Questioned by BAK-98 (2026-12-08).
+- [x] **BAK-95 · An empty Output Folder stops the bake with a message that names neither the setting nor what to do** · `plugin/kve_automation/jobs/collection_bake/files.py:52-61`, `plugin/kve_automation/jobs/collection_bake/bake.py:27-71` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `os.makedirs("")` raises, and the popup reads "The folder for the textures cannot be made:", an empty
+    line, then "No such file or directory"; `check_settings` refuses an empty UV Name and Suffix, not this.
+  - **Scenario.** The field cleared in the panel, then Bake.
+  - **Fix.** `check_settings` stops on it: Output Folder cannot be empty, and `//` is the folder of the .blend.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_an_empty_output_folder_stops_the_bake_and_says_what_it_takes` failed on "No such file or
+      directory", and passes.
+    - **Fix:** "Output Folder cannot be empty. Pick a folder for the textures. // is the folder of the .blend."
+  - Questioned by BAK-105 (2026-12-11).
+- [x] **BAK-96 · The README says what Blender's eyedropper takes, not that it empties the row when it picks anything else** · `plugin/kve_automation/jobs/collection_bake/README.md:90-92` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "Blender's eyedropper, E over the field, takes a mesh that the list offers", where the measurement in
+    `settings.py` says it empties the row on a refusal.
+  - **Scenario.** E over Head's row and a click on the floor: the row empties, where the README suggests nothing
+    changes.
+  - **Fix.** The sentence says the row empties, as after the field's X.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none: a sentence, from the measurement recorded in `settings.py`.
+    - **Fix:** "An object it picks that the list doesn't offer empties the row, as the field's X does."
+- [x] **BAK-97 · The comment of the tests' table of today's settings leaves out steps 13 and 14** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:1657-1658` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "the settings at the top of collection_bake.py before it became this job, the formats by kind of map
+    that came after, and the UV Padding that Texture Size suggests at 2048": Texture Names empty and Suffix in File
+    Names came later.
+  - **Scenario.** A reader finds Texture Names empty against the script's rows, which the comment doesn't explain.
+  - **Fix.** The comment names them, or says "and the settings added or changed since".
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none: a comment.
+    - **Fix:** "..., and the settings added or changed since".
+- [x] **PLG-27 · The reset operators' tooltip casts away the `None` the stubs give the properties, and a resets' value is typed `object`** · `plugin/kve_automation/shared/resets.py:88, 134`, `plugin/kve_automation/jobs/collection_bake/operators.py:106` · confirmed · found 2026-12-08 by two reviewers (Opus)
+  - **Defect.** `button = cast(ResetButton, properties)` and `cast(TableButton, properties)` hide `properties`' `None`,
+    where the same functions send `context` through `must`; `value: object` where the module's `Value` is true.
+  - **Scenario.** None today: Blender passes the button's properties. The rule forbids a `cast` that hides a
+    mismatch (`.claude/rules/python.md`).
+  - **Fix.** `cast(..., must(properties))`, and `Value`.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** mypy, before and after.
+    - **Fix:** `cast(ResetButton, must(properties))`, `cast(TableButton, must(properties))`, and `value: Value`.
+    - **Also covered:** no other `cast(..., properties)` in the plugin.
+- [x] **TST-171 · The tests' time limit is said to be 55 times a slowest test of 2.15 s, measured before the tests baked at 512 px and one at 4096** · `run_tests.py:19-21` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** The figure dates from `main`'s tests at 256 px; the tests now bake at 512 px, and one bakes at 2048 and
+    4096 to show a padding another test checks without a bake.
+  - **Scenario.** The comment misleads whoever sets the limit; the safety net still holds.
+  - **Fix.** The slowest test measured by name and the comment's figure with it; the 2048 and 4096 bakes kept only if
+    worth their time (`.claude/rules/blender-tests.md`, Small and fast).
+  - **Resolution: done** (2026-12-08).
+    - **Test:** the padding test now bakes no map, as the bake works out the padding first: 0.09 s, from 2.7 s, most of it
+      the 4096 bake; it fails with `round` for the truncation, or a 2048 padding under 16 px.
+    - **Fix:** `TEST_LIMIT`'s comment names the slowest test timed by name, the bit depths' test at 0.85 s (measured in
+      Blender 5.3.0); the limit stays 120 s. The JPEG threshold stays shown by its own test.
+  - Questioned by TST-177 (2026-12-08).
+- [x] **TST-172 · The fake `gh`, the parser of its log and the repository's setup are kept in the build script's test file** · `tests/test_build_plugin.py:22-102` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `FAKE_GH`, `_gh`, `_strings`, `_calls` and the `repo` fixture's setup sit with the tests, where the rule
+    puts the setup a test needs in a module of its own (`.claude/rules/python.md`, Keep each file to its main logic).
+  - **Scenario.** The next test that needs a fake `gh` copies them.
+  - **Fix.** A module beside the tests, such as `tests/fake_gh.py`, the setup in `tests/git_env.py`; the build's tests
+    by name before and after.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** the build's 19 tests, by name before and after.
+    - **Fix:** the fake `gh` and its log's parser in `tests/fake_gh.py`; `git` and `pushed_repository` in
+      `tests/git_env.py`.
+  - Questioned by TST-175 (2026-12-08).
+  - Questioned by TST-176 (2026-12-08).
+
+- [x] **BAK-98 · With Suffix in File Names off, Stop's message for a result that exists still offers Replace, which overwrites files that may be the user's own textures · follows BAK-94, generation 3** · `plugin/kve_automation/jobs/collection_bake/bake.py:174-178` · confirmed · found 2026-12-08 by two reviewers (Opus)
+  - **Defect.** `"Hero_baked" already exists. Delete or rename it, or set If Result Exists to Replace.` This stop comes
+    before `check_files`, so BAK-94's message, which offers no Replace while the suffix is off, isn't reached.
+  - **Scenario.** An earlier bake made `Hero_baked`. The user's exported `Hero_BaseColor.png`, which the .blend doesn't
+    use, is in the Output Folder. With Suffix in File Names off and Stop, the bake stops and offers Replace; with
+    Replace, the bake overwrites `Hero_BaseColor.png` on the disk, and `keep_other_textures` doesn't keep it.
+  - **Fix.** A defect of the plugin's code, so not narrowed by its generation (`.claude/agents/reviewer.md`, Follow-up
+    chains). While the suffix is off, this stop doesn't offer Replace, as BAK-94's doesn't; a test on the whole
+    message, like BAK-94's.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_stop_when_the_result_exists_offers_no_replace_while_the_files_are_named_without_the_suffix`
+      bakes, then presses Bake with Stop and the suffix off, and checks the whole message and no Replace in the
+      output: it failed on the old message, and passes.
+    - **Fix:** the stop offers Replace only while Suffix in File Names is on, and says `"Hero_baked" already exists.
+      Delete or rename it.` while it is off.
+    - **Also covered:** `test_stop_when_the_result_exists` checks the whole message with the suffix on. No other message
+      offers Replace, but BAK-94's.
+
+- [x] **TST-173 · The test of Clear Report beside Copy Report can't tell a row from a column** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:2779-2783, 2942` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `buttons()` asserts the buttons' layout is "a row of their own", and the test's name says "beside", but
+    the recording layout makes `column` the same method as `row` (`plugin/tests/plugin_test_case.py:178`).
+  - **Scenario.** `report.py` draws the buttons in `column.column()`: Clear shows under Copy, where the README says
+    "beside it", and the test passes.
+  - **Fix.** The recording layout tells a column from a row, without changing what other tests compare, and the test
+    asserts a row; or, if that weighs more than it is worth, the test's name and message stop claiming a row.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `buttons()` asserts a row, not a column: with `report.py` drawing `column.column()`, the old test
+      passed and the new one fails; with the code as it is, it passes.
+    - **Fix:** the recording layout's `Row` has a `column` field, left out of comparisons, which `Layout.column` sets.
+    - **Also covered:** the table's rows (`test_a_tables_rows_and_its_add_end_with_the_empty_place_of_the_reset_dot`)
+      and the settings' rows (`Body.ends()`), which claimed rows too, each seen failing on a column.
+
+- [x] **TST-174 · A test of Clear Report finds its operator with an untyped `getattr`, an implicit `Any`** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:2955` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `operator = getattr(getattr(bpy.ops, category), name)`, then `operator.get_rna_type()` and
+    `operator.bl_options`, unchecked by mypy (`.claude/rules/python.md`, Typing). `names.py:30`'s
+    `data = getattr(bpy.data, list_name)` is the same pattern, older.
+  - **Scenario.** A misspelt attribute on `operator` passes mypy, and fails only when the test runs.
+  - **Fix.** Typed as the precedents are, such as `operator: type[Operator] = getattr(bpy.types, RESET_TYPE)`
+    (`plugin/tests/test_kve_automation.py`), or a small Protocol; `names.py:30` too.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** mypy (`tests/test_types.py`): a misspelt attribute on the operator and in `names.py` passed it before,
+      and fails it after.
+    - **Fix:** the operator typed as the stubs' `_BPyOpsSubModOp`; `names.py`'s loop over `bpy.data`'s lists replaced
+      by a typed `delete_tagged` called once per list. Shape keys leave that list: `bpy.data.shape_keys` has no
+      `remove`, so they were skipped every time (measured in Blender 5.3.0).
+    - **Also covered:** every `getattr(` in the repository: two untyped ones in the tests go through a typed
+      `BakeTestCase.everything()`.
+  - Questioned by TST-178 (2026-12-08).
+
+- [x] **TST-175 · The tests' shared `git` runs git in the environment of the test's process, safe only after `set_git_env` · follows TST-172, generation 2** · `tests/git_env.py:37-41` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `subprocess.run(["git", *args], cwd=root, ...)` passes no `env`, and its docstring doesn't say it needs
+    `set_git_env`, where `tests/test_review.py`'s `_git` passes `env=GIT_ENV`.
+  - **Scenario.** A later test imports `git` without `set_git_env`. Run under a git hook, which sets GIT_DIR, its
+    `init`, `add` and `commit` act on the user's repository, the case `tests/test_review.py:71-76` guards against.
+  - **Fix.** `git` passes `env=git_env(os.environ)`, which changes nothing after `set_git_env`.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_the_shared_git_leaves_out_the_variables_a_git_hook_sets_without_set_git_env` sets `GIT_DIR`
+      without `set_git_env`: git made the repository there before, and in the test's folder after.
+    - **Fix:** `git` passes `env=git_env(os.environ)`; the build's tests pass.
+
+- [x] **TST-176 · The pushed repository's docstrings say its remote `origin` has the commit, where it has no remote · follows TST-172, generation 2** · `tests/git_env.py:45-46`, `tests/test_build_plugin.py:20-21` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "pushed: its remote `origin` has the commit", where `git update-ref refs/remotes/origin/main HEAD` makes
+    only a remote-tracking branch, which is all `git branch --remotes --contains` in `upload` reads.
+  - **Scenario.** A test that runs `git fetch` or `git remote get-url origin` there fails with "'origin' does not
+    appear to be a git repository".
+  - **Fix.** Both docstrings say what it is: a remote-tracking branch `origin/main` at the commit, as after a push, and
+    no remote, so nothing can be pushed from it.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_the_pushed_repository_has_origin_main_at_its_commit_and_no_remote` pins the new docstrings' claim.
+    - **Fix:** both docstrings say the repository has a remote-tracking branch `origin/main` at the commit, as after a
+      push, and no remote, so nothing can be pushed from it.
+  - Questioned by TST-180 (2026-12-08).
+
+- [x] **TST-177 · The tests' time limit is said to be about 140 times the slowest of the tests timed by name, which aren't named · follows TST-171, generation 2** · `run_tests.py:19-21` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "about 140 times the 0.85 s of test_the_bit_depth_of_each_kind_of_map_and_its_exceptions, the slowest
+    of the tests timed by name": which tests were timed is said nowhere, and slower ones were left out, such as the
+    test of JPEG's padding warning, with 5 bakes.
+  - **Scenario.** The slowest test takes 4 s: the limit is 30 times it, not 140, and the comment overstates the
+    margin.
+  - **Fix.** The comment drops the factor and the test, and says the limit is a safety net far above any test's time,
+    which each run shows in its list of its 5 slowest tests (`durations=5`).
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none: generation 2, and the fix only narrows a claim.
+    - **Fix:** the comment drops the factor and the test's name: a safety net far above any test's time, which each
+      run's list of its 5 slowest tests shows.
+
+- [x] **BAK-99 · The README's account of copies of a hidden mesh: a collection instance makes none of a mesh whose monitor is off, and a Detail Boost row can't hold such a mesh** · `plugin/kve_automation/jobs/collection_bake/README.md:96-98, 139-140` · measured · found 2026-12-08 by three reviewers (Opus)
+  - **Defect.** "The copies of a mesh whose eye or monitor is off are baked, but not the mesh": a collection instance
+    of a mesh whose monitor is off made no copy, where particles and Geometry Nodes did (probe, Blender 5.3.0: faces
+    12, 6 with the monitor off). And "A copy that a collection instance makes of a mesh outside the collection can't
+    be boosted": since step 18, a hidden mesh in the collection, or one in a hidden or unticked child collection, isn't
+    offered to a row either, so its copies take their maker's row, or none for a collection instance's.
+  - **Scenario.** `Hero` holds a hidden child collection `Rivet` and Empties that instance it: the README says the
+    rivets can be boosted, and no row can hold `Rivet`.
+  - **Fix.** The README says what the probe and the code show, in both places; README.md's line 105 wrapped as the
+    others.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** `test_the_copies_that_instances_make_of_a_hidden_mesh` bakes copies made by Geometry Nodes, a
+      collection instance and particles of meshes hidden by their eye, monitor, then camera: [85, 79, 7] faces;
+      written to the old claim, it failed on the collection instance's copy with the monitor off.
+    - **Fix:** What is included says it per kind of instance: with the eye off, every instance gives its copies; with
+      the monitor off, Geometry Nodes and particles do and a collection instance doesn't; with the camera off, none
+      does. Detail Boost says a row holds only a mesh the bake takes, so a collection instance's copy of a mesh outside
+      the collection, hidden, or in a hidden or unticked child collection can't be boosted. Line 105 wrapped.
+  - Questioned by BAK-101 (2026-12-08).
+
+- [x] **BAK-100 · Text that steps 17 and 18 left stale: a comment, a docstring and the shape key plan** · `plugin/kve_automation/jobs/collection_bake/settings.py:519`, `plugin/kve_automation/jobs/collection_bake/source.py:101`, `PLAN_SHAPE_KEYS_AND_MODIFIERS.md:116-120` · confirmed · found 2026-12-08 by two reviewers (Opus)
+  - **Defect.** `# Meshes` heads Hide Originals with the settings of What the Meshes Keep; `Taken` holds "the names of
+    what it leaves out or warns of", where nothing warns of them any more; the shape key plan says a hidden helper is
+    baked in "with only "Hidden, but included"", and a cutter in a hidden collection is baked as geometry.
+  - **Scenario.** The shape key branch's lead plans and probes a defect that step 18 removed.
+  - **Fix.** The comment names What the Meshes Keep, Hide Originals under Result; the docstring says what it leaves
+    out; the plan keeps only what is still true: a helper shown solid is baked as geometry.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none: comments, a docstring and a plan.
+    - **Fix:** `# What the Meshes Keep`, and Hide Originals under `# Result` in `settings.py`'s four lists, in the
+      panel's order; `Taken` holds "the names of what it leaves out"; the shape key plan says Boolean operands hidden
+      or shown as Wire or Bounds are left out, and other helpers are baked unless they or their child collection are
+      hidden.
+    - **Also covered:** `operators.py`'s comment on `forget_listed()` names Remove too.
+  - Questioned by BAK-102 (2026-12-08).
+
+- [x] **TST-178 · Untyped `getattr`s that TST-174's search missed · follows TST-174, generation 2** · `plugin/tests/plugin_test_case.py:378`, `plugin/kve_automation/jobs/collection_bake/tests/bake_test_case.py:419`, `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:2033, 2077, 2166`, `plugin/kve_automation/jobs/collection_bake/maps.py:113` · confirmed · found 2026-12-08 by three reviewers (Opus)
+  - **Defect.** Each is an implicit `Any`, which mypy lets through: an iteration over `getattr(row.data, row.text)`, an
+    operator called from `getattr(bpy.ops.mesh, ...)`, a menu class from `getattr(bpy.types, ...)`, two values
+    compared, and `setattr(mat, name, getattr(biggest, name))` in the plugin's code.
+  - **Scenario.** A misspelt keyword of `primitive_*_add`, or attribute, passes mypy.
+  - **Fix.** Each typed as the precedents are (`.claude/rules/python.md`, Typing): `Iterable[bpy_struct]`, the stubs'
+    `_BPyOpsSubModOp`, `type[Menu]`, `str`, `str | int`; `maps.py`'s copy as direct assignments.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** mypy's `reveal_type` at each site, inserted by a scratch script and taken out: 12 sites revealed `Any`
+      before, the 6 named and 6 more of the pattern, and each its own type after.
+    - **Fix:** `Iterable[bpy_struct]`; an `AddPrimitive` Protocol for `primitive_*_add`, as the stubs' operator type
+      can't be called; `type[Menu]`; direct reads of a row's columns; `str | int`; `maps.py`'s copy as five direct
+      assignments; the recording `Layout` declares `ui_units_x`.
+    - **Also covered:** every `getattr(` in the repository is the value of an annotated assignment or inside one.
+
+- [x] **TST-179 · The eyedropper test's hides of a mesh ask about the file's first object, whose ask always finds the meshes again, and no test asks after a Remove · follows BAK-81, generation 2** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:2343-2362` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** The mesh's eye, monitor and camera cases, and the check after Add, ask about `Arm`, which is
+    `bpy.data.objects[0]`, so `poll_row_mesh` rebuilds its list for it whether or not anything forgot it. No test asks
+    the poll after Remove, the only change that `operators.py`'s `forget_listed()` alone answers.
+  - **Scenario.** The depsgraph handler stops forgetting on an object's hide, or the operator's `forget_listed()`
+    goes: every test passes, and the eyedropper refuses a mesh that shows, or takes one another row holds.
+  - **Fix.** The object cases ask about a mesh that isn't the first, such as `Head`; a Remove case: Body's row removed,
+    then Head's field takes Body.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** the mesh's eye, monitor and camera ask about Head, the check after Add about Sandal, and a new case
+      removes Body's row, then Head's field takes Body. In a scratch copy without `operators.py`'s `forget_listed()`,
+      the new test failed at Remove and the old one passed; without the handler, the new one failed at the mesh's eye
+      and the old one only at the collection's.
+    - **Fix:** the test as above.
+
+- [x] **TST-180 · The pushed repository's docstring says nothing can be pushed from it · follows TST-176, generation 3** · `tests/git_env.py:48-49` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "It has no remote, so nothing can be pushed from it": a push with a destination named still works.
+  - **Scenario.** A later test takes the repository for a guard against any push.
+  - **Fix.** Generation 3, so the claim is narrowed, with no new check: a plain `git push` there has nowhere to go.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none: generation 3, and the fix only narrows a claim.
+    - **Fix:** "It has no remote, so a plain `git push` there has nowhere to go", and the same narrowing in
+      `tests/test_build_plugin.py`'s comment.
+
+- [x] **AGT-134 · The skill's count of the Blender suite's tests is stale again, 204 where the suite has 207** · `.claude/skills/blender-check/SKILL.md:63` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "204 tests (counted 2026-12-08)": `git grep -c "^    def test_"` counts 187, 3 and 17. The figure has
+    gone stale with nearly every step (95, 144, 148, 199, 204), AGT-131's pattern.
+  - **Scenario.** The final check's runner reads "Ran 207 tests" against 204 and looks for a mismatch that isn't one.
+  - **Fix.** The skill gives no count, which the run's own line gives (AGENTS.md, Rethink the design when fixes
+    chain); its time is measured again at the final check.
+  - **Resolution: done** (2026-12-08).
+    - **Test:** none: no test reads the line.
+    - **Fix:** the skill's line on the Blender suite gives no count, and keeps its dated time.
+
+- [x] **BAK-101 · The README says a Detail Boost row can hold only a mesh the bake takes, and the field's description that it offers any mesh of the collection · follows BAK-99, generation 2** · `plugin/kve_automation/jobs/collection_bake/README.md:98-100`, `plugin/kve_automation/jobs/collection_bake/settings.py:230-231` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "A row can hold only a mesh that the bake takes", where the next bullets and the tests say a row keeps
+    a mesh hidden or moved out, shows red and stops the bake; and "picked from the meshes of the collection that no
+    other row has", where the field offers only those the bake takes, not a hidden one.
+  - **Scenario.** A user hides `Head`, whose row is set: the README says the row can't hold it, and it does, in red.
+  - **Fix.** Both say the field offers only the meshes the bake takes, and a row of any other stops the bake; no new
+    check (generation 2, a narrowed claim).
+  - **Resolution: done** (2026-12-11).
+    - **Test:** none: generation 2, the fix only narrows a claim.
+    - **Fix:** the README says the row's field offers only the meshes the bake takes, and a row of any other mesh
+      stops the bake. The field's description says it picks from the meshes the bake takes that no other row has.
+    - **Also covered:** no other copy of either claim.
+
+- [x] **BAK-102 · The shape key plan says a helper is baked unless it or its child collection is hidden, leaving out an unticked one · follows BAK-100, generation 2** · `PLAN_SHAPE_KEYS_AND_MODIFIERS.md:118-119` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** "unless it, or the child collection that holds it, is hidden": `taken_layers` leaves out an unticked
+    child collection too.
+  - **Scenario.** The shape key branch's lead probes a Shrinkwrap target in an unticked collection, expecting it
+    baked.
+  - **Fix.** "is hidden or unticked".
+  - **Resolution: done** (2026-12-11).
+    - **Test:** none: generation 2, the fix only narrows a claim.
+    - **Fix:** "unless it is hidden, or the child collection that holds it is hidden or unticked".
+    - **Also covered:** no other copy of the claim.
+
+- [x] **PLG-28 · The run operator has no `cancel`, so a modal that Blender ends without its timer's event leaves every run button busy** · `plugin/kve_automation/shared/run.py:28-65` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** Blender calls only an operator's `cancel` when it removes its modal handler, as a file loaded does.
+    `RunOperator` has none, so `busy`, the wait cursor and the timer of no time stay.
+  - **Scenario.** A file loads in the one turn between the click and the timer's event, such as from another add-on's
+    timer: every job's button shows "Busy…", disabled, until Blender restarts. Very rare; the fix is Blender's own
+    modal template.
+  - **Fix.** A `cancel` that does what `modal`'s `finally` does and removes the timer, with a test through the click's
+    stand-ins.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** `test_the_run_button_and_the_cursor_come_back_when_a_file_loads_before_the_run_ends`, through
+      `Click.remove_handler`, which calls `cancel` as Blender does when a file loads: before the job, and between the
+      job and the next timer (PLG-29). At HEAD, "Busy…", the wait cursor and the timer stayed.
+    - **Fix:** `RunOperator.cancel` removes the timer, resets `busy`, restores the cursor and redraws. `modal` calls it
+      at the end, as Blender's modal timer template does, so a run ends in one place.
+    - **Measured:** loading a file called a modal operator's `cancel`, with the window and the window manager in its
+      context (2026-12-11, Blender 5.3.0, without a window); `cancel`'s docstring says so.
+    - **Also covered:** the plugin has no other modal operator.
+    - **Decided by the developer:** a file loaded between the job and the next timer's event ends the run through
+      `cancel`, and a job's error is then never raised: a window of one turn (AGENTS.md, Keep it simple).
+  - Questioned by TST-184 (2026-12-11).
+  - Note (2026-12-11, TST-184): the failure at HEAD, before the fix, came from the tests with a stand-in `cancel` put
+    in `Click` for that one run. On the code before the fix, the committed tests stop at `AttributeError` in
+    `Click.__init__`, as `Click` reads the operator's `cancel`. HEAD meant efc2f24.
+
+- [x] **TST-181 · The click's stand-in for `modal_handler_add` records nothing, so the tests pass when `invoke` adds no handler** · `plugin/tests/plugin_test_case.py:541` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `modal_handler_add=lambda _operator: True`, and `Click.send` calls `modal` directly.
+  - **Scenario.** `window_manager.modal_handler_add(self)` is deleted from `run.py`: every test passes, and in a
+    window the job never runs and the button stays "Busy…".
+  - **Fix.** The stand-in records the operator it is given, and a test asserts it is the click's.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** the stand-in records the operator in `Click.handlers`, and the first run button test asserts it is the
+      click's. With `window_manager.modal_handler_add(self)` deleted from `run.py`, it failed:
+      `Lists differ: [] != [namespace(…)]`.
+    - **Fix:** `modal_handler_add=self.handlers.append`.
+    - **Also covered:** `confirmation`'s stand-in already records what it is given.
+
+- [x] **TST-182 · The test of a click on Bake says the bake shows its report as without a window, and nothing measures it; the click's reports are never read** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:2783-2784`, `plugin/tests/plugin_test_case.py:533, 546, 567-568` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** The comment claims the report; the test bakes through `press_bake` and asserts none. `Click.report`
+    and `Click.reports`, which the docstring describes, are never read.
+  - **Scenario.** The report through the run button breaks, and the comment says it is covered.
+  - **Fix.** The claim made smaller: the comment's clause, and `report` and `reports` with their docstring, go.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** none: code removed and a claim narrowed.
+    - **Fix:** the comment's clause, `Click.report`, `Click.reports` and their docstring's words are gone; nothing read
+      them.
+
+- [x] **TST-183 · Strings where the stubs give a `Literal`, and an implicit `Any`, in the click's helpers** · `plugin/tests/plugin_test_case.py:447, 450, 455, 530, 552, 556, 570` · confirmed · found 2026-12-08 by a reviewer (Opus)
+  - **Defect.** `execution_context: str`, `cursor: str` and `send(event: str)`, where the stubs give
+    `OperatorContextItems`, `WindowCursorItems` and `EventTypeItems`; `**vars(button.properties)`, an implicit `Any`.
+  - **Scenario.** A misspelt cursor or event name passes mypy.
+  - **Fix.** Each typed as the stubs' `Literal` (`bpy.stub_internal.rna_enums`), and the properties as
+    `dict[str, str | int]` (`.claude/rules/python.md`, Typing).
+  - **Resolution: done** (2026-12-11).
+    - **Test:** a misspelt context, event and cursor appended to the file passed mypy before the fix, and gave three
+      `[arg-type]` errors after it; then removed.
+    - **Fix:** `OperatorContextItems`, `WindowCursorItems` and `EventTypeItems` from the stubs, and
+      `dict[str, str | int]` for the button's properties.
+    - **Also covered:** `copied` and `confirmation` pass the properties to a `SimpleNamespace`, where a type would check
+      nothing; `bake_test_case.py`'s `kind: str` are node and primitive names, which the stubs type as `str`.
+
+- [x] **BAK-103 · The one Undo step's comment rests on a measurement of the run before it ended a turn after the bake · follows PLG-29, generation 2** · `plugin/kve_automation/jobs/collection_bake/operators.py:48-50` · measured · found 2026-12-11 by a reviewer (Opus)
+  - **Defect.** "and again on 2026-12-08 with the bake run from `RunOperator.modal`": that `modal` returned FINISHED
+    in the job's own turn, and Blender pushes the Undo step at FINISHED, which now comes a turn later. PLG-29's Also
+    covered left the comment out, which backs the README's "Edit > Undo removes the whole bake at once".
+  - **Scenario.** A maintainer reads the comment as measured on the run as it is, where it wasn't.
+  - **Fix.** Measure it again and date the comment; no new check (generation 2).
+  - **Resolution: done** (2026-12-11).
+    - **Test:** none: generation 2. A runner measured it in a window, on b2676b7, with simulated clicks: a bake run
+      through the button, then one Undo, left the scene as before the bake but for the texture file; one Redo gave
+      the bake back.
+    - **Fix:** the comment says it was measured again on 2026-12-11 with the bake run from the button, whose run ends
+      a turn after the bake.
+
+- [x] **TST-184 · PLG-28's and PLG-29's resolutions record failures at HEAD that the committed tests can't show · follows PLG-28 and PLG-29, generation 2** · `REVIEW.md`, PLG-28's and PLG-29's Test lines · confirmed · found 2026-12-11 by a reviewer (Opus)
+  - **Defect.** "At HEAD, the job's timer event returned FINISHED or CANCELLED", and "At HEAD, "Busy…", the wait
+    cursor and the timer stayed": the code before the fix has no `cancel`, and `Click` reads it
+    (`inspect.getattr_static(kind, "cancel")`), so there every test through `Click` stops at `AttributeError`. The
+    developer's report says it put a stand-in `cancel` in `Click` for that one run. "At HEAD" also means `main` once
+    the branch is merged.
+  - **Scenario.** Someone checks the guard again on the old code, gets an `AttributeError`, not the recorded failure,
+    and concludes the tests don't see the bug.
+  - **Fix.** A note under each entry, as the lead never rewrites an entry; no new check (generation 2).
+  - **Resolution: done** (2026-12-11).
+    - **Test:** none: generation 2, a record.
+    - **Fix:** a note under PLG-28 and under PLG-29 says how the failures were obtained, what the committed tests do on
+      the old code, and that HEAD meant efc2f24.
+
+- [x] **AGT-135 · The `blender-check` skill doesn't say that clicks posted into Blender's own queue took the focus and the user's keys** · `.claude/skills/blender-check/SKILL.md`, Checking the interface · confirmed · found 2026-12-11 by a reviewer (Opus)
+  - **Defect.** The skill's window starts with `--no-window-focus` and sends its input with `Window.event_simulate`,
+    which can't click while a job blocks Blender. PLG-29's probe posted its clicks into that Blender's own Cocoa queue
+    instead, which brought the window to the front, where it took a few of the user's keys (round 58's log). No doc
+    says so.
+  - **Scenario.** The next probe of clicks made during a job posts them the same way, and takes the user's keys again.
+  - **Fix.** The skill gives the measured fact. Whether such clicks need the user's word is a rule, so the user's.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** none: a measured fact, no rule.
+    - **Fix:** Checking the interface says that clicks made while a job blocks Blender can't come from the steps, how
+      the probe posted them, and that they took the focus and the user's keys (measured 2026-12-11).
+
+- [x] **BAK-104 · The test that no message names a setting as the script did no longer looks for Include Child Collections and Include Hidden** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:1955` · confirmed · found 2026-12-11 by a reviewer (Opus)
+  - **Defect.** `names = {name.upper() for name in TODAY} | {"SOURCE_COLLECTION", "FILE_FORMAT", "BIT_DEPTH",
+    "NORMAL_FORMAT"}`: step 18 took `include_child_collections` and `include_hidden` out of `TODAY`, and their names in
+    capitals left the test with them. The same happened at step 7 (BAK-52) and step 9 (BAK-63): each setting that
+    leaves `TODAY` has to be added to the list by hand.
+  - **Scenario.** A message saying "Turn on INCLUDE_HIDDEN" passes
+    `test_no_text_of_the_job_names_a_setting_as_the_script_did`. No text names either setting today.
+  - **Fix.** The test lists the script's setting names once, from the script on `main`, as a constant that no change of
+    `TODAY` touches (AGENTS.md, Rethink the design when fixes chain), with a check that it fails on such a message.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** with a text "Turn on INCLUDE_HIDDEN" planted in `source.py`, the old test passed and the changed one
+      failed, `[('source.py', 'Turn on INCLUDE_HIDDEN')] != []`; then the text was removed.
+    - **Fix:** `SCRIPT_SETTINGS` lists the 32 setting names of the script on `main`, checked against it. The test looks
+      for those and for today's names in capitals; its comment says a dropped setting leaves `TODAY`, not the list.
+
+- [x] **BAK-105 · Five stop messages say what is wrong but not what to do · follows BAK-84 and BAK-95, generation 2** · `plugin/kve_automation/jobs/collection_bake/source.py:27-30, 34`, `files.py:61, 63`, `clone_objects.py:250` · confirmed · found 2026-12-11 by a reviewer (Opus)
+  - **Defect.** "… and its original collection "Hero" is gone.", "… is not in the current scene.", "The folder for the
+    textures cannot be made: …", "Blender is not allowed to save files in this folder: …" and "There are no meshes to
+    bake in …". `.claude/rules/blender-scripts.md`, Nothing goes wrong silently, asks that a stop's message say what to
+    do about it. BAK-84 and BAK-95 each fixed one message of this pattern.
+  - **Scenario.** The user renames `Hero` to `Hero_v2` and picks `Hero_baked`: the disabled button says the original
+    is gone, where it was renamed, and nothing says to pick it instead. A parent collection whose child collections are
+    all hidden stops with "There are no meshes to bake", and the report keeps only that line.
+  - **Fix.** Each message adds what to do, such as picking the original collection, or another Output Folder. The
+    no-meshes stop says that hidden or unticked meshes and child collections are left out, when any were. The tests
+    that pin these texts follow them.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** `test_the_bake_button_names_the_collection_it_bakes_or_says_why_it_is_disabled`,
+      `test_folder_that_cannot_be_used_stops_before_the_bake`, which also makes a folder that can't be made, and
+      `test_no_meshes` pin the new texts, and failed on the old ones. The new
+      `test_no_meshes_left_after_what_the_bake_skips_stops_it_and_names_what_it_skipped` failed, and passes.
+    - **Fix:** each message says what to do: click another collection in the Outliner, add the collection to the
+      scene, pick another Output Folder, put meshes in the collection. The no-meshes stop names what the bake left out,
+      with the report's own lines, only when it left anything out, and says to tick it or turn on its eye, monitor and
+      camera. The README's line on the button's reasons says "gone or renamed".
+    - **Also covered:** every `BakeError` and `poll_message_set` of the plugin. Three more stops said only what was
+      wrong, and each got a test that failed first: an empty UV Name, a mesh whose materials use too many UV maps, and
+      meshes without faces.
+    - **Decided by the developer:** the texts of the eight messages.
+
+- [x] **BAK-106 · `button`'s `translate` is always false, and its docstring describes an Add that it no longer draws** · `plugin/kve_automation/jobs/collection_bake/panel.py:145-151` · confirmed · found 2026-12-11 by a reviewer (Opus)
+  - **Defect.** `translate=action == "ADD" and not map_name`, under "Only Add's word is the interface's, and shows
+    translated": every caller passes a name with ADD (line 195), or draws TICK or REMOVE (215, 247). Since round 51's
+    fixes, Add's word comes from the menu at line 251, not from `button`.
+  - **Scenario.** A maintainer reads `button` as the place that draws a translated Add, and changes it there.
+  - **Fix.** `translate=False`, and the sentence goes, or moves to `draw_table`, which draws the menu. It changes no
+    behaviour, so the existing tests of the tables run before and after.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** none: no behaviour changes. The tables' tests, by name, passed before and after (9 tests).
+    - **Fix:** `translate=False`. The sentence on Add's word moved to a comment beside `add.menu` in `draw_table`.
+
+- [x] **PLG-30 · `Color` is any number of floats, where every colour holds three** · `plugin/kve_automation/shared/nodes.py:11` · confirmed · found 2026-12-11 by a reviewer (Opus)
+  - **Defect.** `type Color = tuple[float, ...]  # red, green, blue`: every `Color` in Collection Bake holds three
+    floats (`UNLIT`, `fit` at `materials.py:139`, `as_color` at 86), and only `set_default` is given four
+    (`materials.py:170`). `.claude/rules/python.md`, Typing, asks for the narrowest type that is true.
+  - **Scenario.** A caller unpacks a colour into three names, or reads a fourth item, and mypy says nothing.
+  - **Fix.** `Color` as three floats, `set_default`'s value taking four too, and the colours that `materials.py` builds
+    from generators written as three. First measure whether a vector socket can give `fit` other than three floats.
+  - Note (2026-12-11): not three floats yet. A node group's vector input gives two to four floats, and `fit` keeps
+    two (measured in Blender 5.3.0, BAK-107). The narrowing waits for BAK-107's fix.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** none: a narrowing of types, checked by mypy strict, with no cast and no ignore.
+    - **Fix:** `Color` is three floats, which BAK-107's `three` makes true. `set_default` also takes four, for
+      `connect`'s `(*color, 1.0)`. The colours that `materials.py` built from generators go through `rgb`, which
+      unpacks exactly three floats.
+
+- [x] **TST-185 · The test of the version raised by each part starts at 1.0.0, where a raise that leaves the later parts as they are gives the same versions** · `tests/test_build_plugin.py:148-158` · confirmed · found 2026-12-11 by a reviewer (Opus)
+  - **Defect.** `MANIFEST_TEXT` holds `version = "1.0.0"`, and the test expects 1.0.1, 1.1.0 and 2.0.0: a `_raised` that
+    adds one to the part named without setting the later parts to 0 gives the same. The module's docstring, `_raised`'s
+    and README.md say the later parts go back to 0.
+  - **Scenario.** A regression in `_raised`: `--release minor` from 1.0.3 releases 1.1.3, and every test passes.
+  - **Fix.** The test starts from 1.2.3, committed and pushed, and expects 1.2.4, 1.3.0 and 2.0.0.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** the test starts from 1.2.3, committed and pushed, and expects 1.2.4, 1.3.0 and 2.0.0. With `_raised`
+      leaving the later parts as they are, it failed: minor gave 1.3.3, major 2.2.3; `_raised` was put back.
+    - **Fix:** in the test only; `MANIFEST_TEXT` stays at 1.0.0, so its `schema_version` line still guards the anchored
+      match.
+
+- [x] **TST-186 · A release stopped by Ctrl-C or by an error other than `CannotBuild` during the build leaves the manifest's version raised and not committed** · `scripts/build_plugin.py:196-206` · confirmed · found 2026-12-11 by a reviewer (Opus)
+  - **Defect.** The manifest is written raised, then `except CannotBuild` alone puts it back: a `KeyboardInterrupt`
+    during Blender's build, a `StopIteration` from finding the zip, or an `OSError` from the rename go past it. The
+    module's docstring says a failed build or commit puts the version back.
+  - **Scenario.** The user presses Ctrl-C during the build. The next run refuses, as plugin/ has changes not committed,
+    and following its advice puts an unreleased version on `main`.
+  - **Fix.** The manifest goes back on any exception before the commit, a `CannotBuild` alone getting the message; a
+    test with a build that raises `KeyboardInterrupt`.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** `test_a_build_stopped_by_ctrl_c_puts_the_manifest_back_and_commits_nothing`, a build that raises
+      `KeyboardInterrupt`: it failed with the manifest left at 1.0.1, and passes.
+    - **Fix:** `except BaseException` around the build, the rename and the commit puts the manifest back, re-raises what
+      isn't a `CannotBuild`, and gives a `CannotBuild` its message as before. The module's docstring says so.
+    - **Also covered:** a Ctrl-C during the push or the release's creation, named not worth a fix in the round's log.
+
+- [x] **TST-187 · README.md's new text on `--release` and on the folder setting is pinned by no test · follows TST-154, generation 2** · `tests/test_docs.py:187, 200` · confirmed · found 2026-12-11 by a reviewer (Opus)
+  - **Defect.** The test of Building the zip no longer ties it to the script's release, as TST-154's fix did with the
+    release `latest`: `--release`, `minor`, `major` and `kve_automation.zip` are pinned by nothing. The test of Adding a
+    job lists `shared/resets.py`, `reset_dot`, `shared/run.py` and `run_button`, not the new
+    `shared/folder.py` and `folder_setting`.
+  - **Scenario.** The flag or the folder module is renamed, and README.md goes stale with every test passing.
+  - **Fix.** The first test asserts `--release minor` and the zip's name from `script.RELEASE_ZIP` in Building the zip;
+    the second lists the two folder places.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** the two docs tests, run against README.md with each pinned word changed, failed on that word: "`--release
+      minor`", "`kve_automation.zip`" in Building the zip, "`plugin/kve_automation/shared/folder.py`" and
+      "`folder_setting`"; README.md was then put back.
+    - **Fix:** the first test asserts `--release minor` and the zip's name from `script.RELEASE_ZIP` in Building the
+      zip; the second lists the two folder places.
+
+- [x] **TST-188 · README.md says the folder setting's rows end with its reset dot, where only its label's row does** · `README.md:177` · confirmed · found 2026-12-11 by a reviewer (Opus)
+  - **Defect.** "whose rows end with the setting's reset dot": the folder's row, `setting_row(column, group,
+    align=True)` in `shared/folder.py`, ends with the empty place, as `test_kve_automation.py` asserts.
+  - **Scenario.** A person adding a job looks for the dot on the folder's row.
+  - **Fix.** "whose label's row ends with the setting's reset dot", as `folder_setting`'s docstring says.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** none: a sentence made true; the docs test that pins "`folder_setting`" in Adding a job passes.
+    - **Fix:** "The job's body draws it with `folder_setting`, which shows the setting's label on a row that ends with
+      the setting's reset dot, then the button and the folder on a row of their own."
+
+- [x] **BAK-109 · A test's name says Pack into .blend shows under Output Folder, and the test checks only its alignment** · `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:2182` · confirmed · found 2026-12-11 by a reviewer (Opus)
+  - **Defect.** `test_pack_into_blend_shows_its_box_on_the_left_under_output_folder` checks the rows' split only; no
+    test checks the order of a section's settings.
+  - **Scenario.** The box moves above the folder, and the name still claims it is under it.
+  - **Fix.** The name says what the test checks; no new check.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** none: a name narrowed. It passed before and after.
+    - **Fix:** `test_pack_into_blend_alone_shows_its_box_on_the_left`.
+
+- [x] **BAK-110 · "box" means a checkbox in comments beside the new layout boxes** · `plugin/kve_automation/jobs/collection_bake/panel.py:221, 231`, `plugin/tests/plugin_test_case.py:115, 314`, `plugin/kve_automation/jobs/collection_bake/tests/test_collection_bake.py:2121, 2183, 2717` · confirmed · found 2026-12-11 by a reviewer (Opus)
+  - **Defect.** Step 25 adds Blender's box layout (`body.box()`, `Row.box`), and comments and docstrings a few lines
+    away still say "box" for a checkbox, such as "as Blender's own boxes show" in `draw_ticks`.
+  - **Scenario.** An agent reads "A box not split shows on the row's left" beside the new `Row.box`, and takes it for
+    the layout box.
+  - **Fix.** "checkbox" where a checkbox is meant (`.claude/rules/docs.md`, Name what you mean).
+  - **Resolution: done** (2026-12-11).
+    - **Test:** none: comments and docstrings; the docs, lint and types tests pass.
+    - **Fix:** the seven places say "checkbox". The test name of BAK-109 stays, as its record cites it.
+
+- [x] **AGT-136 · A window check's end flushes "its files" before `os._exit`, not what it printed, which `os._exit` drops** · `.claude/skills/blender-check/SKILL.md`, Checking the interface, The end · confirmed · found 2026-12-11 by a reviewer (Opus)
+  - **Defect.** "once the check has flushed and closed its files": `os._exit` doesn't flush stdio buffers (Python's
+    documentation), and a check's printed values sit in `sys.stdout`'s buffer when its output goes to a file.
+  - **Scenario.** A check prints its measured widths, then exits: its output file is empty or cut short, and the check
+    has to run again.
+  - **Fix.** The end names the output too.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** the pinned sentence in `test_a_check_in_a_window_ends_with_a_direct_exit_and_the_suites_with_blenders_own_quit`
+      follows the new text.
+    - **Fix:** "once the check has flushed what it printed (`sys.stdout.flush()`) and closed its files: `os._exit`
+      flushes neither".
+
+- [x] **AGT-137 · The start of a window check explains its own folders by a write in Blender's own quit, which a check no longer runs** · `.claude/skills/blender-check/SKILL.md`, Checking the interface, The start · confirmed · found 2026-12-11 by a reviewer (Opus)
+  - **Defect.** "overwrites the file of their last session (`quit.blend`) as it quits", where the check now ends with
+    `os._exit`, which skips that write.
+  - **Scenario.** A reader takes the start and the end for a contradiction; nothing goes wrong.
+  - **Fix.** The sentence names Blender's own quit.
+  - **Resolution: done** (2026-12-11).
+    - **Test:** none: a sentence narrowed.
+    - **Fix:** "and, when it quits through Blender's own quit, overwrites the file of their last session".

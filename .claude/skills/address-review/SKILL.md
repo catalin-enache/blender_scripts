@@ -61,7 +61,7 @@ handled together:
 ## For each finding
 
 1. **Reproduce it with a test that fails.**
-    - A Blender script: a test in its `tests/` folder, which builds a small scene, runs the script and measures the
+    - The plugin or a job: a test in its `tests/` folder, which builds a small scene, runs the job and measures the
       result (`.claude/rules/blender-tests.md`).
     - The agents' tooling (hooks, `scripts/`, what the docs and agent files must hold): a test in `tests/`.
     - Run it, in the group's failing run, and **read the failure**. It must fail
@@ -85,7 +85,7 @@ handled together:
       `.claude/rules/docs.md` says, with its test, then write the fix for that table. Never fix the one case in the
       finding and leave the next case for the next review.
     - **Fix the pattern, not the instance.** Search for every other place with the same pattern: the other callers of
-      the function, the same check or message elsewhere, the sibling map, setting or script. Fix each one that has the
+      the function, the same check or message elsewhere, the sibling map, setting or job. Fix each one that has the
       defect, with its test, and list what you searched and what you found under **Also covered** in the resolution,
       so the next reviewer can see the scope.
 4. **Run the tests again: they must pass.** Only the tests of the group's findings, by name, with the others that
@@ -96,9 +96,9 @@ handled together:
    saying what failed (the entry's earlier text stays). The developer fixes it, and the lead adds the new resolution
    below the note.
 5. **Update the docs** the change touches, as the "Keeping the docs current" table of `.claude/rules/docs.md` says:
-   the script's README.md, the explanation beside its setting, the header of the script. Add a new sentence only when an
-   agent or a user needs it to act, and make it say exactly what its test measures, no more. Every claim is something
-   the next review audits against its test.
+   the job's README.md, the description of a setting's property, a comment beside the code. Add a new sentence only
+   when an agent or a user needs it to act, and make it say exactly what its test measures, no more. Every claim is
+   something the next review audits against its test.
 6. **Review your own fix as a reviewer would, and repeat until nothing is left** (AGENTS.md, Review your own work).
    Before calling the finding done, read the whole change (code, test, docs) as the next review will. Beyond that list,
    reviews keep finding in fixes that were "done":

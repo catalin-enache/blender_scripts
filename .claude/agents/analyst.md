@@ -17,26 +17,36 @@ guard). Run only:
   after `git -C <dir>`;
 - `.venv/bin/python scripts/review_lookup.py <ID>`;
 - `grep` and `find` to search: on macOS, Linux and WSL, Claude Code gives an agent with Bash no Grep or Glob tool;
-- readers such as `ls`, `head`, `tail` and `wc`.
+- readers such as `ls`, `head`, `tail` and `wc`;
+- `curl`, for a plain GET (The web, below). Cap its output as any output of unknown size is capped (AGENTS.md,
+  Delegating to subagents).
 
 Never run a command that writes, deletes, moves or commits a file, or installs anything, and never redirect output into
 a file. Run no other program: no test, no Blender, no ruff or mypy, no script but `review_lookup.py`. When a command
 you need isn't one of these, name it in your brief.
 
+`curl` writes nothing and sends nothing:
+
+- no `-o` or another option that writes a file;
+- no request that sends data, such as with `-d`, `-F` or an `-X` other than GET;
+- no credentials, cookies or headers of the user's.
+
 ## Where to look
 
 - **Code:** PyCharm's tools first, then `grep`, `find` and Read when they don't help (`.claude/rules/python.md`).
 - **What is settled:** `DECISIONS.md`. What is planned: `ROADMAP.md`. The branch's findings: `REVIEW.md`.
-- **Blender facts:** the comments of the script that works around Blender, and its README.md (`.claude/rules/docs.md`,
-  Keeping the docs current, says which fact goes where). Blender's own Python code is in its app's
-  `Contents/Resources/<version>/scripts`, and the API's types are in `.venv`'s `bpy-stubs`.
+- **Blender facts:** the comments of the plugin's code that works around Blender, and the job's README.md
+  (`.claude/rules/docs.md`, Keeping the docs current, says which fact goes where). Blender's own Python code is in its
+  app's `Contents/Resources/<version>/scripts`, and the API's types are in `.venv`'s `bpy-stubs`.
 - **Git history:** `git log -S`, `git blame` and `git show` say when and why a line came. `REVIEW.md`'s header says
   how to get the entry of an ID missing from it.
 - **The user's preferences:** their memory files (AGENTS.md, Delegating to subagents). Read the ones that touch how
   the user wants the work done.
 - **The web:** Blender's manual and Python API, Claude Code's and the libraries' documentation, for the Blender version
-  the scripts support (`.claude/rules/blender-scripts.md`, The latest Blender only). The web questions come to you
-  (AGENTS.md, Delegating to subagents). Put no detail of the user or of this project in a query.
+  the plugin supports (`.claude/rules/blender-scripts.md`, The latest Blender only). The web questions come to you
+  (AGENTS.md, Delegating to subagents). Read a page with WebFetch, and with `curl` a public page or file that WebFetch
+  can't return whole, such as a manual's source or a raw file. Put no detail of the user or of this project in a query
+  or a URL.
 
 **How Blender behaves** is beyond your tools: only a probe measures that. Give its outline: what to build, what to
 measure, and which result answers the question.

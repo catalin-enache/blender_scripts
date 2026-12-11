@@ -212,6 +212,24 @@ def test_an_agent_that_only_reads_gets_only_tools_that_read(name: str) -> None:
     assert "Nothing enforces it" in _body(name)
 
 
+def test_the_analyst_reads_the_web_with_curl_a_plain_get_that_writes_and_sends_nothing() -> None:
+    # `substance-designer-mcp`'s analyst has no `curl`: a difference made on purpose. The reviewer, which reads no web,
+    # has none
+    analyst = _body("analyst")
+    for said in (
+        "- `curl`, for a plain GET (The web, below). Cap its output as any output of unknown size is capped (AGENTS.md,"
+        " Delegating to subagents).",
+        "`curl` writes nothing and sends nothing:",
+        "- no `-o` or another option that writes a file;",
+        "- no request that sends data, such as with `-d`, `-F` or an `-X` other than GET;",
+        "- no credentials, cookies or headers of the user's.",
+        "Read a page with WebFetch, and with `curl` a public page or file that WebFetch can't return whole,",
+        "Put no detail of the user or of this project in a query or a URL.",
+    ):
+        assert said in analyst, said
+    assert "curl" not in _body("reviewer")
+
+
 @pytest.mark.parametrize("name", sorted(ONLY_READS))
 def test_only_the_agents_of_long_runs_can_answer_the_lead(name: str) -> None:
     # the `delegate` skill, A long run
@@ -314,6 +332,15 @@ def test_a_squashed_branchs_local_copy_is_deleted_once_it_matches_main() -> None
         "The lead deletes the branch's copy on GitHub only on the user's word, like a push (AGENTS.md).",
     ):
         assert said in merge, said
+
+
+def test_a_release_goes_on_github_only_on_the_users_word_as_a_push_does() -> None:
+    # the release is public, as the repository is
+    assert (
+        "Push, merge into `main`, or release the plugin on GitHub (`scripts/build_plugin.py --release`), only when the"
+        " user asks; the repository is public." in flat(agents_md())
+    )
+    assert "\n- the final check, the merge, a push or a release of the plugin;\n" in skill("delegate")
 
 
 def test_the_delegate_skill_says_how_a_long_run_is_timed() -> None:
@@ -710,7 +737,7 @@ def test_the_developer_changes_decisions_md_as_its_brief_names() -> None:
 def test_the_reviewer_looks_for_security() -> None:
     # as in substance-designer-mcp
     reviewer = _body("reviewer")
-    assert "something left behind when the script stops), security, results that go wrong" in reviewer
+    assert "something left behind when a job stops), security, results that go wrong" in reviewer
     assert "(a wrong or misreported result, lost or changed user work, a hang, a security hole)" in reviewer
 
 
@@ -722,8 +749,8 @@ def test_low_value_findings_on_the_tests_and_docs_are_not_raised() -> None:
         "**Low-value findings about the tests and docs are not raised.**",
         "Nor does it raise a follow-up at generation 3 or later on the docs that changes nothing anyone does (two"
         " places that agree, a figure in a plan).",
-        "Still raised: any defect in a script, anything that can touch the user's scene or files, and a doc that says"
-        " something false.",
+        "Still raised: any defect in the plugin's code or in a script, such as the build script, anything that can touch"
+        " the user's scene or files, and a doc that says something false.",
     ):
         assert said in decisions, said
     assert "misleads no one" not in decisions
@@ -825,6 +852,123 @@ def test_the_loop_stops_for_the_users_blocking_decisions_only() -> None:
 def test_the_developer_writes_the_tests_first() -> None:
     first = "3. **Write the tests first** (AGENTS.md, Start with the tests; the `blender-check` skill, The order)."
     assert first in _body("developer")
+
+
+def test_the_developers_triage_is_of_a_job_or_a_setting_of_the_plugin() -> None:
+    # a setting is a property of the job's, and a new job joins the plugin as README.md's Adding a job says
+    developer = _body("developer")
+    for said in (
+        "## A new job or setting: triage first",
+        "- the setting: its property, with its label, its values, its default and its description;",
+        "- the docs: the job's README.md, and for a new job what README.md's Adding a job lists,",
+    ):
+        assert said in developer, said
+
+
+def test_a_jobs_setting_is_typed_for_mypy_under_type_checking() -> None:
+    # mypy refuses Blender's form (tests/test_types.py)
+    assert (
+        "**A job's setting,** a property of a `PropertyGroup`, has two annotations: its plain type under"
+        " `if TYPE_CHECKING:`, which mypy reads, and Blender's form under the `else:`, which Blender reads."
+        in flat(rule("python.md"))
+    )
+
+
+def test_agents_md_says_the_repository_is_the_plugin() -> None:
+    assert (
+        "For AI agents working on this repository: KVE Automation, a plugin for Blender, in `plugin/kve_automation/`."
+        in flat(agents_md())
+    )
+
+
+def test_a_new_job_joins_the_plugin_as_the_readme_says() -> None:
+    # the rule's `paths:` take every job's folder, so a new job no longer joins them by hand
+    assert "A new job joins the plugin as README.md's Adding a job says." in flat(rule("blender-scripts.md"))
+
+
+def test_what_jobs_share_goes_in_shared_only_if_it_makes_sense() -> None:
+    # the user's condition, as they asked for the plugin's shared modules
+    assert (
+        "What more than one job can use goes in `plugin/kve_automation/shared/`, only if moving it there makes sense."
+        in flat(rule("blender-scripts.md"))
+    )
+
+
+def test_no_one_spends_effort_on_backward_compatibility_with_the_plugins_older_functionality() -> None:
+    # the entry of DECISIONS.md drops a finding that asks for it, such as code for a .blend saved before a change
+    assert (
+        "**No backward compatibility.** A developer or a reviewer never spends effort on backward compatibility with"
+        " the plugin's older functionality, including a .blend saved while the older functionality was in use."
+        in flat(agents_md())
+    )
+    assert (
+        "**No effort goes into backward compatibility with the plugin's older functionality.** The rule: AGENTS.md, No"
+        " backward compatibility." in flat(read("DECISIONS.md"))
+    )
+
+
+def test_docs_md_puts_what_a_job_does_in_its_readme() -> None:
+    docs = rule("docs.md")
+    assert "| What a job does, how to run it, what it includes and can't do exactly | **The job's README.md** |" in docs
+    assert (
+        "| How to install the plugin and work on it, the list of jobs, the editor setup, how to run the tests, how to add"
+        " a job |" in docs
+    )
+
+
+def test_a_change_of_what_a_jobs_pictures_show_retakes_them_and_no_picture_shows_the_dropdown_open() -> None:
+    current = flat(section(rule("docs.md"), "## Keeping the docs current"))
+    assert (
+        "A change of what a job's panel shows, or of what the job does as the pictures of its README show, retakes those"
+        " pictures in the same change, as it keeps the README's text current." in current
+    )
+    assert "No README's picture shows the plugin's dropdown of jobs open." in current
+
+
+def test_a_jobs_tests_go_through_the_plugin() -> None:
+    assert (
+        "Their test case derives from `PluginTestCase` (`plugin/tests/plugin_test_case.py`), as Collection Bake's"
+        " `BakeTestCase` does." in flat(rule("blender-tests.md"))
+    )
+
+
+def test_a_probe_and_a_check_in_a_window_load_the_plugin_from_the_checkout() -> None:
+    check = flat(skill("blender-check"))
+    assert (
+        "A probe on `PluginTestCase`, or on `BakeTestCase`, which derives from it, gets the plugin from that class's"
+        " `setUp`, and loads it no other way." in check
+    )
+    assert "**The plugin** loads in the script that `-P` runs, before the first step, as a probe loads it" in check
+
+
+def test_a_check_in_a_window_never_writes_the_clipboard() -> None:
+    # the Mac's clipboard is the user's own, and a check of Copy Report in a window once wrote it
+    window = _paragraph("blender-check", "**A check in a window never writes the Mac's clipboard,**")
+    assert (
+        "which the user shares. A report's Copy button, and anything else that writes the clipboard, is checked only by"
+        " the tests. They give the operator a clipboard of their own, as `copied` in `plugin/tests/plugin_test_case.py`"
+        " does." in window
+    )
+
+
+def test_a_check_posts_clicks_into_its_blenders_own_queue_only_with_the_users_word() -> None:
+    # a probe's clicks, posted while a job blocked its Blender, brought its window to the front, and it took a few of the
+    # user's keys (PLG-29)
+    clicks = _paragraph(
+        "blender-check", "**A check posts clicks into its Blender's own Cocoa queue only with the user's word,**"
+    )
+    assert "as they take the focus and the user's keys (Clicks made while a job blocks Blender, below)." in clicks
+
+
+def test_a_check_in_a_window_ends_with_a_direct_exit_and_the_suites_with_blenders_own_quit() -> None:
+    # `quit_blender` crashed Blenders with a window after their work, and macOS showed the user each crash
+    end = _paragraph("blender-check", "**The end**")
+    assert (
+        "is `os._exit(0)`, or `os._exit(1)` after an error in a step, once the check has flushed what it printed"
+        " (`sys.stdout.flush()`) and closed its files: `os._exit` flushes neither."
+        " The check judges its success by its own results, not by Blender's exit code." in end
+    )
+    assert "The test suites, without a window, keep Blender's own quit." in end
 
 
 def test_docs_md_says_what_plan_md_holds() -> None:

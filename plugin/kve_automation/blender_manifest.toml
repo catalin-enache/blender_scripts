@@ -1,0 +1,43 @@
+# The manifest of the plugin, a Blender extension. The build script, `scripts/build_plugin.py`, checks it with Blender's
+# `extension validate`, then builds the zip from it
+schema_version = "1.0.0"
+
+# Blender loads an extension of a local repository under its folder's name, even one that differs from this id. An
+# install from the zip puts the extension in a folder named after this id. So the extension's folder in the repository
+# has this name too, and its module has the same name both ways (measured 2026-12-07 in Blender 5.3.0)
+id = "kve_automation"
+version = "0.1.0"
+name = "KVE Automation"
+tagline = "Jobs that automate work in Blender, such as baking a collection"
+maintainer = "catalin enache"
+type = "add-on"
+
+# the latest Blender only (.claude/rules/blender-scripts.md, The latest Blender only)
+blender_version_min = "5.3.0"
+
+license = ["SPDX:MIT"]
+
+copyright = ["2026 catalin enache"]
+
+# What the plugin does beyond Blender, each with its reason, which Blender shows as the plugin installs. A reason has
+# at most 64 characters (`TERSE_DESCRIPTION_MAX_LENGTH`, read 2026-12-07 in Blender 5.3.0's `blender_ext.py`)
+[permissions]
+files = "Saves the baked textures, beside the .blend by default"
+clipboard = "Copies a job's report, when its Copy button is clicked"
+
+[build]
+# The zip holds the files of the plugin's folder that this list doesn't leave out, and the repository's LICENSE, which
+# the build script adds. Blender leaves out `__pycache__/`, the hidden files (`.*`), the zips at the top (`/*.zip`) and
+# the backup .blend files (`*.blend[1-9]`) only for a manifest without a `[build]` table, so this list names them too
+# (read 2026-12-07 in Blender 5.3.0's `addons_core/bl_pkg/cli/blender_ext.py`). It also leaves out the tests, the
+# examples, the READMEs and the pictures they show, of the plugin and of its jobs
+paths_exclude_pattern = [
+    "__pycache__/",
+    ".*",
+    "/*.zip",
+    "*.blend[1-9]",
+    "tests/",
+    "examples/",
+    "README.md",
+    "pictures/",
+]

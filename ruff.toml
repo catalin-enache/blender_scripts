@@ -23,13 +23,18 @@ ignore = [
 ]
 
 [lint.per-file-ignores]
-# a script for Blender starts with its settings, and its imports come after them
-"collection_bake/collection_bake.py" = [
-    "E402",
-    "B905",     # zip() over Blender's and numpy's sequences, whose lengths go together by construction
-    "RUF005",   # `array + (a, b, c)` is numpy's addition, which the suggested unpacking would break
-]
+# Collection Bake's modules that need them, by name: ruff's `*` crosses `/`, so a folder's `*.py` would take its tests
+# and examples too
+# zip() over Blender's and numpy's sequences, whose lengths go together by construction
+"plugin/kve_automation/jobs/collection_bake/{clone_materials,clone_objects,materials,shape_keys}.py" = ["B905"]
+# `array + (a, b, c)` is numpy's addition, which the suggested unpacking would break
+"plugin/kve_automation/jobs/collection_bake/uvs.py" = ["RUF005"]
+# Blender reads a class's `bl_options` once, as it registers it, so no object shares the set: an operator kept the
+# options it was registered with when its class's set changed after (measured 2026-12-07 in Blender 5.3.0). The stubs
+# type it a plain `set` (`Menu.bl_options` and `Operator.bl_options` in `fake-bpy-module-5.2`), so mypy refuses the
+# `ClassVar` and the `frozenset` that RUF012 asks for (measured 2026-12-07)
+"plugin/**/*.py" = ["RUF012"]
 
 [lint.isort]
 combine-as-imports = true
-known-first-party = ["bake_test_case", "conftest"]
+known-first-party = ["bake_test_case", "conftest", "plugin_test_case"]

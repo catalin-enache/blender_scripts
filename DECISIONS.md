@@ -25,6 +25,10 @@ removing an entry, takes the user.
   user's decision, 2026-12-04.
   Reopen if: the user wants an older version supported.
 
+- **No effort goes into backward compatibility with the plugin's older functionality.** The rule: AGENTS.md, No
+  backward compatibility. The user's decision, 2026-12-11.
+  Reopen if: the user wants the plugin's older functionality, or a .blend saved while it was in use, supported.
+
 - **The Blender the user has open is theirs, and so are their files.** The rule: AGENTS.md, The Blender the user has
   open is theirs, and the `blender-check` skill, Checking the interface. The user's decision, 2026-12-04. The
   `substance-designer-mcp` repository has the same rule for Designer (the user, 2026-11-05).
@@ -45,8 +49,9 @@ removing an entry, takes the user.
 - **Low-value findings about the tests and docs are not raised.** A review raises no leftover in a test that no later
   check depends on, such as a temporary folder left after two failures at once: the rule, `.claude/agents/reviewer.md`,
   Follow-up chains. Nor does it raise a follow-up at generation 3 or later on the docs that changes nothing anyone does
-  (two places that agree, a figure in a plan). Still raised: any defect in a script, anything that can touch the user's
-  scene or files, and a doc that says something false. The user's decision, 2026-11-07, in `substance-designer-mcp`.
+  (two places that agree, a figure in a plan). Still raised: any defect in the plugin's code or in a script, such as the
+  build script, anything that can touch the user's scene or files, and a doc that says something false. The user's
+  decision, 2026-11-07, in `substance-designer-mcp`, extended to the plugin's code on 2026-12-08.
   Reopen if: such a finding turns out to have hidden a real break, or the user changes the rule.
 
 - **No agent has a write guard: what each may change rests on its instructions.** The `developer`'s job is changing

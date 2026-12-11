@@ -1,4 +1,4 @@
-"""Builds ten examples of meshes with shape keys and modifiers, to try collection_bake.py on.
+"""Builds ten examples of meshes with shape keys and modifiers, to try Collection Bake on.
 
 Each example has a collection of its own, inside the collection "Shape key examples". A label in front of each example
 says what it shows. The labels have a collection of their own, "Shape key example labels".

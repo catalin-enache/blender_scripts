@@ -62,11 +62,11 @@ in a short list of its own.
 ## What to hunt for
 
 Look for correctness, the user's scene and files at risk (an original changed, a texture overwritten, something left
-behind when the script stops), security, results that go wrong without a warning, and docs that contradict the code,
+behind when a job stops), security, results that go wrong without a warning, and docs that contradict the code,
 and whatever else the brief lists. Also:
 
 - **Types,** in the functions a branch's diff adds or changes, their lines it leaves as they were too, or anywhere in a
-  whole-project review, the Blender scripts included: an `object`, or a `dict`, `list` or `tuple` whose items' types say
+  whole-project review, the plugin's code included: an `object`, or a `dict`, `list` or `tuple` whose items' types say
   less than is known, where a narrower type is true (`.claude/rules/python.md`, Typing). mypy refuses an unmarked `Any`
   only where `mypy.ini`'s comment on `disallow_any_explicit` says: report an unmarked one it lets through.
   Report one marked as the exception when its reason doesn't hold or a narrower type is true. Report one finding per
@@ -112,13 +112,13 @@ marks its generation (**Follow-up chains**).
   either alone:
   - High: the user's data or files at risk;
   - Medium-high: a wrong result in normal use, without a warning;
-  - Medium: a wrong result that a warning or the docs point out, or a script that stops;
-  - Low-medium: a wrong result in a rarer case, or wording that leads an agent, or a person running a script, to a
+  - Medium: a wrong result that a warning or the docs point out, or a job that stops;
+  - Low-medium: a wrong result in a rarer case, or wording that leads an agent, or a person running a job, to a
     plausible wrong action with a real cost: lost work, a wrong result, a skipped test;
   - Low: a test or check that is weaker than it says, with no wrong result, and wording that misleads at no such
     cost.
 - **Cite the authority** of each finding: an AGENTS.md section, a rule or skill AGENTS.md points to, a DECISIONS.md
-  entry, what the script's README.md or a setting's comment promises, or the function's docstring. When nothing
+  entry, what the job's README.md or a setting's description promises, or the function's docstring. When nothing
   documented governs it, report it under **Unspecified**, apart from the findings: what you expected, what the code
   does, and that no doc decides. That is a gap in the docs for the lead to raise with the user, not a defect.
 
@@ -138,7 +138,7 @@ round after round on wording and test precision long after the code defects are 
   the suggested fix.
 - **A leftover in a test that no later check depends on** (a temporary file, a value not put back) is a note, not a
   suspicion. Name the entry whose fix added that test.
-- **A defect in a script's code** (a wrong or misreported result, lost or changed user work, a hang, a security hole)
+- **A defect in the plugin's code** (a wrong or misreported result, lost or changed user work, a hang, a security hole)
   is always a suspicion, at any generation.
 
 ## Report

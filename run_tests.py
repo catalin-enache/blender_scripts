@@ -1,4 +1,4 @@
-"""Run the tests of all the scripts, inside Blender but without a window.
+"""Run the tests of the plugin and of its jobs, inside Blender but without a window.
 
     blender -b --factory-startup --python-exit-code 1 -P run_tests.py
     blender -b --factory-startup --python-exit-code 1 -P run_tests.py -- uv_map
@@ -16,22 +16,24 @@ from typing import NoReturn
 
 import bpy
 
-# a test still running after this many seconds has hung. A safety net, about 55 times the slowest test's 2.15 s
-# (measured 2026-12-07 in Blender 5.2.3), not the time a test should take (`.claude/rules/python.md`, Never wait a
-# measured time)
+# a test still running after this many seconds has hung. A safety net far above any test's time, not the time a test
+# should take (`.claude/rules/python.md`, Never wait a measured time). Each run lists its 5 slowest tests (`durations`
+# in `main`)
 TEST_LIMIT = 120
 
 
 def find_tests(root: Path, words: list[str]) -> unittest.TestSuite:
-    """The tests of every script in `root`. With words, only the tests that have one of them in their name or in
-    their class's, or whose full name is one of them. The name of the file alone doesn't count: a word in it would pick
-    every test."""
+    """The tests in `root`, of the plugin and of each of its jobs. With words, only the tests that have one of them in
+    their name or in their class's, or whose full name is one of them. The name of the file alone doesn't count: a word
+    in it would pick every test."""
     loader = unittest.TestLoader()
     # of the full name, "file.Class.test"
     loader.testNamePatterns = [*(f"*.*{word}*" for word in words), *words] or None
     suite = unittest.TestSuite()
-    for folder in sorted(root.glob("*/tests")):
-        sys.path.insert(0, str(folder))
+    # every folder goes on the path before any test loads, as a job's tests import the plugin's (`plugin/tests`)
+    folders = sorted([*root.glob("*/tests"), *root.glob("plugin/kve_automation/jobs/*/tests")])
+    sys.path[:0] = [str(folder) for folder in folders]
+    for folder in folders:
         for file in sorted(folder.glob("test_*.py")):
             suite.addTests(loader.loadTestsFromName(file.stem))
     return suite
